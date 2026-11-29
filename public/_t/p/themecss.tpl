@@ -149,11 +149,31 @@ body{
    «سررسید اسناد دریافتنی از مشتری» در ستونی به پهنای ۲۲۰ پیکسل سه
    خط می‌شد و ستون شلوغ به نظر می‌رسید. با یک پله کوچک‌تر، همان نام
    در دو خط می‌نشیند و خوانایی‌اش هم کم نمی‌شود. */
+/* آیکن‌ها کوچک بودند و ستون تخت به نظر می‌رسید: چیپِ بیست‌پیکسلی
+   با شکلکِ پانزده‌پیکسلی، از دو متر آن‌طرف‌تر فقط یک لکهٔ رنگ بود.
+   حالا چیپ بیست‌وشش و شکلک شانزده‌ونیم است — یک‌سوم بزرگ‌تر — و
+   ردیف‌ها هم کمی بازتر. بیشتر از این نمی‌شود: فهرست بیست‌ویک بخش
+   دارد و روی لپ‌تاپ باید جا شود. */
 .navbtn{
-  gap:9px; font-size:12.6px; font-weight:600; line-height:1.45;
-  padding:9px 11px; border-radius:11px; margin-bottom:2px;
+  gap:10px; font-size:12.8px; font-weight:600; line-height:1.45;
+  padding:8px 10px; border-radius:12px; margin-bottom:2px;
 }
-.navbtn .ic{ font-size:15px; width:20px; height:20px; flex:0 0 20px; }
+.navbtn .ic{
+  font-size:16.5px; width:26px; height:26px; flex:0 0 26px;
+  display:flex; align-items:center; justify-content:center;
+}
+.navbtn.active{ font-weight:700; }
+
+/* سرِ ستون: پیش از این یک کلمهٔ خاکستریِ تنها بود. */
+.nav-label{
+  display:flex; align-items:center; gap:8px;
+  font-size:10px; font-weight:700; letter-spacing:1px;
+  color:var(--ink-faint); padding:0 10px; margin-bottom:10px;
+}
+.nav-label::after{
+  content:""; flex:1 1 auto; height:1px;
+  background:linear-gradient(90deg, var(--card-border), transparent);
+}
 
 /* شش کارت باید در یک ردیف جا شوند، نه چهار تا و دو تا زیرش. */
 .cards{ grid-template-columns:repeat(auto-fit, minmax(148px,1fr)); }
@@ -167,3 +187,63 @@ body{
   background:var(--white);
 }
 thead th{ padding:10px 6px; letter-spacing:.2px; }
+
+/* ==================== جلوهٔ کلیِ صفحه ====================
+   بازخورد: «نمای کل خیلی ساده است». چهار چیزِ کوچک، نه یک پوستهٔ
+   تازه — پوستهٔ تازه یعنی هر بخش را دوباره باید سنجید. */
+
+/* یک) نوارِ بالا خطِ پایینش یک خاکستریِ تخت بود. حالا همان خط از
+   رنگِ برند محو می‌شود و صفحه از همان‌جا شروع می‌شود. */
+.topbar{ position:sticky; }
+.topbar::after{
+  content:""; position:absolute; inset:auto 0 -1px 0; height:2px;
+  background:linear-gradient(90deg,
+    transparent, color-mix(in srgb, var(--brass) 45%, transparent) 30%,
+    color-mix(in srgb, var(--brass-deep, var(--brass)) 35%, transparent) 70%, transparent);
+  opacity:.75; pointer-events:none;
+}
+
+/* دو) ستونِ کنار از کاغذ جدا می‌شود: یک گرادیانِ ملایم و لبه‌ای که
+   دیده می‌شود، نه یک سفیدِ نیمه‌شفاف روی سفید. */
+.sidebar{
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.28) 55%, rgba(255,255,255,.10));
+  box-shadow:inset 1px 0 0 rgba(255,255,255,.6);
+}
+
+/* سه) کارت‌ها و قاب‌ها: نوارِ رنگیِ بالای کارت از قبل بود، ولی
+   سایه‌شان یک‌دست و بی‌عمق. با بردنِ موس، کارت کمی بالا می‌آید —
+   همان کاری که دکمه‌ها می‌کنند. */
+.panel{ transition:box-shadow .18s, transform .18s, border-color .18s; }
+.panel:hover{
+  box-shadow:0 2px 6px rgba(11,37,69,.05), 0 16px 34px rgba(11,37,69,.09);
+  border-color:color-mix(in srgb, var(--brass) 22%, var(--card-border));
+}
+.panel h3{
+  display:flex; align-items:center; gap:8px;
+}
+
+/* چهار) عنوانِ هر بخش کمی بزرگ‌تر و خطِ کنارش بلندتر — سرِ صفحه
+   باید از خودِ صفحه جدا دیده شود. */
+.section-title{ font-size:21.5px; letter-spacing:-.2px; }
+
+/* پنج) سرخطِ گروه‌های داشبورد: خطِ زیرش یک خاکستریِ تخت بود که
+   تا تهِ صفحه می‌رفت. حالا از رنگِ همان گروه شروع می‌شود و محو
+   می‌شود — همان نشانه‌ای که ستونِ کنار هم دارد. */
+.dash-group-label{
+  border-bottom:none; position:relative; padding-bottom:9px;
+}
+.dash-group-label::after{
+  content:""; position:absolute; inset:auto 0 0 0; height:1.5px; border-radius:2px;
+  background:linear-gradient(90deg,
+    color-mix(in srgb, var(--dgl-bg, var(--brass-bg)) 90%, var(--brass) 30%),
+    var(--card-border) 38%, transparent);
+}
+
+/* شش) سرِ هر قاب: خطِ زیرِ عنوان هم همین‌طور محو می‌شود، تا قاب
+   مثل یک جعبهٔ خط‌کشی‌شده به نظر نرسد. */
+.panel h3{ position:relative; padding-bottom:10px; }
+.panel h3::after{
+  content:""; position:absolute; inset:auto 0 0 0; height:1px;
+  background:linear-gradient(90deg, var(--card-border), transparent 85%);
+}
