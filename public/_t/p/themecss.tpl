@@ -247,3 +247,74 @@ thead th{ padding:10px 6px; letter-spacing:.2px; }
   content:""; position:absolute; inset:auto 0 0 0; height:1px;
   background:linear-gradient(90deg, var(--card-border), transparent 85%);
 }
+
+/* ==================== ستونِ کنار، سرمه‌ای ====================
+   نسخهٔ پررنگ‌ترِ همان ستون: زمینهٔ سرمه‌ایِ رنگِ برند و آیکن‌ها و
+   نوشته‌های روشن. چشم اول «کجا هستم» را از همین ستون می‌گیرد و
+   یک ستونِ تیره این را بی‌کمکِ خط و سایه می‌گوید.
+
+   فقط روی صفحهٔ بزرگ: روی گوشی این ستون یک کشویی است که از بالای
+   محتوا باز می‌شود و تیره‌کردنش آن‌جا یک تختهٔ سیاهِ نصفِ صفحه
+   می‌سازد. */
+@media (min-width:761px){
+  .sidebar{
+    background:linear-gradient(180deg, #0D2847 0%, #143B66 55%, #103054 100%);
+    border-left:1px solid rgba(255,255,255,.06);
+    box-shadow:inset 1px 0 0 rgba(255,255,255,.07), 0 0 40px rgba(11,37,69,.18);
+  }
+  .sidebar .nav-label{ color:rgba(255,255,255,.48); }
+  .sidebar .nav-label::after{
+    background:linear-gradient(90deg, rgba(255,255,255,.22), transparent);
+  }
+
+  .sidebar .nav-list .navbtn{ color:rgba(255,255,255,.82); }
+  .sidebar .nav-list .navbtn:hover{ background:rgba(255,255,255,.07); color:#fff; }
+  .sidebar .nav-list .navbtn.active{
+    background:linear-gradient(90deg, rgba(255,255,255,.16), rgba(255,255,255,.05) 72%, transparent);
+    color:#fff;
+  }
+
+  /* چیپِ آیکن: رنگِ هر بخش سرِ جایش می‌مانَد، ولی روی زمینهٔ تیره
+     ساخته می‌شود نه روی سفید — وگرنه بیست‌ویک لکهٔ سفیدِ روشن
+     می‌شد. */
+  .sidebar .nav-list .navbtn .ic{
+    background:color-mix(in srgb, var(--nv) 34%, rgba(255,255,255,.10));
+    box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--nv) 45%, rgba(255,255,255,.14));
+  }
+  .sidebar .nav-list .navbtn:hover .ic{
+    background:color-mix(in srgb, var(--nv) 48%, rgba(255,255,255,.14));
+    box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--nv) 70%, rgba(255,255,255,.2));
+  }
+  .sidebar .nav-list .navbtn.active .ic{
+    background:color-mix(in srgb, var(--nv) 58%, rgba(255,255,255,.16));
+    box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--nv) 85%, rgba(255,255,255,.25));
+  }
+  .sidebar .nav-list .navbtn.active::before{ box-shadow:0 0 12px rgba(255,255,255,.35); }
+
+  /* بخشی که ادمین بسته است، روی تیره هم باید «خاموش» به نظر برسد. */
+  .sidebar .nav-list .navbtn[disabled],
+  .sidebar .nav-list .navbtn.is-off{ color:rgba(255,255,255,.35); }
+
+  .sidebar .nav-list::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.18); }
+  .sidebar .nav-list{ scrollbar-color:rgba(255,255,255,.18) transparent; }
+
+  /* خطِ جداکنندهٔ بخشِ قفل‌دار روی تیره سفیدِ تند می‌شد. */
+  .sidebar .navbtn-lock{ border-top-color:rgba(255,255,255,.14); }
+
+  /* پایینِ ستون: همان سه دکمه، روشن روی تیره. */
+  .sidebar .sidebar-foot{ border-top:1px solid rgba(255,255,255,.10); }
+  .sidebar .sidebar-foot .save-hint{ color:rgba(255,255,255,.55); }
+  .sidebar .sidebar-foot .btn{
+    background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.16);
+    color:rgba(255,255,255,.88);
+  }
+  .sidebar .sidebar-foot .btn:hover{
+    background:rgba(255,255,255,.15); border-color:rgba(255,255,255,.3); color:#fff;
+  }
+
+  /* محوشدگیِ «پایین‌تر هم چیزی هست» روی تیره، سفید نباشد. */
+  .sidebar .nav-list.more-bottom{
+    -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 34px), transparent);
+    mask-image:linear-gradient(180deg,#000 calc(100% - 34px), transparent);
+  }
+}
