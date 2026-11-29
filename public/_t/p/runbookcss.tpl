@@ -45,8 +45,10 @@
     background:var(--paper-deep); color:var(--ink-faint);
     font-size:10.5px; font-weight:700; display:grid; place-items:center; margin-top:1px;
   }
-  .rb-steps input{ margin-top:3px; flex:none; accent-color:var(--brass); }
-  .rb-steps span{ font-size:12.5px; line-height:1.9; color:var(--ink); }
+  .rb-steps input{
+    margin-top:3px; flex:none; width:15px; height:15px; accent-color:var(--brass);
+  }
+  .rb-steps span{ flex:1 1 auto; min-width:0; font-size:12.5px; line-height:1.9; color:var(--ink); }
   .rb-steps li.is-done span{ color:var(--ink-faint); text-decoration:line-through; }
   .rb-steps li.is-done label::before{ background:var(--green-bg,#e8f6ef); color:var(--green-ink,#137a4a); }
 
