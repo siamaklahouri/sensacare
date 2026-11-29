@@ -3805,7 +3805,8 @@ function parseCompaniesSheet(wb){
     const dateStr = String(x.dateStr==null ? "" : x.dateStr).trim();
     if(!out[company]) out[company] = [];
     if(!dateStr){ skipped++; continue; }
-    out[company].push({ dateStr, time: String(x.time||""), type: String(x.type||""),
+    out[company].push({ dateStr: fa(dateStr), time: fa(String(x.time||"")),
+                        type: String(x.type||""),
                         note: String(x.note||""), _x: x._x });
   }
   if(skipped) setTimeout(()=> alert(
@@ -3834,7 +3835,7 @@ function saveCompaniesSheet(){
 function addCompanyVisit(name, dateStr, time, type){
   if(!companiesData) companiesData = { companies:{} };
   if(!companiesData.companies[name]) companiesData.companies[name] = [];
-  companiesData.companies[name].push({ dateStr, time, type, note:"" });
+  companiesData.companies[name].push({ dateStr: fa(dateStr), time: fa(time), type, note:"" });
   companiesData.companies[name].sort((a,b)=> a.dateStr.localeCompare(b.dateStr));
   // فعال‌سازی خودکار حالت «حذف/تغییر» برای این شرکت تا ردیف تازه‌اضافه‌شده
   // بلافاصله قابل‌مشاهده، ویرایش و بررسی باشد و نیازی به کلیک جداگانه نباشد.
@@ -4337,7 +4338,11 @@ function commitCompanyVisitCell(name, idx, field, value){
     renderCompanies();
     return;
   }
-  companiesData.companies[name][idx][field] = value;
+  /* عددِ لاتین در این بخش نمی‌مانَد: هر چه نوشته شود (یا از فایلِ
+     اکسل بیاید) با رقمِ فارسی ذخیره می‌شود، تا جدول یک‌دست باشد و
+     ردیفی که از اکسل آمده با ردیفی که دستی نوشته شده فرق نکند. */
+  companiesData.companies[name][idx][field] =
+    (field === "dateStr" || field === "time") ? fa(value) : value;
   saveCompaniesSheet();
 }
 
@@ -4346,6 +4351,15 @@ function renderCompanies(){
   if(!wrap) return;
 
   const names = companiesData ? Object.keys(companiesData.companies) : [];
+  /* ردیف‌هایی که از قبل با رقمِ لاتین ذخیره شده‌اند همین‌جا یک‌دست
+     می‌شوند — وگرنه جدول نصف فارسی و نصف لاتین می‌مانَد و ترتیبِ
+     تاریخ‌ها هم به هم می‌ریزد (رقمِ لاتین پیش از فارسی می‌نشیند). */
+  names.forEach(n=>{
+    (companiesData.companies[n]||[]).forEach(e=>{
+      if(/[0-9]/.test(e.dateStr||"")) e.dateStr = fa(e.dateStr);
+      if(/[0-9]/.test(e.time||"")) e.time = fa(e.time);
+    });
+  });
   const panels = names.map(name=>{
     const isEditable = !!editModeCompanies[name];
     const entries = companiesData.companies[name] || [];
@@ -4358,8 +4372,8 @@ function renderCompanies(){
       const typeOptions = TYPE_OPTIONS.map(o=>`<option value="${o}" ${o===e.type?"selected":""}>${TYPE_LABELS_FA[o]}</option>`).join("");
       return `
       <tr>
-        <td class="editable-cell" contenteditable="${isEditable?'true':'false'}" data-section="companies" data-company="${escapeHtml(name)}" data-idx="${idx}" data-field="dateStr" style="opacity:${isEditable?'1':'0.7'}; cursor:${isEditable?'text':'default'};">${escapeHtml(e.dateStr)}</td>
-        <td class="editable-cell" contenteditable="${isEditable?'true':'false'}" data-section="companies" data-company="${escapeHtml(name)}" data-idx="${idx}" data-field="time" style="opacity:${isEditable?'1':'0.7'}; cursor:${isEditable?'text':'default'};">${escapeHtml(e.time)}</td>
+        <td class="editable-cell" contenteditable="${isEditable?'true':'false'}" data-section="companies" data-company="${escapeHtml(name)}" data-idx="${idx}" data-field="dateStr" style="opacity:${isEditable?'1':'0.7'}; cursor:${isEditable?'text':'default'};">${fa(escapeHtml(e.dateStr))}</td>
+        <td class="editable-cell" contenteditable="${isEditable?'true':'false'}" data-section="companies" data-company="${escapeHtml(name)}" data-idx="${idx}" data-field="time" style="opacity:${isEditable?'1':'0.7'}; cursor:${isEditable?'text':'default'};">${fa(escapeHtml(e.time))}</td>
         <td><select class="visit-type-select" aria-label="نوعِ بازدید" data-company="${escapeHtml(name)}" data-idx="${idx}" ${isEditable?'':'disabled'}>${typeOptions}</select></td>
         <td class="rn-cell">${ROWNOTE.btn(!!(e.note||"").trim(), {
           "data-note-company": escapeHtml(name), "data-note-idx": idx })}</td>
@@ -4370,10 +4384,10 @@ function renderCompanies(){
       `<span class="badge doing" style="margin-inline-end:6px;">${escapeHtml(TYPE_LABELS_FA[k]||k)}: ${fa(v)}</span>`).join("");
     return `
       <div class="panel" style="margin-bottom:16px;">
-        <h3>🏢 ${escapeHtml(name)}</h3>
+        <h3>🏢 ${fa(escapeHtml(name))}</h3>
         <div style="display:flex; gap:18px; flex-wrap:wrap; align-items:center; margin-bottom:12px; font-size:12.5px;">
           <span><b>${fa(total)}</b> بازدید ثبت‌شده</span>
-          <span>آخرین بازدید: <b>${last? escapeHtml(last.dateStr) : "-"}</b></span>
+          <span>آخرین بازدید: <b>${last? fa(escapeHtml(last.dateStr)) : "—"}</b></span>
           <span>${typeChips}</span>
         </div>
         <div class="tbl-wrap visits-wrap" style="max-height:280px; overflow-y:auto;">
