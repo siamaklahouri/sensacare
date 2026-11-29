@@ -47,3 +47,5 @@
     .sy-add, .sy-bar, .btn-del{ display:none !important; }
     .sy-in{ border-color:transparent !important; background:transparent !important; }
   }
+  .sy-acts{ white-space:nowrap; }
+  .sy-acts .rn-btn{ margin-inline-end:4px; }

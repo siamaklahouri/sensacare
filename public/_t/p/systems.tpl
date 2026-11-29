@@ -51,6 +51,13 @@ window.SYSTEMS = (function () {
 
   function txt(v) { return String(v == null ? '' : v).trim(); }
 
+  /* ROWNOTE با const تعریف شده، پس روی window نمی‌نشیند — همان دامی
+     که state هم داشت. این‌طور هم امن است و هم بی‌خطا اگر نبود. */
+  function rn() {
+    try { return (typeof ROWNOTE !== 'undefined' && ROWNOTE) ? ROWNOTE : null; }
+    catch (e) { return null; }
+  }
+
   /* جست‌وجو نباید به رقمِ فارسی یا لاتین حساس باشد: کسی که «۱۹۲»
      می‌نویسد همان «192» را می‌خواهد. */
   function norm(v) {
@@ -138,7 +145,10 @@ window.SYSTEMS = (function () {
       return '<tr data-idx="' + x.i + '">' +
         '<td class="sy-no">' + fa(n + 1) + '</td>' +
         COLS.map(function (c) { return cell(x.r, x.i, c, dupIp, dupUser); }).join('') +
-        '<td><button class="btn-del" data-sy-del="' + x.i + '" title="حذف این ردیف">✕</button></td>' +
+        '<td class="sy-acts">' +
+          (rn() ? rn().btn(!!txt(x.r.note), { 'data-sy-note': x.i },
+             'یادداشتِ فنیِ این سیستم') : '') +
+          '<button class="btn-del" data-sy-del="' + x.i + '" title="حذف این ردیف">✕</button></td>' +
       '</tr>';
     }).join('') || ('<tr class="tbl-empty"><td colspan="' + (COLS.length + 2) + '">' +
       '<span class="te-ic">💻</span>' +
@@ -159,6 +169,21 @@ window.SYSTEMS = (function () {
         row[el.getAttribute('data-sy')] = el.value.trim();
         scheduleSave();
         render();
+      });
+    });
+    /* یادداشتِ فنیِ ردیف: این سیستم چه خصوصیتی دارد، چه نرم‌افزارِ
+       خاصی رویش هست، چرا دست نمی‌خورَد. ستون نمی‌خواهد. */
+    body.querySelectorAll('[data-sy-note]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (!rn()) return;
+        var i = parseInt(b.getAttribute('data-sy-note'), 10);
+        var r = rows()[i];
+        if (!r) return;
+        rn().open({
+          title: 'یادداشتِ فنی — ' + (txt(r.name) || txt(r.person) || 'سیستم'),
+          text: r.note || '',
+          onSave: function (v) { r.note = v; scheduleSave(); render(); }
+        });
       });
     });
     body.querySelectorAll('[data-sy-del]').forEach(function (b) {

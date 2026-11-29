@@ -62,6 +62,8 @@ import p_restore from '../public/_t/p/restore.tpl';
 import p_restorecss from '../public/_t/p/restorecss.tpl';
 import p_portcheck from '../public/_t/p/portcheck.tpl';
 import p_portcheckcss from '../public/_t/p/portcheckcss.tpl';
+import p_subnet from '../public/_t/p/subnet.tpl';
+import p_subnetcss from '../public/_t/p/subnetcss.tpl';
 import p_health from '../public/_t/p/health.tpl';
 import p_healthcss from '../public/_t/p/healthcss.tpl';
 import p_systems from '../public/_t/p/systems.tpl';
@@ -194,6 +196,8 @@ export const PARTS = new Map([
   ['restorecss', p_restorecss],
   ['portcheck', p_portcheck],
   ['portcheckcss', p_portcheckcss],
+  ['subnet', p_subnet],
+  ['subnetcss', p_subnetcss],
   ['health', p_health],
   ['healthcss', p_healthcss],
   ['systems', p_systems],

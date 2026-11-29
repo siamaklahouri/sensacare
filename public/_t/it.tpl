@@ -179,6 +179,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 {{PART:rowdragcss}}
 {{PART:tsortcss}}
 {{PART:bulkaddcss}}
+{{PART:subnetcss}}
 {{PART:healthcss}}
 {{PART:systemscss}}
 {{PART:restorecss}}
@@ -1389,7 +1390,7 @@ window.KARTABL_IDB      = "{{IDB}}";
               <th style="width:12%;">آی‌پی</th>
               <th>مدلِ پردازنده</th>
               <th style="width:80px;">رم (GB)</th>
-              <th style="width:62px;" class="col-del"></th>
+              <th style="width:96px;" class="col-del"></th>
             </tr></thead>
             <tbody id="syBody"></tbody>
           </table>
@@ -1486,7 +1487,26 @@ window.KARTABL_IDB      = "{{IDB}}";
           </table>
         </div>
       </div>
-    </section>
+    
+      <div class="panel" style="margin-top:16px;">
+        <h3>🧮 محاسبهٔ زیرشبکه</h3>
+        <div class="sn-grid">
+          <div class="sn-f">
+            <label for="snA">نشانی و ماسک</label>
+            <input type="text" id="snA" data-ascii value="192.168.1.10/24" placeholder="192.168.1.10/24"
+                   autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
+          </div>
+          <div class="sn-f">
+            <label for="snB">نشانیِ دوم (اختیاری) — هم‌شبکه است؟</label>
+            <input type="text" id="snB" data-ascii placeholder="192.168.2.40"
+                   autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
+          </div>
+        </div>
+        <div class="sn-same" id="snSameOut"></div>
+        <div id="snOut"></div>
+        <div class="sn-hint">«192.168.1.10/24» یا «192.168.1.10 255.255.255.0» — هر دو خوانده می‌شود. اگر ماسک ننویسید، ۲۴ فرض می‌شود. همه‌چیز در خودِ مرورگر حساب می‌شود و نشانی‌تان جایی فرستاده نمی‌شود.</div>
+      </div>
+</section>
 
     <!-- PERSONAL (password protected) -->
     <section class="view" id="view-personal" data-feat="vault">
@@ -3553,7 +3573,10 @@ const XS_SERVERS = [
   { k:'lastRestore',   as:['LastRestore','آخرین ریستور','آخرین بازیابی'] },
   { k:'lastFullBackup',as:['LastFullBackup','آخرین فول بکاپ','آخرین بکاپ کامل'] },
   { k:'time',          as:['Time','ساعت','زمان'] },
-  { k:'storage',       as:['Storage','محل ذخیره','استوریج','مقصد'] }
+  { k:'storage',       as:['Storage','محل ذخیره','استوریج','مقصد'] },
+  /* یادداشتِ فنیِ ردیف. ستونِ تازه‌ای در تهِ فایل است؛ فایل‌های قدیمی
+     که ندارند، خالی خوانده می‌شوند. */
+  { k:'note',          as:['Note','یادداشت','توضیحات فنی'] }
 ];
 const XS_MVPN = [
   { k:'phone',   as:['Phone','شماره تماس','شماره خط','شماره','موبایل','تلفن'] },
@@ -3596,10 +3619,10 @@ function serversToAOA(){
   /* «SizeUsed» عمداً همان نامِ قبلی ماند و «SizeVbk» نشد: فایل‌های
      دیتابیسی که از قبل روی دستگاهِ کاربر هستند با همین نام نوشته
      شده‌اند، و عوض کردنش یعنی ستونِ حجمِ همه‌شان خالی بیاید. */
-  const header = ["Location","Server","Size","SizeUsed","SizeVib","ScheduleBackup","LastRestore","LastFullBackup","Time","Storage"];
+  const header = ["Location","Server","Size","SizeUsed","SizeVib","ScheduleBackup","LastRestore","LastFullBackup","Time","Storage","Note"];
   const rows = (backupData && backupData.vm || []).map(m=>[
     m.location||"", m.server||"", m.size||0, m.sizeUsed||0, m.sizeVib||0,
-    m.schedule||"", m.lastRestore||"", m.lastFullBackup||"", m.time||"", m.storage||""
+    m.schedule||"", m.lastRestore||"", m.lastFullBackup||"", m.time||"", m.storage||"", m.note||""
   ]);
   return [header, ...rows];
 }
@@ -4097,7 +4120,7 @@ function renderServers(){
       ${editableTd(m.lastRestore, idx, "lastRestore", "servers")}
       ${editableTd(m.lastFullBackup, idx, "lastFullBackup", "servers")}
       ${editableTd(m.storage, idx, "storage", "servers")}
-      <td><button class="btn-del" data-remove-server="${idx}" ${editMode.servers?'':'disabled'} title="حذف">✕</button></td>
+      <td class="sv-acts">${ROWNOTE.btn(!!(m.note||"").trim(), { "data-note-server": idx }, "یادداشتِ فنیِ این سرور")}<button class="btn-del" data-remove-server="${idx}" ${editMode.servers?'':'disabled'} title="حذف">✕</button></td>
     </tr>`;
   }).join("");
 
@@ -4124,6 +4147,20 @@ function renderServers(){
   body.querySelectorAll(".editable-cell").forEach(td=>{
     td.addEventListener("blur", ()=>{
       commitServerCell(parseInt(td.getAttribute("data-idx")), td.getAttribute("data-field"), td.textContent.trim());
+    });
+  });
+  /* یادداشتِ فنیِ سرور: چه می‌کند، چطور ری‌استارت می‌شود، به چه
+     چیزی وابسته است. سرِ شب که چیزی خراب می‌شود، حافظه کار نمی‌کند. */
+  body.querySelectorAll("[data-note-server]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const i = parseInt(btn.getAttribute("data-note-server"), 10);
+      const m = (backupData.vm||[])[i];
+      if(!m) return;
+      ROWNOTE.open({
+        title: "یادداشتِ فنی — " + (m.server || "سرور"),
+        text: m.note || "",
+        onSave: v=>{ m.note = v; saveServersSheet(); renderServers(); }
+      });
     });
   });
   body.querySelectorAll("[data-remove-server]").forEach(btn=>{
@@ -5038,6 +5075,7 @@ window.SEARCH_MAP = [
    دیگر، در جدولِ یک آدمِ دیگر. */
 {{PART:systems}}
 {{PART:health}}
+{{PART:subnet}}
 {{PART:restore}}
 {{PART:ping}}
 {{PART:portcheck}}
