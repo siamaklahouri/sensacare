@@ -167,6 +167,17 @@ t(await p.evaluate(() => {
   return !!(r && typeof r.n === 'number');
 }), 'نمرهٔ ماهِ جاری خودش در بایگانی ثبت می‌شود');
 
+/* بایگانی را به همین یک ماه می‌رسانیم: آزمون‌های دیگر ماهِ کارتابل
+   را جابه‌جا می‌کنند و هر جابه‌جایی یک ماهِ تازه در بایگانی
+   می‌گذارد — آن‌وقت «با یک ماه» دیگر یک ماه نیست. */
+await p.evaluate(() => {
+  const k = String(state.currentMonthKey || '');
+  const keep = state.healthLog[k];
+  state.healthLog = {};
+  if (keep) state.healthLog[k] = keep;
+  HEALTH.render();
+});
+await p.waitForTimeout(500);
 t(await p.evaluate(() => !document.getElementById('hrTrendWrap')),
   'با یک ماه، نمودارِ روند نمی‌آید');
 

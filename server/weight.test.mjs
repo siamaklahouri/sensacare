@@ -138,7 +138,10 @@ console.log('===== نشانهٔ برنامه =====');
 console.log('===== نشانهٔ «پایین‌تر هم چیزی هست» =====');
 {
   const cookies = await cookiesFor('kartabl', { password: process.env.VS_IT_PASS || 'siamaksiamak' });
-  for (const [h, want] of [[1100, false], [820, true]]) {
+  /* ارتفاعِ «همه‌چیز جا می‌شود» با هر بخشِ تازه بالا می‌رود: فهرستِ
+     بخش‌ها حالا بیست‌ویک دکمه دارد و در ۱۱۰۰ پیکسل ۷۶ پیکسل سرریز
+     می‌کرد — یعنی محوشدگی درست کار می‌کرد و خودِ عدد کهنه شده بود. */
+  for (const [h, want] of [[1300, false], [820, true]]) {
     const ctx = await b.newContext({ viewport: { width: 1400, height: h } });
     await ctx.addCookies(cookies);
     const p = await ctx.newPage();
