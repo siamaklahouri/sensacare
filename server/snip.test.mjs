@@ -57,13 +57,63 @@ t(await p.evaluate(() => document.querySelectorAll('#spList .sp-card').length) =
 await p.fill('#spFind', '');
 await p.waitForTimeout(250);
 
+console.log('===== جست‌وجوی فارسی =====');
+/* فهرستِ آماده را می‌آوریم تا روی دادهٔ واقعی سنجیده شود */
+await p.evaluate(() => { delete state.snippets; SNIP.render(); });
+await p.waitForTimeout(1400);
+const total = await p.evaluate(() => state.snippets.length);
+t(total > 100, 'فهرستِ آماده آمد', fa(total) + ' دستور');
+
+const look = async (text) => {
+  await p.evaluate(x => {
+    const f = document.getElementById('spFind');
+    f.value = x;
+    f.dispatchEvent(new Event('input'));
+  }, text);
+  await p.waitForTimeout(220);
+  return p.evaluate(() => ({
+    n: document.querySelectorAll('#spList .sp-card').length,
+    first: ((document.querySelector('.sp-ttl') || {}).textContent || '').replace(/\s+/g, ' ').trim()
+  }));
+};
+
+let r = await look('ip ثابت');
+t(r.n > 0 && r.first.indexOf('ثابت') >= 0, 'دو کلمه که پشتِ سرِ هم نیستند هم پیدا می‌شوند', r.first);
+r = await look('ایپی ثابت');
+t(r.n > 0 && r.first.indexOf('ثابت') >= 0, 'بی‌نیم‌فاصله هم همان نتیجه', r.first);
+r = await look('آی پی');
+t(r.n > 0 && r.first.indexOf('آی‌پی') >= 0, 'با فاصله هم همان', r.first);
+r = await look('آیپی جدید');
+t(r.first.indexOf('تازه') >= 0, 'هم‌معنی: «جدید» سطرِ «تازه» را می‌آورد', r.first);
+r = await look('دی ان اس');
+t(r.first.toUpperCase().indexOf('DNS') >= 0, 'سه واژهٔ بی‌معنی، سرِ هم یعنی DNS', r.first);
+r = await look('رمز');
+const rp = await look('password');
+t(r.n === rp.n && r.n > 0, '«رمز» و «password» یک نتیجه می‌دهند', fa(r.n) + ' تا');
+r = await look('چاپگر');
+t(r.n > 0 && r.first.indexOf('پرینتر') >= 0, '«چاپگر» سطرهای «پرینتر» را می‌آورد', r.first);
+r = await look('۴۴۳');
+const rl = await look('443');
+t(r.n === rl.n && r.n > 0, 'رقمِ فارسی و لاتین یکی‌اند', fa(r.n) + ' تا');
+r = await look('"آی‌پی ثابت"');
+t(r.n > 0, 'عبارتِ داخلِ گیومه هم کار می‌کند', fa(r.n) + ' تا');
+r = await look('یکچیزیکهنیست');
+t(r.n === 0, 'و چیزی که نیست، نتیجه‌ای ندارد');
+
+await look('');
+await p.evaluate(() => { state.snippets = [
+  { t: 'سرویس‌های متوقف‌شده', tag: 'ویندوز', body: 'Get-Service | Where-Object {$_.Status -eq "Stopped"}' },
+  { t: 'غیرفعال‌کردنِ پورتِ سوییچ', tag: 'میکروتیک', body: '/interface ethernet disable ether5' }]; SNIP.render(); });
+await p.waitForTimeout(300);
+
 console.log('===== کپی و ویرایش =====');
 await p.click('[data-sp-copy="0"]');
 await p.waitForTimeout(500);
 t((await p.evaluate(() => document.querySelector('[data-sp-copy="0"]').textContent)).indexOf('کپی شد') >= 0,
   'دکمهٔ کپی جواب می‌دهد');
 const clip = await p.evaluate(() => navigator.clipboard.readText().catch(() => ''));
-t(clip.indexOf('ether5') >= 0, 'و متن واقعاً در کلیپ‌بورد نشست', clip.slice(0, 32));
+const want = await p.evaluate(() => state.snippets[0].body);
+t(clip.trim() === want.trim(), 'و متنِ همان ردیف واقعاً در کلیپ‌بورد نشست', clip.slice(0, 32));
 
 await p.click('[data-sp-edit="0"]');
 await p.waitForTimeout(300);

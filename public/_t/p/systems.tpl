@@ -77,11 +77,15 @@ window.SYSTEMS = (function () {
     return c;
   }
 
+  /* جست‌وجو را جزوِ fasearch انجام می‌دهد: نیم‌فاصله و اعراب و ی و ک
+     عربی و رقمِ فارسی، و چند کلمه که لازم نیست پشتِ سرِ هم باشند. */
+  function FS() { return window.FASEARCH || null; }
+
   function hit(r) {
     if (!q) return true;
-    return COLS.some(function (c) {
-      return norm(r[c.k]).indexOf(q) >= 0;
-    });
+    var f = FS();
+    if (!f) return COLS.some(function (c) { return norm(r[c.k]).indexOf(norm(q)) >= 0; });
+    return f.match(COLS.map(function (c) { return r[c.k]; }), f.terms(q));
   }
 
   function cards() {
@@ -337,7 +341,7 @@ window.SYSTEMS = (function () {
 
       var f = document.getElementById('syFind');
       if (f) f.addEventListener('input', function () {
-        q = norm(f.value);
+        q = f.value;
         render();
       });
       wired = true;

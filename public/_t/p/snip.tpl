@@ -103,14 +103,25 @@ window.SNIP = (function () {
     });
   }
 
+  /* جست‌وجو را جزوِ fasearch انجام می‌دهد: نیم‌فاصله، اعراب، ی و ک
+     عربی، رقمِ فارسی، چندکلمه‌ای بودن و چند هم‌معنیِ پرتکرار همه
+     آن‌جا حساب شده‌اند. این‌جا فقط می‌گوییم کدام ستون‌ها را بگردد. */
+  function FS() { return window.FASEARCH || null; }
+
   function norm(v) {
-    return T(v).toLowerCase()
-      .replace(/[۰-۹]/g, function (d) { return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); });
+    var f = FS();
+    return f ? f.norm(v) : T(v).toLowerCase();
   }
 
-  function hit(r) {
-    if (!q) return true;
-    return norm(r.t).indexOf(q) >= 0 || norm(r.tag).indexOf(q) >= 0 || norm(r.body).indexOf(q) >= 0;
+  function terms() {
+    var f = FS();
+    return f ? f.terms(q) : [];
+  }
+
+  function rank(r, ts) {
+    var f = FS();
+    if (!f) return (!q || norm(r.t).indexOf(norm(q)) >= 0) ? 0 : -1;
+    return f.score([r.t, r.tag, r.body], ts);
   }
 
   function tags() {
@@ -155,7 +166,12 @@ window.SNIP = (function () {
     var box = $('spList');
     if (!box) return;
     var all = rows();
-    var list = all.map(function (r, i) { return { r: r, i: i }; }).filter(function (x) { return hit(x.r); });
+    var ts = terms();
+    /* نتیجه‌ها مرتب می‌شوند: آن‌که نامش می‌خوانَد بالاتر از آن‌که
+       فقط لای متنش پیدا شده. */
+    var list = all.map(function (r, i) { return { r: r, i: i, s: rank(r, ts) }; })
+      .filter(function (x) { return x.s >= 0; });
+    if (ts.length) list.sort(function (a, b) { return a.s - b.s || a.i - b.i; });
 
     var chips = $('spTagBar');
     if (chips) {
@@ -163,7 +179,7 @@ window.SNIP = (function () {
       chips.innerHTML = tg.length
         ? '<button type="button" class="sp-chip' + (q ? '' : ' on') + '" data-sp-tag="">همه</button>' +
           tg.map(function (t) {
-            return '<button type="button" class="sp-chip' + (q === norm(t) ? ' on' : '') +
+            return '<button type="button" class="sp-chip' + (norm(q) === norm(t) ? ' on' : '') +
               '" data-sp-tag="' + escapeHtml(t) + '">' + escapeHtml(t) + '</button>';
           }).join('')
         : '';
@@ -268,7 +284,7 @@ window.SNIP = (function () {
         if (b.hasAttribute('data-sp-cancel')) { editing = -1; adding = false; render(); return; }
         if (b.hasAttribute('data-sp-tag')) {
           var tg = b.getAttribute('data-sp-tag');
-          q = tg ? norm(tg) : '';
+          q = tg || '';
           var f = $('spFind');
           if (f) f.value = tg || '';
           render();
@@ -285,7 +301,7 @@ window.SNIP = (function () {
       if (sd) sd.addEventListener('click', addSeed);
 
       var f = $('spFind');
-      if (f) f.addEventListener('input', function () { q = norm(f.value); render(); });
+      if (f) f.addEventListener('input', function () { q = f.value; render(); });
       wired = true;
     }
     render();

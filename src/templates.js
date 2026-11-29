@@ -62,6 +62,7 @@ import p_restore from '../public/_t/p/restore.tpl';
 import p_restorecss from '../public/_t/p/restorecss.tpl';
 import p_portcheck from '../public/_t/p/portcheck.tpl';
 import p_portcheckcss from '../public/_t/p/portcheckcss.tpl';
+import p_fasearch from '../public/_t/p/fasearch.tpl';
 import p_snip from '../public/_t/p/snip.tpl';
 import p_snipcss from '../public/_t/p/snipcss.tpl';
 import p_runbook from '../public/_t/p/runbook.tpl';
@@ -200,6 +201,7 @@ export const PARTS = new Map([
   ['restorecss', p_restorecss],
   ['portcheck', p_portcheck],
   ['portcheckcss', p_portcheckcss],
+  ['fasearch', p_fasearch],
   ['snip', p_snip],
   ['snipcss', p_snipcss],
   ['runbook', p_runbook],

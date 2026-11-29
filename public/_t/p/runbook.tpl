@@ -36,15 +36,20 @@ window.RUNBOOK = (function () {
     return Array.isArray(r.steps) ? r.steps : (r.steps = []);
   }
 
+  /* جست‌وجو را جزوِ fasearch انجام می‌دهد — همان که اسکریپت‌خانه
+     هم از آن استفاده می‌کند. */
+  function FS() { return window.FASEARCH || null; }
+
   function norm(v) {
-    return T(v).toLowerCase()
-      .replace(/[۰-۹]/g, function (d) { return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); });
+    var f = FS();
+    return f ? f.norm(v) : T(v).toLowerCase();
   }
 
-  function hit(r) {
-    if (!q) return true;
-    if (norm(r.t).indexOf(q) >= 0 || norm(r.tag).indexOf(q) >= 0) return true;
-    return steps(r).some(function (s) { return norm(s.s).indexOf(q) >= 0; });
+  function rank(r, ts) {
+    var f = FS();
+    var body = steps(r).map(function (s) { return s.s; }).join(' ');
+    if (!f) return (!q || norm(r.t).indexOf(norm(q)) >= 0) ? 0 : -1;
+    return f.score([r.t, r.tag, body], ts);
   }
 
   function doneOf(r) {
@@ -114,7 +119,10 @@ window.RUNBOOK = (function () {
     var box = $('rbList');
     if (!box) return;
     var all = rows();
-    var list = all.map(function (r, i) { return { r: r, i: i }; }).filter(function (x) { return hit(x.r); });
+    var ts = (FS() ? FS().terms(q) : []);
+    var list = all.map(function (r, i) { return { r: r, i: i, s: rank(r, ts) }; })
+      .filter(function (x) { return x.s >= 0; });
+    if (ts.length) list.sort(function (a, b) { return a.s - b.s || a.i - b.i; });
 
     var dl = $('rbTags');
     if (dl) dl.innerHTML = tags().map(function (t) {
@@ -216,7 +224,7 @@ window.RUNBOOK = (function () {
       if (add) add.addEventListener('click', function () { adding = true; editing = -1; render(); });
 
       var f = $('rbFind');
-      if (f) f.addEventListener('input', function () { q = norm(f.value); render(); });
+      if (f) f.addEventListener('input', function () { q = f.value; render(); });
       wired = true;
     }
     render();
