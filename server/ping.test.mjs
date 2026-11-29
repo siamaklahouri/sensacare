@@ -419,6 +419,30 @@ console.log('===== خودِ بخش =====');
   }));
   t(look.cards === 4, 'چهار کارتِ خلاصه بالای بخش', look.cards + '');
   t(look.rowTone >= 2, 'و حالِ هر ردیف روی خودش نشسته', look.rowTone + ' ردیفِ رنگ‌دار');
+  /* ---------- تاریخچهٔ روزانه ---------- */
+  const hist = await p.evaluate(() => {
+    const l = state.pingLog || {};
+    const keys = Object.keys(l);
+    const days = keys.length ? Object.keys(l[keys[0]]) : [];
+    return { hosts: keys.length, days: days.length, day: days[0] || '',
+             cells: document.querySelectorAll('#pingBody .pg-strip i').length };
+  });
+  t(hist.hosts > 0, 'نتیجهٔ بررسی در تاریخچهٔ روزانه می‌نشیند', hist.hosts + ' نشانی');
+  t(/^\d{4}\/\d{2}\/\d{2}$/.test(hist.day), 'کلیدش تاریخِ شمسیِ همان روز است', hist.day);
+  t(hist.days === 1, 'چند بار زدن در یک روز، یک خانه می‌سازد نه چند تا', hist.days + '');
+  t(hist.cells > 0, 'و نوارِ سی‌روزه روی جدول دیده می‌شود', hist.cells + ' خانه');
+
+  /* یک بارِ «پایین» در روز، همان روز را پایین نگه می‌دارد */
+  const sticky = await p.evaluate(async () => {
+    const k = Object.keys(state.pingLog)[0];
+    const d = Object.keys(state.pingLog[k])[0];
+    state.pingLog[k][d] = 0;
+    const i = state.pingHosts.findIndex(r => (String(r.host || '') + ':' + String(r.port || '')) === k);
+    if (i >= 0) await PING.one(i);
+    return state.pingLog[k][d];
+  });
+  t(sticky === 0, 'روزی که یک بار پایین دیده شده، با یک «بالا»ی بعدی سبز نمی‌شود', String(sticky));
+
   t(errs.length === 0, 'و صفحه خطای جاوااسکریپت نداد', errs[0] || '—');
   await b.close();
 }

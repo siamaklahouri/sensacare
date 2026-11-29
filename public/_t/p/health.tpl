@@ -232,6 +232,96 @@ window.HEALTH = (function () {
     return { n: Math.round(got / sum), parts: parts };
   }
 
+  /* ---------- بایگانیِ نمره ----------
+     نمرهٔ هر ماه همان‌جا در کارتابل ثبت می‌شود تا ماه‌به‌ماه بشود
+     دید کجا بهتر شده و کجا بدتر. فقط ماهِ جاری ثبت می‌شود: نیمی از
+     اجزای نمره (سرور، سیستم، ری‌استور) وضعیتِ امروزند و نوشتنشان به
+     پای یک ماهِ گذشته، تاریخ را جعل می‌کند. */
+  function log() {
+    var l = safe(function () { return state.healthLog; }, null);
+    if (!l || typeof l !== 'object') {
+      try { state.healthLog = {}; } catch (e) { return {}; }
+      l = state.healthLog;
+    }
+    return l;
+  }
+
+  function record(sc) {
+    if (!isNow() || sc.n == null) return;
+    var k = curKey();
+    if (!k) return;
+    var row = { n: sc.n, at: safe(function () { return getTodayJalaliStr(); }, ''), p: {} };
+    sc.parts.forEach(function (x) { row.p[x.t] = x.v; });
+    var l = log(), was = l[k];
+    /* فقط وقتی چیزی عوض شده باشد می‌نویسیم؛ وگرنه هر بار باز کردنِ
+       این صفحه یک ذخیرهٔ بی‌دلیل است. */
+    if (was && was.n === row.n && JSON.stringify(was.p) === JSON.stringify(row.p)) return;
+    l[k] = row;
+    try { scheduleSave(); } catch (e) { }
+  }
+
+  /* ماه‌های ثبت‌شده، قدیمی به تازه. */
+  function logged() {
+    var l = log();
+    return Object.keys(l).filter(function (k) { return k.indexOf('|') > 0; })
+      .sort(function (a, b) {
+        var A = a.split('|'), B = b.split('|');
+        var ay = parseInt(faToEn(A[0]), 10) || 0, by = parseInt(faToEn(B[0]), 10) || 0;
+        if (ay !== by) return ay - by;
+        return JALALI_MONTH_NAMES.indexOf(A[1]) - JALALI_MONTH_NAMES.indexOf(B[1]);
+      }).slice(-12);
+  }
+
+  /* تازه‌ترین ماهِ ثبت‌شده پیش از ماهِ گزارش. */
+  function prevLogged() {
+    var all = logged(), k = key(), i;
+    for (i = all.length - 1; i >= 0; i--) if (all[i] !== k) return all[i];
+    return '';
+  }
+
+  function trendBox() {
+    var keys = logged();
+    if (keys.length < 2 || !safe(chartsReady, false)) return '';
+    return '<div class="panel" id="hrTrendWrap"><h3>📈 روندِ نمرهٔ سلامت</h3>' +
+      '<div class="hr-chart"><canvas id="hrTrend"></canvas></div>' +
+      '<div class="hr-dim" style="margin:8px 0 0;">نمرهٔ هر ماه همان‌وقت ثبت شده است؛ ' +
+      'ماهِ جاری با هر بار باز کردنِ این صفحه تازه می‌شود.</div></div>';
+  }
+
+  function trend() {
+    safe(function () { destroyChart('healthTrend'); return 1; }, 0);
+    var keys = logged();
+    if (keys.length < 2 || !safe(chartsReady, false)) return;
+    var cv = document.getElementById('hrTrend');
+    if (!cv || cv.tagName !== 'CANVAS') return;
+    var l = log();
+    safe(function () {
+      charts.healthTrend = new Chart(cv, {
+        type: 'line',
+        data: {
+          labels: keys.map(function (k) { return nameOf(k); }),
+          datasets: [{
+            data: keys.map(function (k) { return l[k].n; }),
+            borderColor: chartTone().cat[0],
+            backgroundColor: chartTone().cat[0],
+            tension: .3, fill: false, pointRadius: 4, pointHoverRadius: 6, borderWidth: 2
+          }]
+        },
+        options: {
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false },
+            tooltip: { bodyFont: { family: 'Vazirmatn, Tahoma, Arial, sans-serif' },
+              callbacks: { label: function (c) { return ' نمره: ' + fa(c.parsed.y); } } } },
+          scales: {
+            y: { min: 0, max: 100, ticks: { callback: function (v) { return fa(v); }, stepSize: 25 } },
+            x: { ticks: { font: { family: 'Vazirmatn, Tahoma, Arial, sans-serif', size: 11 } } }
+          }
+        }
+      });
+      return 1;
+    }, 0);
+  }
+
   function grade(n) {
     if (n == null) return { t: 'هنوز دادهٔ کافی نیست', c: 'is-none' };
     if (n >= 85) return { t: 'خوب', c: 'is-ok' };
@@ -438,8 +528,15 @@ window.HEALTH = (function () {
         f = fullStat(), s = sysStat(), m = mvpnStat(), v = visitStat(),
         rm = remoteStat(), pg = pingStat(), list = todos(k);
     var sc = score(k);
-    var pv = prevKey();
-    var prev = pv ? { n: score(pv).n, t: taskStat(pv) } : null;
+    /* ماهِ قبل را از بایگانیِ نمره می‌گیریم، نه از فهرستِ ماه‌های
+       کارتابل: ممکن است ماهِ گذشته در این کارتابل بایگانی نشده باشد
+       ولی نمره‌اش ثبت شده باشد. */
+    var pv = prevLogged() || prevKey();
+    /* نمرهٔ ماهِ قبل از بایگانی خوانده می‌شود، نه از نو حساب: نیمی از
+       اجزا وضعیتِ امروزند و حساب‌کردنِ دوبارهٔ آن‌ها برای ماهِ گذشته،
+       عددی می‌دهد که هیچ‌وقت وجود نداشته. */
+    var pLog = pv ? log()[pv] : null;
+    var prev = pv ? { n: pLog ? pLog.n : null, t: taskStat(pv) } : null;
 
     /* سربرگ */
     var when = safe(function () { return getTodayJalaliStr(); }, '');
@@ -563,12 +660,15 @@ window.HEALTH = (function () {
       ]) +
       block('📡 دستگاه‌های زیرِ پینگ', !pg.n ? [] : [['نشانی‌های ثبت‌شده', fa(pg.n)]]);
 
+    record(sc);
+
     var nt = note();
     box.innerHTML =
       scoreBox(sc, prev ? { n: prev.n } : null) +
       '<div class="panel hr-act-box"><h3>⚠️ آنچه اقدام می‌خواهد</h3>' + act + '</div>' +
       openTasks(k) +
       (grid ? '<div class="hr-grid">' + grid + '</div>' : '') +
+      trendBox() +
       chartBox(k) +
       '<div class="panel hr-note-box"><h3>📝 توضیحِ تهیه‌کننده</h3>' +
       '<textarea id="hrNote" class="hr-note" rows="3" placeholder="هر چه باید کنارِ این عددها خوانده شود — کاری که در راه است، قطعیِ برق، خریدی که عقب افتاده…">' +
@@ -586,6 +686,7 @@ window.HEALTH = (function () {
     });
 
     chart(k);
+    trend();
   }
 
   /* دکمهٔ چاپ را موتورِ چاپ خودش کنارِ عنوانِ بخش می‌گذارد — هر

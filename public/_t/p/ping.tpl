@@ -110,6 +110,62 @@ var PING = (function () {
         t.up ? fa(t.avg) + '<span class="pg-unit">ms</span>' : '—');
   }
 
+  /* ---------- تاریخچهٔ روزانه ----------
+     نتیجهٔ هر بررسی، به ازای هر روز، در خودِ کارتابل می‌مانَد تا
+     بشود گفت «این دستگاه این ماه چند روز بالا بوده».
+
+     سه مرز، عمدی:
+
+     یک) فقط وقتی خودت دکمه را می‌زنی. هیچ بررسیِ خودکار و دوره‌ای
+     در کار نیست — یک بار همین کار شبکهٔ شرکت را خواباند و دیگر
+     تکرار نمی‌شود.
+
+     دو) یک خانه برای هر روز، نه برای هر بررسی: اگر روزی ده بار
+     بزنی، همان روز یک خانه است. «بالا بود یا نه» سؤالِ روز است نه
+     سؤالِ لحظه؛ و اگر یک بار در روز پایین دیده شده باشد، همان
+     می‌مانَد — خبرِ بد مهم‌تر از خبرِ خوب است.
+
+     سه) شصت روزِ آخر نگه داشته می‌شود. بیشتر از این، فقط دادهٔ
+     پشتیبان را سنگین می‌کند. */
+  var KEEP = 60;
+
+  function hist() {
+    if (!state.pingLog || typeof state.pingLog !== 'object') state.pingLog = {};
+    return state.pingLog;
+  }
+
+  function today() {
+    try {
+      var t = DatePick.today();
+      return t.jy + '/' + (t.jm < 10 ? '0' : '') + t.jm + '/' + (t.jd < 10 ? '0' : '') + t.jd;
+    } catch (e) { return ''; }
+  }
+
+  function note(r, ok) {
+    var d = today();
+    if (!d) return;
+    var h = hist(), k = key(r);
+    var row = h[k] || (h[k] = {});
+    /* یک «پایین» در روز، همان روز را پایین می‌کند. */
+    row[d] = (row[d] === 0) ? 0 : (ok ? 1 : 0);
+    var days = Object.keys(row).sort();
+    while (days.length > KEEP) delete row[days.shift()];
+  }
+
+  /* نوارِ سی‌روزه: روزهای بی‌خبر خالی می‌مانند، نه سبز. */
+  function strip(r) {
+    var h = hist()[key(r)] || {};
+    var days = Object.keys(h).sort().slice(-30);
+    if (!days.length) return '<span class="pg-nolog">—</span>';
+    var up = days.filter(function (d) { return h[d] === 1; }).length;
+    var cells = days.map(function (d) {
+      return '<i class="' + (h[d] ? 'is-up' : 'is-down') + '" title="' + d +
+        ' — ' + (h[d] ? 'بالا' : 'پایین') + '"></i>';
+    }).join('');
+    return '<span class="pg-strip" title="' + fa(up) + ' روز از ' + fa(days.length) +
+      ' روزِ ثبت‌شده بالا بوده">' + cells + '</span>';
+  }
+
   /* ساعتِ آخرین بررسی. این یک بار موقعِ بازنویسی حذف شد و چون در
      صفحه گلوبالی به نامِ «when» هست، خطایی نداد — ستون
      «[object Observable]» نشان می‌داد. نامِ یکتا، خطا را بلند
@@ -137,6 +193,7 @@ var PING = (function () {
           '" aria-label="پورت" data-ascii placeholder="—"></td>' +
         '<td class="pg-state">' + cell(r) + '</td>' +
         '<td class="pg-when">' + escapeHtml(lastAt(r)) + '</td>' +
+        '<td class="pg-log">' + strip(r) + '</td>' +
         '<td class="pg-acts">' +
           '<button type="button" class="btn btn-ghost btn-sm pg-one" data-i="' + i + '">پینگ</button>' +
           '<button type="button" class="btn btn-ghost btn-sm pg-tel" data-i="' + i +
@@ -146,7 +203,7 @@ var PING = (function () {
       '</tr>';
     }).join('');
 
-    body.innerHTML = (html || '<tr class="tbl-empty"><td colspan="8">' +
+    body.innerHTML = (html || '<tr class="tbl-empty"><td colspan="9">' +
       '<span class="te-ic">📡</span>' +
       '<div class="te-h">هنوز نشانی‌ای ثبت نشده</div>' +
       '<div class="te-p">با فرمِ پایین یک دستگاه اضافه کنید.</div>' +
@@ -206,11 +263,14 @@ var PING = (function () {
     }).then(function (res) { return res.json().catch(function () { return {}; }); })
       .then(function (j) {
         seen[k] = { ok: !!j.ok, ms: j.ms || 0, error: j.error || '', at: nowClock() };
+        try { note(r, !!j.ok); } catch (e) { }
       })
       .catch(function () {
         seen[k] = { ok: false, ms: 0, error: 'به سرور نرسید', at: nowClock() };
+        /* «به سرور نرسید» یعنی خودِ کارتابل آفلاین است، نه این‌که
+           دستگاه پایین باشد. این را در تاریخچه نمی‌نویسیم. */
       })
-      .then(function () { render(); });
+      .then(function () { try { scheduleSave(); } catch (e) { } render(); });
   }
 
   /* ---------- تلنت ----------

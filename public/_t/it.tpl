@@ -1325,6 +1325,7 @@ window.KARTABL_IDB      = "{{IDB}}";
               <th style="width:90px;">پورت</th>
               <th>وضعیت</th>
               <th style="width:90px;">آخرین بررسی</th>
+              <th style="width:130px;">۳۰ روزِ گذشته</th>
               <th style="width:76px;"></th>
               <th style="width:40px;" class="col-del"></th>
             </tr></thead>

@@ -160,6 +160,33 @@ t(await p.evaluate(() => String(state.healthNote || '')) === 'قطعیِ برق�
 t((await p.evaluate(() => document.querySelector('.hr-note-print').textContent)).indexOf('قطعی') >= 0,
   'و همان متن برای کاغذ هم آماده است');
 
+console.log('===== بایگانی و روندِ نمره =====');
+t(await p.evaluate(() => {
+  const k = String(state.currentMonthKey || '');
+  const r = (state.healthLog || {})[k];
+  return !!(r && typeof r.n === 'number');
+}), 'نمرهٔ ماهِ جاری خودش در بایگانی ثبت می‌شود');
+
+t(await p.evaluate(() => !document.getElementById('hrTrendWrap')),
+  'با یک ماه، نمودارِ روند نمی‌آید');
+
+await p.evaluate(() => {
+  state.healthLog['1405|مهر'] = { n: 48, at: '۱۴۰۵/۰۷/۲۹', p: {} };
+  state.healthLog['1405|آبان'] = { n: 61, at: '۱۴۰۵/۰۸/۳۰', p: {} };
+  HEALTH.render();
+});
+await p.waitForTimeout(800);
+t(await p.evaluate(() => !!document.getElementById('hrTrendWrap')), 'با دو ماه به بالا، نمودارِ روند می‌آید');
+t(await p.evaluate(() => !!charts.healthTrend), 'و خودِ نمودار کشیده می‌شود');
+const tr = await p.evaluate(() => charts.healthTrend
+  ? { l: charts.healthTrend.data.labels.join('|'), v: charts.healthTrend.data.datasets[0].data.join(',') } : null);
+t(tr && tr.l.indexOf('مهر') === 0, 'ترتیبِ ماه‌ها از قدیم به تازه است', tr ? tr.l : '—');
+t(tr && tr.v.indexOf('48,61') === 0, 'و عددها همان‌اند که ثبت شده', tr ? tr.v : '—');
+t((await p.evaluate(() => {
+  const e = document.querySelector('.hr-trend');
+  return e ? e.textContent : '';
+})).indexOf('ماهِ قبل') >= 0, 'اختلافِ نمره با ماهِ قبل گفته می‌شود');
+
 console.log('===== وقتی همه‌چیز مرتب است =====');
 await p.evaluate(() => {
   state.systems = [];

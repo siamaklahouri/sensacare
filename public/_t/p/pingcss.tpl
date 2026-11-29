@@ -143,3 +143,12 @@
   }
   .tl-f{ display:flex; justify-content:flex-end; gap:8px; margin-top:12px; }
   @media print{ .tl-ov{ display:none !important; } }
+  /* نوارِ سی‌روزه: هر خانه یک روز. */
+  .pg-log{ white-space:nowrap; }
+  .pg-strip{ display:inline-flex; gap:2px; align-items:center; }
+  .pg-strip i{
+    width:4px; height:15px; border-radius:2px; display:block;
+  }
+  .pg-strip i.is-up{ background:var(--green, #1a9e63); opacity:.75; }
+  .pg-strip i.is-down{ background:var(--red, #cf3b45); }
+  .pg-nolog{ color:var(--ink-faint); font-size:11.5px; }
