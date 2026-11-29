@@ -1,0 +1,85 @@
+/* اسکریپت‌خانه: افزودن، ویرایش، جست‌وجو، دسته‌ها و کپی.
+   سرورِ محلی را مثل server/vshare.setup.md بالا بیاورید. */
+import { launch, calm } from './pw.mjs';
+
+const BASE = process.env.VS_BASE || 'http://127.0.0.1:8911';
+let ok = 0, bad = 0;
+const t = (c, m, d) => { console.log((c ? '   ok  ' : '   BAD ') + ' ' + m + (d !== undefined ? '  — ' + d : '')); c ? ok++ : bad++; };
+
+const b = await launch();
+const p = await b.newPage({ viewport: { width: 1500, height: 1000 },
+  permissions: ['clipboard-read', 'clipboard-write'] });
+const errs = [];
+p.on('pageerror', e => errs.push(e.message));
+
+await p.goto(BASE + '/siamak/', { waitUntil: 'domcontentloaded' });
+await p.evaluate(async () => {
+  await fetch('/api/kartabl/login', { method: 'POST', credentials: 'same-origin',
+    headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: 'siamaksiamak' }) });
+});
+await p.goto(BASE + '/siamak/', { waitUntil: 'networkidle' });
+await calm(p);
+
+await p.evaluate(() => { state.snippets = []; });
+await p.evaluate(() => document.querySelector('.nav-list .navbtn[data-view="snip"]').click());
+await p.waitForTimeout(500);
+
+console.log('===== افزودن =====');
+t(await p.evaluate(() => !!document.querySelector('#spList .sp-empty')), 'فهرستِ خالی پیامِ خودش را دارد');
+
+const add = async (ti, tag, body) => {
+  await p.click('#spAddBtn');
+  await p.waitForTimeout(250);
+  await p.fill('#spFt', ti); await p.fill('#spFg', tag); await p.fill('#spFb', body);
+  await p.click('[data-sp-save]');
+  await p.waitForTimeout(350);
+};
+await add('سرویس‌های متوقف‌شده', 'PowerShell', 'Get-Service | Where-Object {$_.Status -eq "Stopped"}');
+await add('غیرفعال‌کردنِ پورت', 'میکروتیک', '/interface ethernet disable ether5');
+
+t(await p.evaluate(() => state.snippets.length) === 2, 'دو دستور ثبت شد');
+t(await p.evaluate(() => document.querySelectorAll('#spList .sp-card').length) === 2, 'و هر دو در فهرست‌اند');
+t((await p.evaluate(() => state.snippets[1].body)).indexOf('Stopped') >= 0,
+  'متنِ دستور دست‌نخورده می‌ماند — رقم و حروفش فارسی نمی‌شود');
+
+console.log('===== دسته و جست‌وجو =====');
+const chips = await p.evaluate(() => [].slice.call(document.querySelectorAll('.sp-chip')).map(c => c.textContent).join(','));
+t(chips.indexOf('PowerShell') >= 0 && chips.indexOf('میکروتیک') >= 0, 'چیپِ دسته‌ها ساخته شد', chips);
+await p.fill('#spFind', 'میکرو');
+await p.waitForTimeout(300);
+t(await p.evaluate(() => document.querySelectorAll('#spList .sp-card').length) === 1, 'جست‌وجو فهرست را کم می‌کند');
+await p.fill('#spFind', 'Stopped');
+await p.waitForTimeout(300);
+t(await p.evaluate(() => document.querySelectorAll('#spList .sp-card').length) === 1,
+  'و داخلِ خودِ دستور هم می‌گردد');
+await p.fill('#spFind', '');
+await p.waitForTimeout(250);
+
+console.log('===== کپی و ویرایش =====');
+await p.click('[data-sp-copy="0"]');
+await p.waitForTimeout(500);
+t((await p.evaluate(() => document.querySelector('[data-sp-copy="0"]').textContent)).indexOf('کپی شد') >= 0,
+  'دکمهٔ کپی جواب می‌دهد');
+const clip = await p.evaluate(() => navigator.clipboard.readText().catch(() => ''));
+t(clip.indexOf('ether5') >= 0, 'و متن واقعاً در کلیپ‌بورد نشست', clip.slice(0, 32));
+
+await p.click('[data-sp-edit="0"]');
+await p.waitForTimeout(300);
+await p.fill('#spFt', 'غیرفعال‌کردنِ پورتِ سوییچ');
+await p.click('[data-sp-save="0"]');
+await p.waitForTimeout(400);
+t(await p.evaluate(() => state.snippets[0].t) === 'غیرفعال‌کردنِ پورتِ سوییچ', 'ویرایش در همان کارت انجام می‌شود');
+
+console.log('===== ماندگاری =====');
+await p.evaluate(() => { try { scheduleSave(); } catch (e) { } });
+await p.waitForTimeout(1600);
+await p.reload({ waitUntil: 'networkidle' });
+await calm(p);
+await p.evaluate(() => document.querySelector('.nav-list .navbtn[data-view="snip"]').click());
+await p.waitForTimeout(500);
+t(await p.evaluate(() => state.snippets.length) === 2, 'بعد از تازه‌کردنِ صفحه هم سرِ جایش است');
+
+t(errs.length === 0, 'هیچ خطای جاوااسکریپتی نداد', errs.join(' | ') || '—');
+await b.close();
+console.log('\n' + ok + ' ok، ' + bad + ' bad');
+process.exit(bad ? 1 : 0);

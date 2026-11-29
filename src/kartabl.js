@@ -138,7 +138,9 @@ export const VIEWS = {
     { id: 'restore',   label: 'تست ری‌استور' },
     { id: 'ping',      label: 'پینگ دستگاه‌ها' },
     { id: 'portcheck', label: 'پورت‌چکر' },
-    { id: 'health',    label: 'گزارش سلامت ماهانه' }
+    { id: 'health',    label: 'گزارش سلامت ماهانه' },
+    { id: 'runbook',   label: 'رانبوک‌ها' },
+    { id: 'snip',      label: 'اسکریپت‌خانه' }
   ],
   fin: [
     { id: 'invoices',        label: 'سررسید اسناد دریافتنی' },

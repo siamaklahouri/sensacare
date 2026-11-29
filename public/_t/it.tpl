@@ -179,6 +179,8 @@ window.KARTABL_IDB      = "{{IDB}}";
 {{PART:rowdragcss}}
 {{PART:tsortcss}}
 {{PART:bulkaddcss}}
+{{PART:runbookcss}}
+{{PART:snipcss}}
 {{PART:subnetcss}}
 {{PART:healthcss}}
 {{PART:systemscss}}
@@ -949,6 +951,8 @@ window.KARTABL_IDB      = "{{IDB}}";
       <button class="navbtn" data-view="mvpn" data-feat="view:mvpn"><span class="ic">📱</span> سرویس MVPN</button>
       <button class="navbtn" data-view="systems" data-feat="view:systems"><span class="ic">💻</span> سیستم‌ها</button>
       <button class="navbtn" data-view="health" data-feat="view:health"><span class="ic">🩺</span> گزارش سلامت</button>
+      <button class="navbtn" data-view="runbook" data-feat="view:runbook"><span class="ic">📗</span> رانبوک‌ها</button>
+      <button class="navbtn" data-view="snip" data-feat="view:snip"><span class="ic">📜</span> اسکریپت‌خانه</button>
       <button class="navbtn" data-view="restore" data-feat="view:restore"><span class="ic">♻️</span> تست ری‌استور</button>
       <button class="navbtn" data-view="ping" data-feat="view:ping"><span class="ic">📡</span> پینگ دستگاه‌ها</button>
       <button class="navbtn" data-view="portcheck" data-feat="view:portcheck"><span class="ic">🔌</span> پورت‌چکر</button>
@@ -1355,6 +1359,39 @@ window.KARTABL_IDB      = "{{IDB}}";
       <div class="cards" id="hrCards"></div>
       <div id="hrBody"></div>
 
+    </section>
+
+    <!-- RUNBOOKS -->
+    <section class="view" id="view-runbook" data-feat="view:runbook">
+      <div class="section-title">📗 رانبوک‌ها</div>
+      <div class="section-sub">دستورالعملِ کارهای تکراری، گام به گام — سرِ شب که چیزی خراب می‌شود، حافظه کار نمی‌کند</div>
+
+      <div class="rb-bar">
+        <button class="btn btn-brass" id="rbAddBtn">＋ دستورالعملِ تازه</button>
+        <input type="text" id="rbFind" placeholder="جست‌وجو در عنوان، دسته و گام‌ها…"
+               autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
+        <span class="rb-count" id="rbCount"></span>
+      </div>
+
+      <datalist id="rbTags"></datalist>
+      <div id="rbList"></div>
+    </section>
+
+    <!-- SNIPPETS -->
+    <section class="view" id="view-snip" data-feat="view:snip">
+      <div class="section-title">📜 اسکریپت‌خانه</div>
+      <div class="section-sub">دستورهای پرکاربرد، با جست‌وجو و دکمهٔ کپی — جای آن فایلِ txt روی دسکتاپ</div>
+
+      <div class="sp-bar">
+        <button class="btn btn-brass" id="spAddBtn">＋ دستورِ تازه</button>
+        <input type="text" id="spFind" placeholder="جست‌وجو در عنوان، دسته و خودِ دستور…"
+               autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
+        <span class="sp-count" id="spCount"></span>
+      </div>
+
+      <div class="sp-tagbar" id="spTagBar"></div>
+      <datalist id="spTags"></datalist>
+      <div id="spList"></div>
     </section>
 
     <!-- SYSTEMS -->
@@ -4840,6 +4877,8 @@ function setupNav(){
       if(view==="restore"){ try{ RESTORE.wire(); }catch(e){} }
       if(view==="systems"){ try{ SYSTEMS.wire(); }catch(e){} }
       if(view==="health"){ try{ HEALTH.wire(); }catch(e){} }
+      if(view==="runbook"){ try{ RUNBOOK.wire(); }catch(e){} }
+      if(view==="snip"){ try{ SNIP.wire(); }catch(e){} }
     });
   });
 }
@@ -5076,6 +5115,8 @@ window.SEARCH_MAP = [
 {{PART:systems}}
 {{PART:health}}
 {{PART:subnet}}
+{{PART:runbook}}
+{{PART:snip}}
 {{PART:restore}}
 {{PART:ping}}
 {{PART:portcheck}}
