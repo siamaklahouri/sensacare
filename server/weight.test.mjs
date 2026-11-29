@@ -65,9 +65,14 @@ await weigh('پنلِ مدیر', '/login',
   await cookiesFor('admin.planer', { user: process.env.VS_ADMIN || 'admin',
                                      password: process.env.VS_ADMIN_PASS || 'adminadminadmin' }),
   520, 70);
+/* بودجهٔ کارتابل با هر بخشِ تازه بالا رفته و این‌بار هم بالا رفت:
+   شش بخشِ تازه (گزارشِ سلامت، سیستم‌ها، رانبوک، اسکریپت‌خانه،
+   تستِ ری‌استور، زیرشبکه) حدودِ ۱۸۰ کیلوبایت به بسته اضافه کردند.
+   فهرستِ صد و پنجاه‌تاییِ دستورهای آماده عمداً در این عدد نیست —
+   از یک فایلِ جدا و فقط وقتی لازم شود بار می‌شود. */
 await weigh('کارتابلِ فنی', '/siamak/',
   await cookiesFor('kartabl', { password: process.env.VS_IT_PASS || 'siamaksiamak' }),
-  1700, 240);
+  1900, 240);
 
 console.log('===== شیوه‌نامهٔ سرو‌شده =====');
 {

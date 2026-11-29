@@ -24,12 +24,83 @@ window.SNIP = (function () {
   function $(id) { return document.getElementById(id); }
   function T(v) { return String(v == null ? '' : v).trim(); }
 
+  /* ---------- فهرستِ آمادهٔ دستورها ----------
+     صد و پنجاه دستورِ پرکاربردِ هر شبکه، در یک فایلِ جدا
+     (/snips.json) و نه داخلِ خودِ صفحه: یک فهرستِ به این بلندی اگر
+     در صفحه می‌نشست، هر بار بالا آمدنِ کارتابل یک‌ربعِ حجمِ اضافه
+     داشت — برای چیزی که شاید اصلاً باز نشود.
+
+     کارتابلی که تا حالا این بخش را نداشته، همان بارِ اول پُر
+     می‌شود؛ کارتابلی که دستورهای خودش را دارد دست نمی‌خورَد و هر
+     وقت خواست با دکمهٔ «دستورهای آماده» این‌ها را هم کنارشان
+     می‌گذارد. */
+  var seedCache = null, seedBusy = false;
+
+  function fetchSeed() {
+    if (seedCache) return Promise.resolve(seedCache);
+    return fetch('/snips.json', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        seedCache = (j && Array.isArray(j.items)) ? j.items : [];
+        return seedCache;
+      });
+  }
+
   function rows() {
     if (!Array.isArray(state.snippets)) {
+      /* فهرست همین حالا ساخته می‌شود تا بقیهٔ کد منتظرِ شبکه نمانَد؛
+         دستورهای آماده وقتی رسیدند داخلش می‌نشینند. */
       state.snippets = [];
       try { scheduleSave(); } catch (e) { }
+      firstFill();
     }
     return state.snippets;
+  }
+
+  function firstFill() {
+    fetchSeed().then(function (list) {
+      if (!list.length) return;
+      if (!Array.isArray(state.snippets) || state.snippets.length) return;
+      state.snippets = list.map(function (r) { return { t: r.t, tag: r.tag, body: r.body }; });
+      scheduleSave();
+      render();
+    }).catch(function () { /* آفلاین — بخش خالی می‌مانَد و دکمه هست */ });
+  }
+
+  /* تکراری از روی عنوان شناخته می‌شود: متنِ دستور ممکن است دستکاری
+     شده باشد و نباید دوباره برگردد. */
+  function merge(list) {
+    var have = {};
+    rows().forEach(function (r) { have[norm(r.t)] = 1; });
+    var n = 0;
+    list.forEach(function (r) {
+      if (have[norm(r.t)]) return;
+      have[norm(r.t)] = 1;
+      rows().push({ t: r.t, tag: r.tag, body: r.body });
+      n++;
+    });
+    scheduleSave();
+    q = '';
+    var f = $('spFind');
+    if (f) f.value = '';
+    render();
+    return n;
+  }
+
+  function addSeed() {
+    if (seedBusy) return;
+    var btn = $('spSeedBtn'), old = btn ? btn.textContent : '';
+    seedBusy = true;
+    if (btn) { btn.disabled = true; btn.textContent = 'در حال آوردن…'; }
+    fetchSeed().then(function (list) {
+      var n = merge(list);
+      alert(n ? fa(n) + ' دستورِ آماده اضافه شد.' : 'همهٔ دستورهای آماده از قبل هستند.');
+    }).catch(function () {
+      alert('فهرستِ دستورهای آماده بار نشد. اینترنت یا اتصال به سرور را بررسی کنید.');
+    }).then(function () {
+      seedBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = old; }
+    });
   }
 
   function norm(v) {
@@ -210,6 +281,9 @@ window.SNIP = (function () {
         adding = true; editing = -1; render();
       });
 
+      var sd = $('spSeedBtn');
+      if (sd) sd.addEventListener('click', addSeed);
+
       var f = $('spFind');
       if (f) f.addEventListener('input', function () { q = norm(f.value); render(); });
       wired = true;
@@ -217,7 +291,7 @@ window.SNIP = (function () {
     render();
   }
 
-  return { wire: wire, render: render };
+  return { wire: wire, render: render, addSeed: addSeed, seed: fetchSeed };
 })();
 
 try {

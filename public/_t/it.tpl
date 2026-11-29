@@ -1385,6 +1385,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 
       <div class="sp-bar">
         <button class="btn btn-brass" id="spAddBtn">＋ دستورِ تازه</button>
+        <button class="btn btn-ghost" id="spSeedBtn" title="فهرستِ آمادهٔ دستورهای پرکاربرد را کنارِ دستورهای خودت می‌گذارد">⬇ دستورهای آماده</button>
         <input type="text" id="spFind" placeholder="جست‌وجو در عنوان، دسته و خودِ دستور…"
                autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
         <span class="sp-count" id="spCount"></span>

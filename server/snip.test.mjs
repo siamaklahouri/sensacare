@@ -6,6 +6,8 @@ const BASE = process.env.VS_BASE || 'http://127.0.0.1:8911';
 let ok = 0, bad = 0;
 const t = (c, m, d) => { console.log((c ? '   ok  ' : '   BAD ') + ' ' + m + (d !== undefined ? '  — ' + d : '')); c ? ok++ : bad++; };
 
+function fa(n) { return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]); }
+
 const b = await launch();
 const p = await b.newPage({ viewport: { width: 1500, height: 1000 },
   permissions: ['clipboard-read', 'clipboard-write'] });
@@ -69,6 +71,40 @@ await p.fill('#spFt', 'غیرفعال‌کردنِ پورتِ سوییچ');
 await p.click('[data-sp-save="0"]');
 await p.waitForTimeout(400);
 t(await p.evaluate(() => state.snippets[0].t) === 'غیرفعال‌کردنِ پورتِ سوییچ', 'ویرایش در همان کارت انجام می‌شود');
+
+console.log('===== دستورهای آماده =====');
+const seedCount = await p.evaluate(async () => {
+  const r = await fetch('/snips.json', { credentials: 'same-origin' });
+  const j = await r.json();
+  return (j.items || []).length;
+});
+t(seedCount > 100, 'فهرستِ آماده از فایلِ جدا سرو می‌شود', fa(seedCount) + ' دستور');
+
+await p.evaluate(() => { delete state.snippets; SNIP.render(); });
+await p.waitForTimeout(1200);
+t(await p.evaluate(() => state.snippets.length) === seedCount,
+  'کارتابلی که این بخش را نداشته، بارِ اول خودش پُر می‌شود',
+  fa(await p.evaluate(() => state.snippets.length)) + ' دستور');
+t(await p.evaluate(() => document.querySelectorAll('.sp-chip').length) > 8,
+  'و دسته‌هایش هم ساخته می‌شود');
+
+await p.evaluate(() => { state.snippets = [{ t: 'مالِ خودم', tag: 'شخصی', body: 'echo hi' }]; SNIP.render(); });
+await p.waitForTimeout(300);
+p.once('dialog', d => d.accept());
+await p.click('#spSeedBtn');
+await p.waitForTimeout(1500);
+t(await p.evaluate(() => state.snippets.length) === seedCount + 1,
+  'دکمهٔ «دستورهای آماده» کنارِ دستورهای خودت می‌نشیند');
+t(await p.evaluate(() => state.snippets[0].t) === 'مالِ خودم', 'و دستورِ خودت دست نمی‌خورَد');
+p.once('dialog', d => d.accept());
+await p.click('#spSeedBtn');
+await p.waitForTimeout(1500);
+t(await p.evaluate(() => state.snippets.length) === seedCount + 1, 'بارِ دوم چیزی تکراری اضافه نمی‌کند');
+
+await p.evaluate(() => { state.snippets = [
+  { t: 'سرویس‌های متوقف‌شده', tag: 'ویندوز', body: 'Get-Service | Where-Object {$_.Status -eq "Stopped"}' },
+  { t: 'غیرفعال‌کردنِ پورتِ سوییچ', tag: 'میکروتیک', body: '/interface ethernet disable ether5' }]; SNIP.render(); });
+await p.waitForTimeout(300);
 
 console.log('===== ماندگاری =====');
 await p.evaluate(() => { try { scheduleSave(); } catch (e) { } });
