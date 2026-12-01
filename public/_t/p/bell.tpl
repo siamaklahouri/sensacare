@@ -110,8 +110,8 @@
         return d && td && d < td && !isDone(t.status);
       }).map(function (t) { return String(t.task || "").trim() || "بی‌عنوان"; });
       if (late.length)
-        add("bad", "⚠️", "کارهای عقب‌افتاده",
-          faN(late.length) + " کار — " + late[0],
+        add("bad", "⚠️", PLU.pick(late.length, "کارِ عقب‌افتاده", "کارهای عقب‌افتاده"),
+          late.length === 1 ? late[0] : PLU.n(late.length, "کار") + " — " + late[0],
           "late|" + late.slice().sort().join("|"),
           function () { goView("checklist"); });
     }
@@ -125,8 +125,8 @@
         return false;
       }).map(function (d) { return String(d.main || "").trim() || "بی‌عنوان"; });
       if (rem.length)
-        add("warn", "⭐", "یادآورِ برنامهٔ روزانه",
-          faN(rem.length) + " یادآور — " + rem[0],
+        add("warn", "⭐", PLU.pick(rem.length, "یادآورِ برنامهٔ روزانه", "یادآورهای برنامهٔ روزانه"),
+          rem.length === 1 ? rem[0] : PLU.n(rem.length, "یادآور") + " — " + rem[0],
           "rem|" + rem.slice().sort().join("|"),
           function () { goView("daily"); });
     }
@@ -137,7 +137,7 @@
       var when = "";
       try { when = faDateTime(Number(bp.at)); } catch (e) { }
       add("bad", "🔐", "رمزِ اشتباه زده شده",
-        faN(bp.n) + " بار" + (when ? " — " + when : ""), "badpass|" + bp.n);
+        PLU.n(bp.n, "بار") + (when ? " — " + when : ""), "badpass|" + bp.n);
     }
 
     /* سررسیدِ قسط یا چک — از «دیتای شخصی»
@@ -149,19 +149,21 @@
     try { due = window.vaultDueDigest ? window.vaultDueDigest() : null; } catch (e) { due = null; }
     if (due && due.n) {
       var say = [];
-      if (due.late) say.push(faN(due.late) + " عقب‌افتاده");
-      if (due.soon) say.push(faN(due.soon) + " تا " + faN(due.days) + " روز آینده");
+      /* «۲ تا ۷ روز آینده» را آدم «از دو تا هفت روز» می‌خواند، نه
+         «دو مورد در هفت روزِ آینده». پس «مورد» را می‌نویسیم. */
+      if (due.late) say.push(PLU.n(due.late, "مورد") + " عقب‌افتاده");
+      if (due.soon) say.push(PLU.n(due.soon, "مورد") + " در " + faN(due.days) + " روزِ آینده");
       add(due.late ? "bad" : "warn", "🔔", "سررسیدِ دیتای شخصی",
         say.join("، "), "vdue|" + due.n + "|" + due.nearest, goPersonal);
     }
 
     /* نخوانده‌های گفت‌وگو و بخش‌های مشترک — این دو خودشان خبر می‌دهند */
     var ch = Number(window.CHAT_UNREAD || 0);
-    if (ch) add("info", "💬", "پیامِ خوانده‌نشده",
-      faN(ch) + " پیامِ تازه", "chat|" + ch, goChat);
+    if (ch) add("info", "💬", PLU.pick(ch, "پیامِ خوانده‌نشده", "پیام‌های خوانده‌نشده"),
+      PLU.n(ch, "پیامِ تازه"), "chat|" + ch, goChat);
     var sh = Number(window.SHARED_UNREAD || 0);
-    if (sh) add("info", "✅", "تغییر در بخش‌های مشترک",
-      faN(sh) + " تغییرِ تازه", "shared|" + sh, goShared);
+    if (sh) add("info", "✅", PLU.pick(sh, "تغییر در بخش‌های مشترک", "تغییرها در بخش‌های مشترک"),
+      PLU.n(sh, "تغییرِ تازه"), "shared|" + sh, goShared);
 
     /* منبع‌های دیگری که خودشان را ثبت کرده‌اند — اگر «برو» نداده
        باشند، همان‌طور بی‌دست‌گیره می‌مانند. */

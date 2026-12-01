@@ -2,17 +2,16 @@
     <!-- ZIPPER -->
     <section class="view" id="view-zip" data-feat="view:zip">
       <div class="section-title">🗜️ فشرده‌ساز فایل</div>
-      <div class="section-sub">چند فایل را یک‌جا بسته و فشرده کنید. همهٔ کار در همین مرورگر انجام می‌شود — هیچ فایلی به سرور نمی‌رود و جایی نگه داشته نمی‌شود.</div>
+      <div class="section-sub">فایل‌ها را بدهید، یک بستهٔ کم‌حجم بگیرید. همهٔ کار در همین مرورگر انجام می‌شود — هیچ فایلی به سرور نمی‌رود و جایی نگه داشته نمی‌شود.</div>
 
       <div class="grid2 zp-grid">
-        <div class="panel">
+        <div class="panel zp-panel">
           <h3>فایل‌ها</h3>
 
           <div class="zp-drop" id="zpDrop">
             <div class="zp-drop-ic">🗜️</div>
             <div class="zp-drop-t">فایل‌ها را بکشید و این‌جا رها کنید</div>
-            <div class="zp-drop-s">یا از روی دستگاه انتخاب کنید</div>
-            <button type="button" class="btn btn-ghost btn-sm" id="zpPick">انتخاب فایل</button>
+            <button type="button" class="btn btn-brass btn-sm" id="zpPick">انتخاب از دستگاه</button>
             <input type="file" id="zpFile" multiple hidden aria-label="انتخاب فایل برای فشرده‌سازی">
           </div>
 
@@ -24,39 +23,29 @@
           <div class="zp-list" id="zpList"></div>
         </div>
 
-        <div class="panel">
-          <h3>تنظیم و ساخت</h3>
+        <div class="panel zp-panel">
+          <h3>چه‌قدر کم شود؟</h3>
+          <div class="section-sub zp-hint">بستهٔ zip اندازهٔ عکس و PDF و ویدیو را کم نمی‌کند — این‌ها از قبل فشرده‌اند. آن‌چه واقعاً حجم کم می‌کند، دوباره‌ساختنِ عکس‌هاست؛ همین پایین.</div>
 
-          <label class="zp-chk"><input type="checkbox" id="zpImg"> تصویرها را هم کوچک کن</label>
-          <div class="section-sub zp-hint">بستهٔ zip اندازهٔ عکس و PDF را کم نمی‌کند، چون این‌ها از قبل فشرده‌اند. برای عکسِ دوربین، این گزینه است که از چند مگابایت چند صد کیلوبایت می‌سازد.</div>
-
-          <div class="zp-opts" id="zpImgOpts" hidden>
-            <label class="zp-f">کیفیت
-              <select id="zpQ" data-ascii>
-                <option value="0.9">بالا (۹۰٪)</option>
-                <option value="0.8" selected>معمولی (۸۰٪)</option>
-                <option value="0.65">کم‌حجم (۶۵٪)</option>
-                <option value="0.5">خیلی کم‌حجم (۵۰٪)</option>
-              </select>
-            </label>
-            <label class="zp-f">بزرگ‌ترین ضلع
-              <select id="zpSide" data-ascii>
-                <option value="3840">۳۸۴۰ پیکسل</option>
-                <option value="1920" selected>۱۹۲۰ پیکسل</option>
-                <option value="1280">۱۲۸۰ پیکسل</option>
-                <option value="800">۸۰۰ پیکسل</option>
-                <option value="99999">دست نزن</option>
-              </select>
-            </label>
+          <div class="zp-pres" id="zpPres" role="group" aria-label="اندازهٔ عکس‌ها">
+            <button type="button" class="zp-pre" data-zp-pre="small">کم‌حجم‌ترین</button>
+            <button type="button" class="zp-pre on" data-zp-pre="mid">متعادل</button>
+            <button type="button" class="zp-pre" data-zp-pre="fine">کم‌ترین افتِ کیفیت</button>
+            <button type="button" class="zp-pre" data-zp-pre="none">به عکس‌ها دست نزن</button>
           </div>
+          <div class="zp-prenote" id="zpPreNote"></div>
 
           <div class="zp-go">
-            <button type="button" class="btn btn-brass" id="zpGo" disabled>ساختنِ فایلِ فشرده</button>
+            <button type="button" class="btn btn-brass" id="zpGo" disabled>ساختنِ بستهٔ فشرده</button>
+          </div>
+
+          <div class="zp-prog" id="zpProg" hidden>
+            <div class="zp-prog-fill" id="zpProgFill"></div>
           </div>
 
           <div class="zp-out" id="zpOut"></div>
 
-          <div class="section-sub zp-foot">مجموعِ فایل‌ها تا ۴۰۰ مگابایت. فایلِ ساخته‌شده یک zip معمولی است و با وینرار و سون‌زیپ و خودِ ویندوز باز می‌شود.</div>
+          <div class="section-sub zp-foot">مجموعِ فایل‌ها تا ۴۰۰ مگابایت. بستهٔ ساخته‌شده یک zip معمولی است و با وینرار و سون‌زیپ و خودِ ویندوز باز می‌شود.</div>
         </div>
       </div>
     </section>

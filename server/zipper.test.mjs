@@ -122,14 +122,93 @@ t(await p.evaluate(() => document.querySelectorAll('#zpList .zp-row').length) ==
 t(await p.evaluate(() => document.getElementById('zpGo').disabled),
   'و دکمه دوباره خاموش می‌شود');
 
-console.log('\n===== گزینهٔ تصویر =====');
-t(await p.evaluate(() => document.getElementById('zpImgOpts').hidden),
-  'تنظیمِ کیفیت تا تیک نخورده پیدا نیست');
-await p.evaluate(() => document.getElementById('zpImg').click());
-await p.waitForTimeout(120);
-t(!(await p.evaluate(() => document.getElementById('zpImgOpts').hidden)),
-  'با تیک پیدا می‌شود');
-await p.evaluate(() => document.getElementById('zpImg').click());
+console.log('\n===== اندازهٔ عکس‌ها =====');
+/* این گزینه پیش‌فرض روشن است و نباید دوباره خاموش شود: کسی که عکس و
+   PDF می‌دهد و «فشرده‌ساز» می‌زند، انتظارِ حجمِ کمتر دارد. خاموش
+   بودنش همان باگی بود که اولین کاربر دیدش. */
+t(await p.evaluate(() => ZIPPER.preset()) === 'mid',
+  'پیش‌فرض «متعادل» است، یعنی عکس‌ها از اول کوچک می‌شوند',
+  await p.evaluate(() => ZIPPER.preset()));
+t(await p.evaluate(() => (document.querySelector('#zpPres .zp-pre.on') || {})
+    .getAttribute('data-zp-pre')) === 'mid', 'و همان گزینه روی صفحه هم روشن است');
+t(/۱۹۲۰/.test(await p.evaluate(() => document.getElementById('zpPreNote').textContent)),
+  'و زیرش نوشته دقیقاً چه می‌کند',
+  await p.evaluate(() => document.getElementById('zpPreNote').textContent));
+
+await p.evaluate(() => document.querySelector('[data-zp-pre="none"]').click());
+await p.waitForTimeout(150);
+t(await p.evaluate(() => ZIPPER.preset()) === 'none', 'گزینهٔ «دست نزن» هم هست');
+t(/دست‌نخورده/.test(await p.evaluate(() => document.getElementById('zpPreNote').textContent)),
+  'و می‌گوید که حجم همان می‌ماند',
+  await p.evaluate(() => document.getElementById('zpPreNote').textContent));
+await p.evaluate(() => document.querySelector('[data-zp-pre="mid"]').click());
+await p.waitForTimeout(150);
+
+console.log('\n===== جلوی هر فایل نوشته می‌شود چه سرش می‌آید =====');
+/* غافلگیریِ بعد از ساخت، بدترین جای ممکن برای فهمیدنِ «zip روی عکس
+   کاری نمی‌کند» است. */
+await p.evaluate(async () => {
+  const cv = document.createElement('canvas');
+  cv.width = 1600; cv.height = 1000;
+  const cx = cv.getContext('2d');
+  const g = cx.createLinearGradient(0, 0, 1600, 1000);
+  g.addColorStop(0, '#2b6cb0'); g.addColorStop(1, '#f6ad55');
+  cx.fillStyle = g; cx.fillRect(0, 0, 1600, 1000);
+  for (let i = 0; i < 300; i++) {
+    cx.fillStyle = 'rgba(' + (i % 255) + ',' + ((i * 7) % 255) + ',90,.6)';
+    cx.fillRect((i * 37) % 1500, (i * 53) % 900, 50, 35);
+  }
+  const png = await new Promise(r => cv.toBlob(r, 'image/png'));
+  const dt = new DataTransfer();
+  dt.items.add(new File([png], 'عکسِ بزرگ.png', { type: 'image/png' }));
+  dt.items.add(new File(['x'.repeat(3000)], 'لاگ.txt', { type: 'text/plain' }));
+  dt.items.add(new File([new Uint8Array(5000)], 'سند.pdf', { type: 'application/pdf' }));
+  document.getElementById('zpDrop').dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true }));
+});
+await p.waitForTimeout(300);
+const tags = await p.evaluate(() => [].slice.call(document.querySelectorAll('#zpList .zp-tag'))
+  .map(x => x.className.replace('zp-tag ', '') + ':' + x.textContent));
+t(/zp-img:کوچک می‌شود/.test(tags[0] || ''), 'عکس: «کوچک می‌شود»', tags[0]);
+t(/zp-zip:فشرده می‌شود/.test(tags[1] || ''), 'متن: «فشرده می‌شود»', tags[1]);
+t(/zp-asis:از قبل فشرده/.test(tags[2] || ''), 'PDF: «از قبل فشرده — فقط بسته می‌شود»', tags[2]);
+
+console.log('\n===== و حجم واقعاً کم می‌شود =====');
+await p.evaluate(() => {
+  window.__dlName = null;
+  const orig = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    if (this.download) window.__dlName = this.download;
+    return orig.apply(this, arguments);
+  };
+});
+const [dl0] = await Promise.all([
+  p.waitForEvent('download', { timeout: 25000 }).catch(() => null),
+  p.evaluate(() => document.getElementById('zpGo').click())
+]);
+t(!!dl0, 'بسته ساخته شد');
+const res = await p.evaluate(() => {
+  const o = document.getElementById('zpOut');
+  return {
+    pct: (o.querySelector('.zp-res-pct') || {}).textContent || '',
+    good: !!o.querySelector('.zp-res-pct.is-good'),
+    big: (o.querySelector('.zp-res-big') || {}).textContent || '',
+    why: (o.querySelector('.zp-why') || {}).textContent || '',
+    dl: !!document.getElementById('zpDl'),
+    after: [].slice.call(document.querySelectorAll('#zpList .zp-after')).length
+  };
+});
+t(res.good, 'و درصدِ کاهش چشمگیر است، نه چند درصد', res.pct.trim());
+t(/←/.test(res.big), 'حجمِ قبل و بعد کنارِ هم نوشته می‌شود', res.big.replace(/\s+/g, ' ').trim());
+t(/عکس کوچک شد/.test(res.why), 'و می‌گوید کدام بخشش از کجا آمد',
+  res.why.replace(/\s+/g, ' ').trim().slice(0, 90));
+t(/از قبل فشرده/.test(res.why), 'و راستش را هم می‌گوید که PDF دست‌نخورده مانده');
+t(res.dl, 'دکمهٔ دانلودِ ماندگار هم می‌ماند — دانلودِ خودکار را هر مرورگری نمی‌گیرد');
+t(res.after >= 1, 'و جلوی خودِ عکس نوشته می‌شود به چه حجمی رسید', res.after + '');
+t(/^بسته-.+\.zip$/.test(String(await p.evaluate(() => window.__dlName) || '')),
+  'نامِ فایل فارسی است و پسوندش zip', await p.evaluate(() => window.__dlName));
+
+await p.evaluate(() => document.getElementById('zpClear').click());
+await p.waitForTimeout(150);
 
 console.log('\n===== بسته‌ای که ابزارهای دیگر بخوانند =====');
 const TXT = 'یک متنِ تکراری برای این‌که deflate کارش را نشان بدهد. ';

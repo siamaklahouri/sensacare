@@ -86,17 +86,22 @@ function odLines() {
     out.push({ icon: "📅", html: "ماهِ کاری خودش از <b>" + escapeHtml(odMovedFrom) +
                "</b> آمد روی <b>" + escapeHtml(monthLabelOf(state.currentMonthKey)) + "</b>." });
   const n = odCount();
-  if (n) out.push({ icon: "⏰", html: "<b>" + faDigits(n) + " کار</b> از مهلتشان گذشته و هنوز انجام نشده‌اند.",
-                    btn: "دیدنشان", view: "checklist" });
+  if (n) out.push({ icon: "⏰",
+                    html: "<b>" + PLU.n(n, "کار") + "</b> از " + PLU.pick(n, "مهلتش", "مهلتشان") +
+                          " گذشته و هنوز انجام " + PLU.pick(n, "نشده", "نشده‌اند") + ".",
+                    btn: PLU.pick(n, "دیدنش", "دیدنشان"), view: "checklist" });
   try {
     if (typeof odMoreLines === "function") odMoreLines().forEach(x => out.push(x));
   } catch (e) { console.error('[خطوطِ نوار]', e); }
   try {
     const left = odLeftovers();
     if (left.list.length)
-      out.push({ icon: "📦", html: "<b>" + faDigits(left.list.length) + " کارِ ناتمام</b> از " +
-                 escapeHtml(left.from) + " مانده و به این ماه نیامده.",
-                 btn: "آوردنشان", act: "carry" });
+      out.push({ icon: "📦",
+                 html: "<b>" + PLU.n(left.list.length, "کارِ ناتمام") + "</b> از " +
+                       escapeHtml(left.from) + " " +
+                       PLU.pick(left.list.length, "مانده و به این ماه نیامده",
+                                                  "مانده‌اند و به این ماه نیامده‌اند") + ".",
+                 btn: PLU.pick(left.list.length, "آوردنش", "آوردنشان"), act: "carry" });
   } catch (e) { console.error('[کارِ جامانده]', e); }
   return out;
 }

@@ -259,7 +259,7 @@ if (DB) {
       txt: x.textContent.replace(/\s+/g, ' ').trim(),
       go: x.classList.contains('b-go'), bi: x.getAttribute('data-bi')
     })));
-  const msgIt = aItems.find(x => /پیامِ تازهٔ پشتیبانی/.test(x.txt));
+  const msgIt = aItems.find(x => /پیام(?:ِ|‌های) تازهٔ پشتیبانی/.test(x.txt));
   t(!!msgIt, 'خبرِ «پیامِ تازهٔ پشتیبانی» در زنگولهٔ ادمین هست',
     msgIt ? msgIt.txt : aItems.map(x => x.txt.slice(0, 28)).join(' || '));
   t(msgIt && /۲/.test(msgIt.txt), 'با شمارِ درست');
@@ -269,7 +269,7 @@ if (DB) {
 
   await a.evaluate(() => {
     const el = [...document.querySelectorAll('#bellList .bell-item')]
-      .find(x => /پیامِ تازهٔ پشتیبانی/.test(x.textContent));
+      .find(x => /پیام(?:ِ|‌های) تازهٔ پشتیبانی/.test(x.textContent));
     if (el) el.click();
   });
   await a.waitForTimeout(1500);

@@ -1,30 +1,36 @@
 /* ==================== فشرده‌سازِ فایل ====================
-   چند فایل را می‌گیرد و یک فایلِ zip می‌دهد. و اگر خواستی، تصویرها
-   را هم پیش از بسته‌بندی کوچک می‌کند.
+   چند فایل را می‌گیرد و یک بستهٔ کم‌حجم می‌دهد.
 
-   چهار تصمیم:
+   پنج تصمیم، و یکی‌شان از همان اولین استفادهٔ واقعی درآمد:
 
    یک) هیچ‌چیز به سرور نمی‌رود. همه‌اش در خودِ مرورگر انجام می‌شود —
-   هم فشرده‌سازی، هم ساختنِ zip. قراردادی که یک نفر می‌خواهد فشرده
-   کند تا ایمیل کند، نباید سرِ راه از سرورِ کسی رد شود.
+   هم فشرده‌سازی، هم ساختنِ zip. قراردادی که کسی می‌خواهد کوچک کند تا
+   ایمیل کند، نباید سرِ راه از سرورِ کسی رد شود.
 
-   دو) zip را خودمان می‌نویسیم، نه با کتابخانهٔ بیرونی. قالبش چهل
-   سال است عوض نشده و خودِ مرورگر deflate دارد؛ یک کتابخانهٔ
-   سیصدکیلوبایتی از CDN برای این کار، هم صفحه را سنگین می‌کند هم
-   وقتی اینترنت قطع است کار نمی‌کند.
+   دو) zip را خودمان می‌نویسیم، نه با کتابخانهٔ بیرونی. قالبش چهل سال
+   است عوض نشده و خودِ مرورگر deflate دارد؛ یک کتابخانهٔ
+   سیصدکیلوبایتی از CDN هم صفحه را سنگین می‌کند هم وقتی اینترنت قطع
+   است کار نمی‌کند.
 
-   سه) zip روی عکس و PDF و فایلِ فشردهٔ دیگر تقریباً هیچ کاری
-   نمی‌کند — این‌ها از قبل فشرده‌اند. برای همین «کوچک‌کردنِ تصویر»
-   جداست: عکسِ دوربین را با کیفیتِ دلخواه دوباره می‌سازد و همان است
-   که از چند مگابایت چند صد کیلوبایت می‌شود.
+   سه) فایلِ از قبل فشرده را «ذخیره» می‌کنیم نه «فشرده»: deflate روی
+   یک jpg چند صدم درصد کم می‌کند و وقتِ CPU را می‌خورَد.
 
-   چهار) فایلِ از قبل فشرده را «ذخیره» می‌کنیم نه «فشرده»: deflate
-   روی یک jpg چند صدم درصد کم می‌کند و وقتِ CPU را می‌خورَد. */
+   چهار) و این مهم‌ترین است: zip روی عکس و PDF و ویدیو هیچ کاری
+   نمی‌کند. اولین بار که این بخش را دادم دستِ کسی، همین شد — چند عکس
+   و PDF و ویدیو داد و بسته‌ای گرفت به همان حجمِ قبل، و حق داشت بگوید
+   «کار نمی‌کند». تنها چیزی که واقعاً حجم کم می‌کند دوباره‌ساختنِ
+   عکس‌هاست، و آن گزینه خاموش بود. پس حالا روشن است، و از اول هم جلوی
+   هر فایل نوشته می‌شود چه سرش می‌آید: کوچک می‌شود، یا فقط بسته
+   می‌شود. غافلگیری بعد از ساخت، بدترین جای ممکن برای فهمیدنِ این است.
+
+   پنج) بسته که ساخته شد، هم خودش دانلود می‌شود و هم یک دکمهٔ دانلودِ
+   ماندگار می‌ماند. دانلودِ خودکار را هر مرورگری ممکن است نگیرد؛
+   دکمه‌ای که آدم خودش می‌زند را نه. */
 window.ZIPPER = (function () {
   "use strict";
 
-  var files = [];          /* { f: File, blob: Blob|null, out: number } */
-  var busy = false;
+  var files = [];          /* { f: File, out: number|null } */
+  var busy = false, url = null, url1 = null;
 
   function $(id) { return document.getElementById(id); }
 
@@ -34,6 +40,19 @@ window.ZIPPER = (function () {
     if (n < 1024 * 1024) return fa((n / 1024).toFixed(1)) + ' کیلوبایت';
     return fa((n / 1024 / 1024).toFixed(1)) + ' مگابایت';
   }
+
+  /* ---------- اندازه‌ای که کاربر می‌خواهد ---------- */
+  var PRESETS = {
+    small: { side: 1280, q: 0.6,
+             t: 'عکس‌ها تا ۱۲۸۰ پیکسل، کیفیت ۶۰٪ — برای ایمیل و پیام‌رسان' },
+    mid:   { side: 1920, q: 0.8,
+             t: 'عکس‌ها تا ۱۹۲۰ پیکسل، کیفیت ۸۰٪ — چشم فرقش را نمی‌بیند، حجم چند برابر کم می‌شود' },
+    fine:  { side: 3840, q: 0.92,
+             t: 'عکس‌ها تا ۳۸۴۰ پیکسل، کیفیت ۹۲٪ — وقتی قرار است چاپ شود' },
+    none:  { side: 0, q: 0,
+             t: 'عکس‌ها دست‌نخورده می‌مانند؛ فقط همه در یک zip بسته می‌شوند — یعنی حجم تقریباً همان می‌ماند' }
+  };
+  var pre = 'mid';
 
   /* ---------- CRC32 ---------- */
   var TABLE = null;
@@ -68,8 +87,10 @@ window.ZIPPER = (function () {
     } catch (e) { return null; }
   }
 
-  /* فایلی که از قبل فشرده است، deflate نمی‌خواهد. */
-  var PACKED = /\.(jpe?g|png|gif|webp|avif|heic|mp3|mp4|mkv|mov|avi|zip|rar|7z|gz|xz|bz2|pdf|docx|xlsx|pptx|odt|ods)$/i;
+  var PACKED = /\.(jpe?g|png|gif|webp|avif|heic|heif|mp3|m4a|aac|ogg|mp4|mkv|mov|avi|wmv|webm|zip|rar|7z|gz|xz|bz2|pdf|docx|xlsx|pptx|odt|ods|odp)$/i;
+  var IMG = /^image\/(jpeg|png|webp|bmp)$/i;
+  var BIG = /\.(mp4|mkv|mov|avi|wmv|webm)$/i;
+  var PDF = /\.pdf$/i;
 
   /* ---------- نوشتنِ zip ---------- */
   function dosTime(d) {
@@ -83,8 +104,8 @@ window.ZIPPER = (function () {
   function put32(a, i, v) { a[i] = v & 255; a[i+1] = (v >>> 8) & 255; a[i+2] = (v >>> 16) & 255; a[i+3] = (v >>> 24) & 255; }
   function put16(a, i, v) { a[i] = v & 255; a[i+1] = (v >>> 8) & 255; }
 
-  /* نامِ فایل همیشه UTF-8 می‌رود و پرچمِ یازدهم روشن است، وگرنه
-     نامِ فارسی در وینرار «ÙØ§ÛŒÙ„» می‌شود. */
+  /* نامِ فایل همیشه UTF-8 می‌رود و پرچمِ یازدهم روشن است، وگرنه نامِ
+     فارسی در وینرار «ÙØ§ÛŒÙ„» می‌شود. */
   function nameBytes(s) { return new TextEncoder().encode(String(s)); }
 
   async function buildZip(items, onStep) {
@@ -137,34 +158,66 @@ window.ZIPPER = (function () {
   }
 
   /* ---------- کوچک‌کردنِ تصویر ---------- */
-  var IMG = /^image\/(jpeg|png|webp|bmp)$/i;
+  async function bitmap(file) {
+    try { return await createImageBitmap(file); } catch (e) { }
+    /* مرورگرِ قدیمی‌تر: از راهِ img. */
+    return await new Promise(function (res, rej) {
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function () { URL.revokeObjectURL(u); res(im); };
+      im.onerror = function () { URL.revokeObjectURL(u); rej(new Error('تصویر خوانده نشد')); };
+      im.src = u;
+    });
+  }
 
   async function shrink(file, maxSide, quality) {
     if (!IMG.test(file.type || '')) return null;
+    if (!maxSide) return null;
     try {
-      var bmp = await createImageBitmap(file);
-      var w = bmp.width, h = bmp.height;
+      var bmp = await bitmap(file);
+      var w = bmp.width || bmp.naturalWidth, h = bmp.height || bmp.naturalHeight;
+      if (!w || !h) return null;
       var k = Math.min(1, maxSide / Math.max(w, h));
       var nw = Math.max(1, Math.round(w * k)), nh = Math.max(1, Math.round(h * k));
-      var cv = (typeof OffscreenCanvas === 'function')
-        ? new OffscreenCanvas(nw, nh)
-        : Object.assign(document.createElement('canvas'), { width: nw, height: nh });
+      var cv;
+      if (typeof OffscreenCanvas === 'function') cv = new OffscreenCanvas(nw, nh);
+      else { cv = document.createElement('canvas'); cv.width = nw; cv.height = nh; }
       var cx = cv.getContext('2d');
       cx.drawImage(bmp, 0, 0, nw, nh);
-      try { bmp.close(); } catch (e) { }
+      try { if (bmp.close) bmp.close(); } catch (e) { }
       var blob;
       if (cv.convertToBlob) blob = await cv.convertToBlob({ type: 'image/jpeg', quality: quality });
       else blob = await new Promise(function (res) { cv.toBlob(res, 'image/jpeg', quality); });
       if (!blob) return null;
-      /* اگر نسخهٔ تازه بزرگ‌تر شد (عکسِ کوچکِ از قبل فشرده)، همان
-         اصلی می‌ماند. */
+      /* اگر نسخهٔ تازه بزرگ‌تر شد (عکسِ ریزِ از قبل فشرده)، همان اصلی
+         می‌ماند. */
       if (blob.size >= file.size) return null;
       return blob;
     } catch (e) { return null; }
   }
 
-  function jpgName(name) {
-    return String(name).replace(/\.(png|webp|bmp|jpeg)$/i, '.jpg');
+  function jpgName(name) { return String(name).replace(/\.(png|webp|bmp|jpeg)$/i, '.jpg'); }
+
+  /* ---------- نشانهٔ هر فایل و سرنوشتش ---------- */
+  function icon(name, type) {
+    var n = String(name).toLowerCase();
+    if (/^image\//.test(type || '') || /\.(jpe?g|png|gif|webp|avif|heic|heif|bmp|svg)$/.test(n)) return '🖼️';
+    if (/\.pdf$/.test(n)) return '📕';
+    if (/\.(docx?|rtf|odt)$/.test(n)) return '📝';
+    if (/\.(xlsx?|csv|ods)$/.test(n)) return '📊';
+    if (/\.(pptx?|odp)$/.test(n)) return '📑';
+    if (BIG.test(n)) return '🎬';
+    if (/\.(mp3|wav|m4a|aac|ogg)$/.test(n)) return '🎵';
+    if (/\.(zip|rar|7z|gz|xz|bz2|tar)$/.test(n)) return '🗄️';
+    if (/\.(txt|log|json|xml|md|sql)$/.test(n)) return '📄';
+    return '📎';
+  }
+
+  function plan(f) {
+    if (PRESETS[pre].side && IMG.test(f.type || ''))
+      return { k: 'img', t: 'کوچک می‌شود' };
+    if (PACKED.test(f.name))
+      return { k: 'asis', t: 'از قبل فشرده — فقط بسته می‌شود' };
+    return { k: 'zip', t: 'فشرده می‌شود' };
   }
 
   /* ---------- نما ---------- */
@@ -175,25 +228,51 @@ window.ZIPPER = (function () {
 
     box.innerHTML = files.length
       ? files.map(function (x, i) {
+          var pl = plan(x.f);
+          var after = (x.out != null && x.out !== x.f.size)
+            ? '<span class="zp-after">← ' + size(x.out) + '</span>' : '';
           return '<div class="zp-row">' +
+            '<span class="zp-ic">' + icon(x.f.name, x.f.type) + '</span>' +
             '<span class="zp-n">' + escapeHtml(x.f.name) + '</span>' +
-            '<span class="zp-s">' + size(x.f.size) + '</span>' +
+            '<span class="zp-s">' + size(x.f.size) + after + '</span>' +
+            '<span class="zp-tag zp-' + pl.k + '">' + pl.t + '</span>' +
             '<button type="button" class="btn-del" data-zp-del="' + i + '" title="برداشتن">✕</button>' +
           '</div>';
         }).join('')
       : '<div class="zp-empty">فایلی انتخاب نشده — بکشید و این‌جا رها کنید، یا دکمهٔ بالا را بزنید.</div>';
 
     var c = $('zpCount');
-    if (c) c.textContent = files.length ? fa(files.length) + ' فایل · ' + size(total) : '';
+    if (c) c.textContent = files.length ? PLU.n(files.length, 'فایل') + ' · ' + size(total) : '';
     var go = $('zpGo');
     if (go) go.disabled = !files.length || busy;
+
+    var note = $('zpPreNote');
+    if (note) note.textContent = PRESETS[pre].t;
+    var ps = $('zpPres');
+    if (ps) [].slice.call(ps.querySelectorAll('[data-zp-pre]')).forEach(function (b) {
+      var on = b.getAttribute('data-zp-pre') === pre;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
   }
 
-  function say(t, cls) {
+  function clearOut() {
     var el = $('zpOut');
-    if (!el) return;
-    el.className = 'zp-out' + (cls ? ' ' + cls : '');
-    el.innerHTML = t || '';
+    if (el) { el.className = 'zp-out'; el.innerHTML = ''; }
+  }
+  function step(t) {
+    var el = $('zpOut');
+    if (el) { el.className = 'zp-out'; el.innerHTML = '<div class="zp-step">' + t + '</div>'; }
+  }
+  function warn(t) {
+    var el = $('zpOut');
+    if (el) { el.className = 'zp-out is-warn'; el.innerHTML = t; }
+  }
+  function bar(p) {
+    var b = $('zpProg'), f = $('zpProgFill');
+    if (!b || !f) return;
+    b.hidden = p == null;
+    f.style.width = Math.max(0, Math.min(100, p || 0)) + '%';
   }
 
   function add(list) {
@@ -204,13 +283,60 @@ window.ZIPPER = (function () {
       if (!f || !f.size) return;
       if (have + f.size > MAX) { skipped++; return; }
       have += f.size;
-      files.push({ f: f });
+      files.push({ f: f, out: null });
     });
     render();
     if (skipped)
-      say('⚠️ ' + fa(skipped) + ' فایل جا نشد: مجموع نباید از ۴۰۰ مگابایت بیشتر شود — ' +
-          'همه‌چیز در حافظهٔ مرورگر انجام می‌شود.', 'is-warn');
-    else say('');
+      warn('⚠️ ' + PLU.n(skipped, 'فایل') + ' جا نشد: مجموع نباید از ۴۰۰ مگابایت بیشتر شود — ' +
+           'همه‌چیز در حافظهٔ مرورگر انجام می‌شود. چندتا چندتا بفرستید.');
+    else clearOut();
+  }
+
+  /* ---------- نتیجه ---------- */
+  function result(r) {
+    var pct = r.before ? Math.round((1 - r.after / r.before) * 100) : 0;
+    var why = [];
+
+    if (r.imgN)
+      why.push('🖼️ ' + PLU.n(r.imgN, 'عکس') + ' کوچک شد: ' + size(r.imgBefore) + ' ← ' + size(r.imgAfter));
+    if (r.asisN)
+      why.push('📦 ' + PLU.n(r.asisN, 'فایل') + ' از قبل فشرده بود و فقط بسته شد: ' + size(r.asisSize));
+    if (r.zipN)
+      why.push('🗜️ ' + PLU.n(r.zipN, 'فایل') + ' با deflate فشرده شد');
+
+    if (pct < 5) {
+      if (!PRESETS[pre].side && r.imgAvail)
+        why.push('<b>عکس‌ها را دست‌نزده گذاشتید.</b> یکی از گزینه‌های بالا را بزنید — ' +
+                 'همان عکس‌ها بیشترِ حجم را کم می‌کنند.');
+      else if (r.pdfN || r.vidN)
+        why.push('<b>PDF و ویدیو را این‌جا نمی‌شود کوچک کرد</b> — فشرده‌سازی‌شان داخلِ خودشان ' +
+                 'انجام شده و zip رویشان کاری نمی‌کند.');
+    }
+
+    var one = r.single
+      ? '<a class="btn btn-ghost btn-sm zp-dl2" id="zpDl2" href="' + r.singleUrl +
+        '" download="' + escapeHtml(r.singleName) + '">⬇ فقط خودِ فایلِ کوچک‌شده</a>'
+      : '';
+
+    var el = $('zpOut');
+    if (!el) return;
+    el.className = 'zp-out';
+    el.innerHTML =
+      '<div class="zp-res">' +
+        '<div class="zp-res-big">' +
+          '<span class="zp-res-a">' + size(r.before) + '</span>' +
+          '<span class="zp-res-ar">←</span>' +
+          '<span class="zp-res-b">' + size(r.after) + '</span>' +
+        '</div>' +
+        '<div class="zp-res-pct' + (pct >= 25 ? ' is-good' : '') + '">' +
+          (pct > 0 ? fa(pct) + '٪ کمتر' : 'حجم تغییر نکرد') + '</div>' +
+        '<div class="zp-res-n">' + PLU.n(r.n, 'فایل') + ' بسته شد</div>' +
+        '<div class="zp-dls">' +
+          '<a class="btn btn-brass zp-dl" id="zpDl" href="' + r.url +
+            '" download="' + escapeHtml(r.name) + '">⬇ دانلودِ بسته</a>' + one +
+        '</div>' +
+        (why.length ? '<ul class="zp-why"><li>' + why.join('</li><li>') + '</li></ul>' : '') +
+      '</div>';
   }
 
   async function run() {
@@ -219,42 +345,77 @@ window.ZIPPER = (function () {
     render();
     var go = $('zpGo'), was = go ? go.textContent : '';
     if (go) go.textContent = 'در حال کار…';
+    bar(0);
 
     try {
-      var doImg = !!($('zpImg') || {}).checked;
-      var q = parseFloat(($('zpQ') || {}).value || '0.8');
-      var side = parseInt(($('zpSide') || {}).value || '1920', 10);
+      var P = PRESETS[pre];
+      var r = { n: files.length, before: 0, after: 0, imgN: 0, imgBefore: 0, imgAfter: 0,
+                asisN: 0, asisSize: 0, zipN: 0, pdfN: 0, vidN: 0, imgAvail: 0 };
+      var items = [], i, f, pl, s;
 
-      var items = [], before = 0, shrunk = 0;
-      for (var i = 0; i < files.length; i++) {
-        var f = files[i].f;
-        before += f.size;
-        say('در حالِ آماده‌کردنِ ' + escapeHtml(f.name) + ' … (' + fa(i + 1) + ' از ' + fa(files.length) + ')');
-        var blob = f, name = f.name, date = new Date(f.lastModified || Date.now());
-        if (doImg) {
-          var s = await shrink(f, side, q);
-          if (s) { blob = s; name = jpgName(f.name); shrunk++; }
-        }
-        items.push({ name: name, blob: blob, date: date });
+      for (i = 0; i < files.length; i++) {
+        f = files[i].f;
+        files[i].out = null;
+        r.before += f.size;
+        if (IMG.test(f.type || '')) r.imgAvail++;
+        if (PDF.test(f.name)) r.pdfN++;
+        if (BIG.test(f.name)) r.vidN++;
+
+        step('در حالِ آماده‌کردنِ ' + escapeHtml(f.name) + ' … (' + fa(i + 1) + ' از ' + fa(files.length) + ')');
+        bar((i / files.length) * 70);
+
+        var blob = f, name = f.name;
+        pl = plan(f);
+        if (pl.k === 'img') {
+          s = await shrink(f, P.side, P.q);
+          if (s) {
+            blob = s; name = jpgName(f.name);
+            r.imgN++; r.imgBefore += f.size; r.imgAfter += s.size;
+            files[i].out = s.size;
+          } else { r.asisN++; r.asisSize += f.size; }
+        } else if (pl.k === 'asis') { r.asisN++; r.asisSize += f.size; }
+        else r.zipN++;
+
+        items.push({ name: name, blob: blob, date: new Date(f.lastModified || Date.now()) });
       }
 
-      var zip = await buildZip(items, function (i, n, nm) {
-        say('در حالِ بسته‌بندی ' + escapeHtml(nm) + ' … (' + fa(i + 1) + ' از ' + fa(n) + ')');
+      var zip = await buildZip(items, function (k, n, nm) {
+        step('در حالِ بسته‌بندیِ ' + escapeHtml(nm) + ' … (' + fa(k + 1) + ' از ' + fa(n) + ')');
+        bar(70 + ((k + 1) / n) * 30);
       });
+      r.after = zip.size;
 
-      var pct = before ? Math.max(0, Math.round((1 - zip.size / before) * 100)) : 0;
-      var today = (window.DatePick && DatePick.today)
-        ? (function () { var t = DatePick.today(); return t.jy + '-' + t.jm + '-' + t.jd; })()
-        : 'bundle';
-      save(zip, 'بسته-' + today + '.zip');
+      var stamp = 'بسته';
+      try {
+        if (window.DatePick && DatePick.today) {
+          var tdy = DatePick.today();
+          stamp = 'بسته-' + tdy.jy + '-' + tdy.jm + '-' + tdy.jd;
+        }
+      } catch (e) { }
+      r.name = stamp + '.zip';
 
-      say('✓ ' + fa(files.length) + ' فایل بسته شد: ' + size(before) + ' ← <b>' + size(zip.size) + '</b>' +
-          (pct ? ' (' + fa(pct) + '٪ کمتر)' : '') +
-          (shrunk ? ' · ' + fa(shrunk) + ' تصویر کوچک شد' : '') +
-          (canDeflate() ? '' : ' · مرورگرِ شما فشرده‌سازی ندارد، فایل‌ها فقط بسته شدند'), 'is-ok');
+      if (url) { try { URL.revokeObjectURL(url); } catch (e) { } }
+      url = URL.createObjectURL(zip);
+      r.url = url;
+
+      /* یک فایل و یک عکس: شاید اصلاً zip نمی‌خواسته، خودِ عکسِ
+         کوچک‌شده را می‌خواسته. */
+      if (url1) { try { URL.revokeObjectURL(url1); } catch (e) { } url1 = null; }
+      if (items.length === 1 && files[0].out != null) {
+        url1 = URL.createObjectURL(items[0].blob);
+        r.single = true;
+        r.singleUrl = url1;
+        r.singleName = items[0].name;
+      }
+
+      bar(null);
+      result(r);
+      save(r.url, r.name);
     } catch (e) {
       console.error('[فشرده‌ساز]', e);
-      say('⚠️ ساختنِ بسته نشد. شاید فایل‌ها برای حافظهٔ مرورگر بزرگ‌اند؛ چندتا چندتا امتحان کنید.', 'is-warn');
+      bar(null);
+      warn('⚠️ ساختنِ بسته نشد: ' + escapeHtml(String((e && e.message) || e)) +
+           '<br>اگر فایل‌ها بزرگ‌اند، چندتا چندتا امتحان کنید.');
     } finally {
       busy = false;
       if (go) go.textContent = was;
@@ -262,24 +423,31 @@ window.ZIPPER = (function () {
     }
   }
 
-  function save(blob, name) {
+  function save(u, name) {
     var a = document.createElement('a');
-    var url = URL.createObjectURL(blob);
-    a.href = url;
+    a.href = u;
     a.download = name;
     document.body.appendChild(a);
     a.click();
-    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 2000);
+    setTimeout(function () { a.remove(); }, 1000);
   }
 
   var wired = false;
   function wire() {
     if (!wired) {
       var pick = $('zpFile'), btn = $('zpPick'), drop = $('zpDrop');
-      if (btn && pick) btn.addEventListener('click', function () { pick.click(); });
+      if (btn && pick) btn.addEventListener('click', function (e) {
+        e.stopPropagation(); pick.click();
+      });
       if (pick) pick.addEventListener('change', function () {
         add(pick.files);
         pick.value = '';
+      });
+      /* کلِ کادر هم کلیک‌شدنی است: نیمی از آدم‌ها روی خودِ کادر
+         می‌زنند، نه روی دکمه. */
+      if (drop && pick) drop.addEventListener('click', function (e) {
+        if (e.target.closest('#zpPick')) return;
+        pick.click();
       });
 
       if (drop) {
@@ -301,28 +469,35 @@ window.ZIPPER = (function () {
       var sec = $('view-zip');
       if (sec) sec.addEventListener('click', function (e) {
         var b = e.target.closest('[data-zp-del]');
-        if (!b) return;
-        files.splice(parseInt(b.getAttribute('data-zp-del'), 10), 1);
-        render();
+        if (b) {
+          files.splice(parseInt(b.getAttribute('data-zp-del'), 10), 1);
+          render();
+          return;
+        }
+        var pr = e.target.closest('[data-zp-pre]');
+        if (pr) {
+          pre = PRESETS[pr.getAttribute('data-zp-pre')] ? pr.getAttribute('data-zp-pre') : 'mid';
+          render();
+        }
       });
 
       var clear = $('zpClear');
-      if (clear) clear.addEventListener('click', function () { files = []; say(''); render(); });
+      if (clear) clear.addEventListener('click', function () {
+        files = [];
+        clearOut();
+        bar(null);
+        render();
+      });
 
       var go = $('zpGo');
       if (go) go.addEventListener('click', run);
-
-      var img = $('zpImg');
-      if (img) img.addEventListener('change', function () {
-        var opt = $('zpImgOpts');
-        if (opt) opt.hidden = !img.checked;
-      });
       wired = true;
     }
     render();
   }
 
-  return { wire: wire, render: render, zip: buildZip, shrink: shrink };
+  return { wire: wire, render: render, zip: buildZip, shrink: shrink,
+           preset: function (k) { if (PRESETS[k]) { pre = k; render(); } return pre; } };
 })();
 
 try {

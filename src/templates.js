@@ -66,6 +66,7 @@ import p_fasearch from '../public/_t/p/fasearch.tpl';
 import p_snip from '../public/_t/p/snip.tpl';
 import p_snipcss from '../public/_t/p/snipcss.tpl';
 import p_runbook from '../public/_t/p/runbook.tpl';
+import p_plural from '../public/_t/p/plural.tpl';
 import p_zipper from '../public/_t/p/zipper.tpl';
 import p_zipperjs from '../public/_t/p/zipperjs.tpl';
 import p_zippercss from '../public/_t/p/zippercss.tpl';
@@ -208,6 +209,7 @@ export const PARTS = new Map([
   ['snip', p_snip],
   ['snipcss', p_snipcss],
   ['runbook', p_runbook],
+  ['plural', p_plural],
   ['zipper', p_zipper],
   ['zipperjs', p_zipperjs],
   ['zippercss', p_zippercss],

@@ -1972,8 +1972,8 @@ function bellItems(){
      جواب است. زدنش تبِ «پیام‌ها» را باز می‌کند. */
   const mn = DATA.msgNews;
   if(mn && Number(mn.n))
-    add("info", "💬", "پیامِ تازهٔ پشتیبانی",
-      fa(mn.n) + " پیامِ خوانده‌نشده" + (mn.last ? " — " + faDateTime(mn.last) : ""),
+    add("info", "💬", PLU.pick(mn.n, "پیامِ تازهٔ پشتیبانی", "پیام‌های تازهٔ پشتیبانی"),
+      PLU.n(mn.n, "پیامِ خوانده‌نشده") + (mn.last ? " — " + faDateTime(mn.last) : ""),
       "msg|" + mn.n + "|" + (mn.last || 0), ()=> goBellTab("msgs"));
 
   /* خطاهای برنامه. تا دیروز هیچ‌جا دیده نمی‌شدند و فقط در journald
@@ -1983,7 +1983,7 @@ function bellItems(){
   if(ae && Number(ae.kinds)){
     const t = (ae.top || [])[0] || {};
     add("warn", "⚠️", "خطای سرور در ۲۴ ساعت گذشته",
-      fa(ae.kinds) + " جور خطا، " + fa(ae.total) + " بار" +
+      PLU.n(ae.kinds, "جور خطا") + "، " + PLU.n(ae.total, "بار") +
       (t.path ? " — بیشترین: " + t.method + " " + t.path : "") +
       (t.msg ? " (" + t.msg + ")" : ""),
       "apperr|" + ae.kinds + "|" + ae.total);
@@ -2011,11 +2011,13 @@ function bellItems(){
         fa(Math.round((b.size || 0) / 1024)) + " کیلوبایت",
         "bk-ok|" + b.at, goBk);
       if((b.failed || []).length)
-        add("warn", "⚠️", "یکی از ربات‌ها نگرفت",
+        add("warn", "⚠️", PLU.pick((b.failed || []).length,
+              "یکی از ربات‌ها نگرفت", "چند ربات نگرفتند"),
           (b.failed || []).join(" و "), "bk-failed|" + b.at,
           ()=> goBellTab("site"));
       if((b.noHtml || []).length)
-        add("warn", "⚠️", "این کارتابل‌ها صفحهٔ HTML نداشتند",
+        add("warn", "⚠️", PLU.pick((b.noHtml || []).length,
+              "این کارتابل صفحهٔ HTML نداشت", "این کارتابل‌ها صفحهٔ HTML نداشتند"),
           (b.noHtml || []).join("، "), "bk-nohtml|" + b.at, goBk);
     } else {
       add("bad", "⛔", "پشتیبان نرفت",
@@ -2053,9 +2055,9 @@ function bellItems(){
   });
   /* کلید از نامِ کارتابل‌ها ساخته می‌شود نه از تعدادِ روزِ مانده،
      وگرنه هر روز همان خبر تازه حساب می‌شد. */
-  if(over.length) add("bad", "⏳", "مهلتشان تمام شده", over.join("، "),
+  if(over.length) add("bad", "⏳", PLU.pick(over.length, "مهلتش تمام شده", "مهلتشان تمام شده"), over.join("، "),
     "exp-over|" + over.slice().sort().join("|"), ()=> goBellPlanner(over[0]));
-  if(soon.length) add("warn", "⏳", "مهلتشان نزدیک است", soon.join("، "),
+  if(soon.length) add("warn", "⏳", PLU.pick(soon.length, "مهلتش نزدیک است", "مهلتشان نزدیک است"), soon.join("، "),
     "exp-soon|" + soon.map(x=> x.split(" — ")[0]).sort().join("|"),
     ()=> goBellPlanner(String(soon[0] || "").split(" — ")[0]));
 
@@ -2063,10 +2065,10 @@ function bellItems(){
   const bp = [];
   (DATA.items || []).forEach(p=>{
     const x = p.badPass;
-    if(x && Number(x.n)) bp.push((p.name || p.slug) + ": " + fa(x.n) + " بار");
+    if(x && Number(x.n)) bp.push((p.name || p.slug) + ": " + PLU.n(x.n, "بار"));
   });
   const abp = DATA.adminBadPass;
-  if(abp && Number(abp.n)) bp.push("پنلِ ادمین: " + fa(abp.n) + " بار");
+  if(abp && Number(abp.n)) bp.push("پنلِ ادمین: " + PLU.n(abp.n, "بار"));
   if(bp.length){
     /* آخرین تلاش، از هرکدام که تازه‌تر است */
     const last = [...(DATA.items || []).map(p=> p.badPass), abp]
@@ -4961,6 +4963,7 @@ async function loadLog(){
 </script>
 <script>
 {{PART:fadigits}}
+{{PART:plural}}
 {{PART:datepick}}
 {{PART:updown}}
 /* دسترس‌پذیریِ پنجره‌ها: تلهٔ فوکوس، برگشتِ فوکوس، و aria-modal.

@@ -17,6 +17,7 @@ import {
   getSetting, setSetting, all, one, run, newPassword, panelBySlug, allPanels,
   PANELS, kartablBot, tgMessage, botMessage, botsReady, siteBots, FEATURES, VIEWS, isFeature, enabledViews, panelByUser,
   handleKartabl, buildAllBackup, sendAllBackup, BK_LAST, BOT_API, noteBadPass, badPassOf,
+  waitMsg,
   loadKartabl
 } from './kartabl.js';
 import { JOBS } from './kartabl-jobs.js';
@@ -528,8 +529,10 @@ export async function handleAdminPlaner(env, req, p, m, body, helpers) {
        کاربرها از یک فرم وارد می‌شوند و چند نفرشان می‌توانند پشتِ یک
        IP باشند. جلوی حدسِ پیاپیِ رمز را هم PBKDF2 و هم مکثِ خودِ
        بررسیِ رمز می‌گیرد. */
-    const rl = await rateLimit(env, 'adminplaner-signin:' + clientIp(req), 30, 900);
-    if (!rl.ok) return bad('تلاش زیاد بود. چند دقیقه صبر کنید.', 429);
+    const rl = await rateLimit(env, 'adminplaner-signin:' + clientIp(req), 12, 30);
+    if (!rl.ok) return bad(waitMsg(rl.retry), 429);
+    const rlh = await rateLimit(env, 'adminplaner-signinh:' + clientIp(req), 300, 3600);
+    if (!rlh.ok) return bad('تلاش بیش از حد. یک ساعت دیگر.', 429);
     const user = String(body.user || '').trim().toLowerCase();
     const pass = String(body.password || '');
     const nope = () => bad('نام کاربری یا رمز درست نیست.', 401);
@@ -605,8 +608,10 @@ export async function handleAdminPlaner(env, req, p, m, body, helpers) {
   }
 
   if (p === '/login' && m === 'POST') {
-    const rl = await rateLimit(env, 'adminplaner-login:' + clientIp(req), 10, 900);
-    if (!rl.ok) return bad('تلاش زیاد بود. چند دقیقه صبر کنید.', 429);
+    const rl = await rateLimit(env, 'adminplaner-login:' + clientIp(req), 6, 30);
+    if (!rl.ok) return bad(waitMsg(rl.retry), 429);
+    const rlh = await rateLimit(env, 'adminplaner-loginh:' + clientIp(req), 100, 3600);
+    if (!rlh.ok) return bad('تلاش بیش از حد. یک ساعت دیگر.', 429);
     const stored = await getSetting(env, ADMIN.keys.pass, '');
     const check = await checkPassword(String(body.password || ''), stored);
     if (!check.ok) return bad(check.error, check.status);

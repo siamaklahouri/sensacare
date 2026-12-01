@@ -1676,6 +1676,7 @@ function flashSaveHint(text){
   saveHintTimer = setTimeout(()=>{ hint.textContent = ""; }, 3000);
 }
 {{PART:fadigits}}
+{{PART:plural}}
 {{PART:idb}}
 function fsaSupported(){ return typeof window.showDirectoryPicker === "function"; }
 
@@ -3843,10 +3844,14 @@ function latePayables(){ return (payablesData||[]).filter(p=> payableLate(p) > 0
 function odMoreLines(){
   const out = [];
   const inv = lateInvoices().length, pay = latePayables().length;
-  if(inv) out.push({ icon:"🧾", html:"<b>"+faDigits(inv)+" فاکتور</b> سررسیدش گذشته و هنوز وصول نشده.",
-                     btn:"دیدنشان", view:"invoices" });
-  if(pay) out.push({ icon:"💳", html:"<b>"+faDigits(pay)+" بدهی</b> سررسیدش گذشته و هنوز پرداخت نشده.",
-                     btn:"دیدنشان", view:"payables" });
+  if(inv) out.push({ icon:"🧾",
+                     html:"<b>"+PLU.n(inv,"فاکتور")+"</b> "+PLU.pick(inv,"سررسیدش","سررسیدشان")+
+                          " گذشته و هنوز وصول "+PLU.pick(inv,"نشده","نشده‌اند")+".",
+                     btn:PLU.pick(inv,"دیدنش","دیدنشان"), view:"invoices" });
+  if(pay) out.push({ icon:"💳",
+                     html:"<b>"+PLU.n(pay,"بدهی")+"</b> "+PLU.pick(pay,"سررسیدش","سررسیدشان")+
+                          " گذشته و هنوز پرداخت "+PLU.pick(pay,"نشده","نشده‌اند")+".",
+                     btn:PLU.pick(pay,"دیدنش","دیدنشان"), view:"payables" });
   return out;
 }
 

@@ -297,6 +297,13 @@ export async function allPanels(env) {
    خودِ رمزِ تایپ‌شده جایی نوشته نمی‌شود؛ فقط شمار، زمان، و نشانیِ
    اینترنتی. نگه‌داشتنِ رمزِ غلط هم بی‌فایده است هم خطرناک: آدم‌ها
    رمزِ *درستِ* جای دیگرشان را اشتباهی این‌جا می‌زنند. */
+/* «سی ثانیه صبر کنید» را با رقمِ فارسی و با عددِ واقعی می‌گوییم، نه
+   «چند دقیقه»: کسی که نمی‌داند چند، دو دقیقه بعد دوباره می‌زند و
+   دوباره می‌بندد. */
+export const waitMsg = sec => 'تلاش زیاد بود. ' +
+  String(Math.max(1, Number(sec) || 30)).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]) +
+  ' ثانیه صبر کنید.';
+
 export async function noteBadPass(env, slug, ip) {
   const k = 'badpass:' + String(slug || '');
   const cur = (await getSetting(env, k, null)) || {};
@@ -1894,7 +1901,8 @@ export async function sendAllBackup(env, req, note = '') {
     `${faDigits(parts.length)} کارتابل · ${faDigits(Math.round(zip.length / 1024))} کیلوبایت\n\n` +
     parts.map(x => `• ${x.panel.title}${x.html ? '' : ' ⚠ بدونِ HTML'}`).join('\n') +
     (parts.some(x => !x.html)
-      ? `\n\n⚠️ صفحهٔ HTML این‌ها ساخته نشد: ` +
+      ? `\n\n⚠️ صفحهٔ HTML ` +
+        (parts.filter(x => !x.html).length === 1 ? 'این یکی' : 'این‌ها') + ` ساخته نشد: ` +
         parts.filter(x => !x.html)
           .map(x => x.panel.title + (x.htmlErr ? ' — ' + x.htmlErr : '')).join(' / ')
       : '') +
@@ -2002,8 +2010,17 @@ export async function handleKartabl(env, req, panel, p, m, body, helpers) {
 
   /* ورود */
   if (p === '/login' && m === 'POST') {
-    const rl = await rateLimit(env, `${panel.id}-login:` + clientIp(req), 10, 900);
-    if (!rl.ok) return bad('تلاش زیاد بود. چند دقیقه صبر کنید.', 429);
+    /* پنجره کوتاه است و نه بلند: پیشترش ده تلاش در ربعِ ساعت بود،
+       یعنی کسی که رمزش را چندبار غلط می‌زد تا پانزده دقیقه بیرون
+       می‌ماند — و آن آدم تقریباً همیشه خودِ صاحبِ کارتابل است، نه
+       مهاجم. حالا سی ثانیه، و پیام هم می‌گوید چند ثانیه.
+       جلوی حدسِ پیاپی را دو چیزِ دیگر می‌گیرد که سرِ جایشان‌اند:
+       مکثِ خودِ PBKDF2، و سقفِ ساعتی که پایین است و دستِ یک آدمِ
+       معمولی هیچ‌وقت به آن نمی‌رسد. */
+    const rl = await rateLimit(env, `${panel.id}-login:` + clientIp(req), 6, 30);
+    if (!rl.ok) return bad(waitMsg(rl.retry), 429);
+    const rlh = await rateLimit(env, `${panel.id}-loginh:` + clientIp(req), 150, 3600);
+    if (!rlh.ok) return bad('تلاش بیش از حد. یک ساعت دیگر.', 429);
     /* نمایشی: رمز ندارد. سقفِ تلاش بالاست و می‌ماند — یک آدرسِ بی‌رمز
        نباید راهی برای خسته کردنِ سرور باشد. */
     if (isDemo(panel)) {

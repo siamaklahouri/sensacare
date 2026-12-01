@@ -171,9 +171,9 @@
         }catch(e){}
         if(!nDay && !nTask && !nDue) continue;
         var say = [];
-        if(nDay) say.push(faNum(nDay) + " کار");
-        if(nTask) say.push(faNum(nTask) + " مهلت");
-        if(nDue) say.push(faNum(nDue) + " سررسیدِ شخصی");
+        if(nDay) say.push(PLU.n(nDay, "کار"));
+        if(nTask) say.push(PLU.n(nTask, "مهلت"));
+        if(nDue) say.push(PLU.n(nDue, "سررسیدِ شخصی"));
         out.push({ id: "m|" + key, at: at2, tag: "digest",
                    title: "☀️ برنامهٔ امروز",
                    body: say.join(" و ") + " برای امروز." });
