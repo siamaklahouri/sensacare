@@ -114,6 +114,39 @@
     });
   }
 
+  /* ---------- فهرست‌هایی که در خودِ کارتابل می‌نشینند ----------
+     جدول‌های بالا از فایلِ دیتابیس می‌آیند؛ این‌ها (سیستم‌ها،
+     اسکریپت‌خانه، رانبوک‌ها، نشانی‌های پینگ) در state زندگی می‌کنند.
+     تا دیروز جست‌وجوی سراسری اصلاً نمی‌دیدشان — کسی که Ctrl+K می‌زد
+     و دنبالِ نامِ یک سیستم می‌گشت، فکر می‌کرد ثبت نشده. */
+  function flat(r) {
+    var o = {};
+    if (!r || typeof r !== "object") return o;
+    Object.keys(r).forEach(function (k) {
+      var v = r[k];
+      if (Array.isArray(v)) {
+        o[k] = v.map(function (x) {
+          if (x && typeof x === "object")
+            return Object.keys(x).map(function (j) {
+              var y = x[j];
+              return (typeof y === "string" || typeof y === "number") ? y : "";
+            }).join(" ");
+          return (typeof x === "string" || typeof x === "number") ? x : "";
+        }).join(" ، ");
+      } else o[k] = v;
+    });
+    return o;
+  }
+
+  function stateRows() {
+    var map = window.SEARCH_STATE || [];
+    return map.map(function (m) {
+      var raw = [];
+      try { raw = Array.isArray(state[m.key]) ? state[m.key] : []; } catch (e) { raw = []; }
+      return Object.assign({}, m, { rows: raw.map(flat) });
+    });
+  }
+
   function search(q) {
     var n = norm(q);
     if (n.length < 2) return [];
@@ -173,7 +206,7 @@
              title: f.name, text: at ? at.title : "" });
     });
 
-    dbRows().forEach(function (src) {
+    dbRows().concat(stateRows()).forEach(function (src) {
       src.rows.forEach(function (r, i) {
         var txt = rowText(r);
         if (norm(txt).indexOf(n) >= 0)
@@ -235,7 +268,7 @@
     box.hidden = true;
     box.innerHTML = '<div class="find-card" role="dialog" aria-label="جست‌وجو">' +
       '<div class="find-head">' +
-      '<input type="search" id="findInput" placeholder="بگرد… نامِ کار، شرکت، سرور، یادداشت" autocomplete="off">' +
+      '<input type="search" id="findInput" placeholder="بگرد… کار، شرکت، سرور، سیستم، دستور، یادداشت" autocomplete="off">' +
       '<button type="button" class="find-x" id="findX" title="بستن">✕</button></div>' +
       '<div class="find-list" id="findList"></div>' +
       '<div class="find-foot">بینِ همهٔ ماه‌ها می‌گردد. دیتای شخصی گشته نمی‌شود.</div></div>';

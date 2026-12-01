@@ -122,6 +122,28 @@ export const SHAREABLE = {
     ]
   },
 
+  /* رانبوک‌ها و اسکریپت‌خانه: این‌ها هم در state می‌نشینند. گام‌های
+     رانبوک آرایه‌اند و در جدولِ بیننده جا نمی‌شوند، پس فقط عنوان و
+     دسته‌اش می‌رود — خودِ گام‌ها مالِ کسی است که کار را می‌کند. */
+  runbooks: {
+    kinds: ['it', 'gen'], label: 'رانبوک‌ها', icon: '📗',
+    src: 'state', path: 'runbooks',
+    cols: [
+      { k: 't',   t: 'عنوان', kind: 'text' },
+      { k: 'tag', t: 'دسته',  kind: 'text' }
+    ]
+  },
+
+  snippets: {
+    kinds: ['it', 'gen'], label: 'اسکریپت‌خانه', icon: '📜',
+    src: 'state', path: 'snippets',
+    cols: [
+      { k: 't',    t: 'عنوان', kind: 'text' },
+      { k: 'tag',  t: 'دسته',  kind: 'text' },
+      { k: 'body', t: 'دستور', kind: 'text' }
+    ]
+  },
+
   /* سیستم‌ها: جدولِ خودِ صفحه است و در state می‌نشیند. */
   systems: {
     kinds: ['it', 'gen'], label: 'سیستم‌ها', icon: '💻',

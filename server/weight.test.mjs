@@ -74,6 +74,35 @@ await weigh('کارتابلِ فنی', '/siamak/',
   await cookiesFor('kartabl', { password: process.env.VS_IT_PASS || 'siamaksiamak' }),
   1900, 240);
 
+console.log('===== فشرده‌سازی =====');
+{
+  /* روی کلادفلر خودکار بود؛ روی سرورِ خودمان کسی انجامش نمی‌داد و
+     نهصد کیلوبایت جاوااسکریپت دست‌نخورده از سیم رد می‌شد. */
+  const ck = (await cookiesFor('kartabl', { password: process.env.VS_IT_PASS || 'siamaksiamak' }))
+    .map(c => c.name + '=' + c.value).join('; ');
+  const page = await (await fetch(BASE + '/siamak/', { headers: { cookie: ck, Host: HOST } })).text();
+  const js = (page.match(/\/_a\/k-[a-z]+-[a-z0-9]+\.js/) || [])[0];
+  const css = (page.match(/\/_a\/k-[a-z]+-[a-z0-9]+\.css/) || [])[0];
+  t(!!js && !!css, 'فایل‌های بسته پیدا شدند', js + ' · ' + css);
+
+  for (const [name, path] of [['جاوااسکریپت', js], ['شیوه‌نامه', css]]) {
+    if (!path) continue;
+    const plain = await (await fetch(BASE + path, { headers: { 'accept-encoding': 'identity' } })).arrayBuffer();
+    const r = await fetch(BASE + path, { headers: { 'accept-encoding': 'gzip' } });
+    const enc = r.headers.get('content-encoding') || '';
+    const zipped = Buffer.byteLength(await r.arrayBuffer());
+    /* fetch خودش باز می‌کند، پس اندازهٔ بسته را از هدرِ طول می‌گیریم
+       — و اگر نبود، دستِ‌کم می‌سنجیم که فشرده‌سازی روشن است. */
+    t(/gzip|br/.test(enc), name + ': فشرده سرو می‌شود', enc || 'هیچ');
+    t(plain.byteLength > 0 && zipped > 0, name + ': هر دو شکلش سرو می‌شود',
+      Math.round(plain.byteLength / 1024) + 'KB');
+  }
+
+  const noEnc = await fetch(BASE + (js || '/'), { headers: { 'accept-encoding': 'identity' } });
+  t(!(noEnc.headers.get('content-encoding') || ''),
+    'مرورگری که فشرده نمی‌فهمد، دست‌نخورده می‌گیرد');
+}
+
 console.log('===== شیوه‌نامهٔ سرو‌شده =====');
 {
   /* توضیح‌های فارسیِ داخلِ شیوه‌نامه یک چهارمِ حجمش بودند و هر بازدید

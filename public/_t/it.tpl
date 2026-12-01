@@ -5096,6 +5096,14 @@ Object.keys(XSAMPLE).forEach(id=>{
 {{PART:ktheme}}
 /* جدول‌های غیرماهانه‌ای که جست‌وجوی سراسری باید ببیند. کلید همان کلیدِ
    dbSnapshot است؛ body برای این است که بعد از پریدن، ردیف پیدا شود. */
+/* فهرست‌هایی که در خودِ کارتابل (state) می‌نشینند، نه در فایلِ
+   دیتابیس. جست‌وجوی سراسری هر دو را با هم می‌گردد. */
+window.SEARCH_STATE = [
+  { key:"systems",   label:"سیستم‌ها",       view:"systems", body:"syBody", title:"name" },
+  { key:"pingHosts", label:"پینگ دستگاه‌ها", view:"ping",    body:"",       title:"name" },
+  { key:"snippets",  label:"اسکریپت‌خانه",   view:"snip",    body:"",       title:"t" },
+  { key:"runbooks",  label:"رانبوک‌ها",      view:"runbook", body:"",       title:"t" }
+];
 window.SEARCH_MAP = [
   { key:"vm",        label:"سرورها و بکاپ", view:"servers",   body:"serversBody", title:"server" },
   { key:"companies", label:"شرکت‌ها",       view:"companies", body:"",            title:"نام" },

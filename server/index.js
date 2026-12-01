@@ -12,6 +12,7 @@ import './tplhook.js';
 import { createServer } from 'node:http';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
+import { createGzip, createBrotliCompress, constants as zlibConst } from 'node:zlib';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -150,7 +151,40 @@ function toRequest(nreq) {
   });
 }
 
-async function send(nres, wres) {
+/* ---------- فشرده‌سازی ----------
+   روی کلادفلر این کار خودکار انجام می‌شد و کسی حواسش نبود؛ روی
+   سرورِ خودمان هیچ‌کس انجامش نمی‌داد. بستهٔ جاوااسکریپتِ کارتابل
+   نهصد کیلوبایت است و دست‌نخورده از سیم رد می‌شد — روی اینترنتِ
+   خانگی یعنی چند ثانیه نگاه کردن به صفحهٔ سفید.
+
+   سه مرز:
+   یک) فقط چیزی که فشرده‌شدنی است (متن، جاوااسکریپت، CSS، JSON).
+   تصویر و فونت و zip از قبل فشرده‌اند و فشردنِ دوباره فقط CPU
+   می‌خورَد.
+   دو) فقط اگر مرورگر گفته باشد می‌فهمد، و فقط وقتی پاسخ از قبل
+   فشرده نشده باشد.
+   سه) چیزهای ریز (زیرِ یک کیلوبایت) را رها می‌کنیم: سربارِ قالبِ
+   gzip خودش از صرفه‌جویی بیشتر است. */
+const ZIP_OK = /^(?:text\/|application\/(?:javascript|json|manifest\+json|xml|xhtml\+xml)|image\/svg)/i;
+
+function zipFor(accept, type, status, headers) {
+  if (!accept || status === 204 || status === 304) return null;
+  if (headers['content-encoding']) return null;
+  if (!ZIP_OK.test(String(type || ''))) return null;
+  const n = parseInt(headers['content-length'] || '0', 10);
+  if (n && n < 1024) return null;
+  const a = String(accept).toLowerCase();
+  /* بروتلی برای فایل‌های ثابتِ /_a/ که یک سال کش می‌شوند و یک بار
+     بیشتر گرفته نمی‌شوند؛ کیفیتِ ۵ چون بالاتر از آن، وقتِ CPU را
+     می‌خورَد و چند کیلوبایت بیشتر نمی‌دهد. */
+  if (a.includes('br'))
+    return { enc: 'br', make: () => createBrotliCompress({
+      params: { [zlibConst.BROTLI_PARAM_QUALITY]: 5 } }) };
+  if (a.includes('gzip')) return { enc: 'gzip', make: () => createGzip({ level: 6 }) };
+  return null;
+}
+
+async function send(nres, wres, accept) {
   const headers = {};
   for (const [k, v] of wres.headers) {
     if (k.toLowerCase() === 'set-cookie') continue;
@@ -161,9 +195,19 @@ async function send(nres, wres) {
   const cookies = typeof wres.headers.getSetCookie === 'function' ? wres.headers.getSetCookie() : [];
   if (cookies.length) headers['set-cookie'] = cookies;
 
+  const zip = zipFor(accept, headers['content-type'], wres.status, headers);
+  if (zip) {
+    headers['content-encoding'] = zip.enc;
+    /* طول عوض می‌شود، پس هدرِ قبلی باید برود — وگرنه مرورگر وسطِ
+       پاسخ قطعش می‌کند. */
+    delete headers['content-length'];
+    headers['vary'] = headers['vary'] ? headers['vary'] + ', Accept-Encoding' : 'Accept-Encoding';
+  }
+
   nres.writeHead(wres.status, headers);
   if (!wres.body || wres.status === 204 || wres.status === 304) return nres.end();
-  await pipeline(Readable.fromWeb(wres.body), nres);
+  if (zip) await pipeline(Readable.fromWeb(wres.body), zip.make(), nres);
+  else await pipeline(Readable.fromWeb(wres.body), nres);
 }
 
 /* ---------- خطاهای سرور ----------
@@ -249,7 +293,7 @@ const server = createServer(async (nreq, nres) => {
     const wres = await worker.fetch(toRequest(nreq), env, ctx);
     if (wres.status >= 500)
       ctx.waitUntil(noteError(nreq.method, nreq.url, 'پاسخ ' + wres.status));
-    await send(nres, wres);
+    await send(nres, wres, nreq.headers['accept-encoding']);
   } catch (e) {
     if (clientGone(e, nreq, nres)) {
       goneCount++;
