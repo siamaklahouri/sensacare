@@ -32,12 +32,19 @@ var PING = (function () {
      نشانی‌های یک شرکت به کارتابلِ دیگری ربطی ندارد. */
   var FIRST = Array.isArray(window.PING_SEED) ? window.PING_SEED : [];
 
+  /* پیش از رسیدنِ دادهٔ کارتابل، state هنوز خالی است و کارتِ بالای
+     بخش همان‌وقت کشیده می‌شود. بی این نگهبان هر بار یک خطا در کنسول
+     می‌نشست — کارِ کسی را خراب نمی‌کرد، ولی خطای واقعی را لای خودش گم
+     می‌کرد. */
   function rows() {
-    if (!Array.isArray(state.pingHosts)) {
-      state.pingHosts = JSON.parse(JSON.stringify(FIRST));
+    var st = null;
+    try { st = state; } catch (e) { st = null; }
+    if (!st) return [];
+    if (!Array.isArray(st.pingHosts)) {
+      st.pingHosts = JSON.parse(JSON.stringify(FIRST));
       try { scheduleSave(); } catch (e) { }
     }
-    return state.pingHosts;
+    return st.pingHosts;
   }
 
   function key(r) { return String(r.host || '') + ':' + String(r.port || ''); }

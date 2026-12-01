@@ -24,12 +24,19 @@ window.RUNBOOK = (function () {
   function $(id) { return document.getElementById(id); }
   function T(v) { return String(v == null ? '' : v).trim(); }
 
+  /* پیش از رسیدنِ دادهٔ کارتابل، state هنوز خالی است و کارتِ بالای
+     بخش همان‌وقت کشیده می‌شود. بی این نگهبان هر بار یک خطا در کنسول
+     می‌نشست — کارِ کسی را خراب نمی‌کرد، ولی خطای واقعی را لای خودش گم
+     می‌کرد. */
   function rows() {
-    if (!Array.isArray(state.runbooks)) {
-      state.runbooks = [];
+    var st = null;
+    try { st = state; } catch (e) { st = null; }
+    if (!st) return [];
+    if (!Array.isArray(st.runbooks)) {
+      st.runbooks = [];
       try { scheduleSave(); } catch (e) { }
     }
-    return state.runbooks;
+    return st.runbooks;
   }
 
   function steps(r) {

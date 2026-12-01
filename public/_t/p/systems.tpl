@@ -41,12 +41,19 @@ window.SYSTEMS = (function () {
     { k: 'ram',    as: ['رم', 'رم (GB)', 'حافظه', 'RAM', 'Memory'] }
   ];
 
+  /* پیش از رسیدنِ دادهٔ کارتابل، state هنوز خالی است و کارتِ بالای
+     بخش همان‌وقت کشیده می‌شود. بی این نگهبان، هر بار یک خطا در
+     کنسول می‌نشست — کارِ کسی را خراب نمی‌کرد، ولی خطای واقعی را لای
+     خودش گم می‌کرد. */
   function rows() {
-    if (!Array.isArray(state.systems)) {
-      state.systems = [];
+    var st = null;
+    try { st = state; } catch (e) { st = null; }
+    if (!st) return [];
+    if (!Array.isArray(st.systems)) {
+      st.systems = [];
       try { scheduleSave(); } catch (e) { }
     }
-    return state.systems;
+    return st.systems;
   }
 
   function txt(v) { return String(v == null ? '' : v).trim(); }

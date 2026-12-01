@@ -25,7 +25,16 @@
 
    پنج) بسته که ساخته شد، هم خودش دانلود می‌شود و هم یک دکمهٔ دانلودِ
    ماندگار می‌ماند. دانلودِ خودکار را هر مرورگری ممکن است نگیرد؛
-   دکمه‌ای که آدم خودش می‌زند را نه. */
+   دکمه‌ای که آدم خودش می‌زند را نه.
+
+   شش) و همین‌ها کافی نبود. اولین فایلی که دستِ کاربر بود یک وردِ
+   نودودو مگابایتی بود و همان نودودو مگابایت برگشت — چون docx خودش
+   zip است و «از قبل فشرده» حساب می‌شد. ولی نودودو مگابایت وردِ متن
+   نیست؛ عکسِ چهارهزارپیکسلیِ دوربین است که کسی وسطِ نامه چسبانده.
+   پس فایلِ آفیس را باز می‌کنیم، فقط عکس‌های داخلش را کوچک می‌کنیم و
+   دوباره می‌بندیمش — متن و جدول و استایلش بیت‌به‌بیت همان می‌ماند.
+   و اگر یک فایلِ تنها داده باشد، دکمهٔ اول خودِ همان فایلِ سبک‌شده
+   است نه یک zip که باید بازش کند. */
 window.ZIPPER = (function () {
   "use strict";
 
@@ -169,24 +178,35 @@ window.ZIPPER = (function () {
     });
   }
 
+  /* دوباره‌ساختنِ یک تصویر در قالبِ دلخواه. قالبِ خروجی جداگانه
+     گرفته می‌شود چون عکسِ داخلِ فایلِ ورد باید در همان قالبِ خودش
+     برگردد: نامِ فایل و [Content_Types].xml می‌گویند png، و اگر
+     بایت‌های jpeg را زیرِ نامِ png بگذاریم، ورد عکس را خراب نشان
+     می‌دهد. */
+  async function reshape(src, outType, maxSide, quality) {
+    var bmp = await bitmap(src);
+    var w = bmp.width || bmp.naturalWidth, h = bmp.height || bmp.naturalHeight;
+    if (!w || !h) return null;
+    var k = Math.min(1, maxSide / Math.max(w, h));
+    /* png که کوچک‌تر نمی‌شود، دوباره‌ساختنش بی‌فایده است و فقط وقت
+       می‌برد؛ jpeg را ولی با کیفیتِ کمتر هم می‌شود سبک کرد. */
+    if (k === 1 && outType === 'image/png') return null;
+    var nw = Math.max(1, Math.round(w * k)), nh = Math.max(1, Math.round(h * k));
+    var cv;
+    if (typeof OffscreenCanvas === 'function') cv = new OffscreenCanvas(nw, nh);
+    else { cv = document.createElement('canvas'); cv.width = nw; cv.height = nh; }
+    var cx = cv.getContext('2d');
+    cx.drawImage(bmp, 0, 0, nw, nh);
+    try { if (bmp.close) bmp.close(); } catch (e) { }
+    if (cv.convertToBlob) return await cv.convertToBlob({ type: outType, quality: quality });
+    return await new Promise(function (res) { cv.toBlob(res, outType, quality); });
+  }
+
   async function shrink(file, maxSide, quality) {
     if (!IMG.test(file.type || '')) return null;
     if (!maxSide) return null;
     try {
-      var bmp = await bitmap(file);
-      var w = bmp.width || bmp.naturalWidth, h = bmp.height || bmp.naturalHeight;
-      if (!w || !h) return null;
-      var k = Math.min(1, maxSide / Math.max(w, h));
-      var nw = Math.max(1, Math.round(w * k)), nh = Math.max(1, Math.round(h * k));
-      var cv;
-      if (typeof OffscreenCanvas === 'function') cv = new OffscreenCanvas(nw, nh);
-      else { cv = document.createElement('canvas'); cv.width = nw; cv.height = nh; }
-      var cx = cv.getContext('2d');
-      cx.drawImage(bmp, 0, 0, nw, nh);
-      try { if (bmp.close) bmp.close(); } catch (e) { }
-      var blob;
-      if (cv.convertToBlob) blob = await cv.convertToBlob({ type: 'image/jpeg', quality: quality });
-      else blob = await new Promise(function (res) { cv.toBlob(res, 'image/jpeg', quality); });
+      var blob = await reshape(file, 'image/jpeg', maxSide, quality);
       if (!blob) return null;
       /* اگر نسخهٔ تازه بزرگ‌تر شد (عکسِ ریزِ از قبل فشرده)، همان اصلی
          می‌ماند. */
@@ -196,6 +216,243 @@ window.ZIPPER = (function () {
   }
 
   function jpgName(name) { return String(name).replace(/\.(png|webp|bmp|jpeg)$/i, '.jpg'); }
+
+  /* ---------- داخلِ فایلِ آفیس ----------
+     یک فایلِ وردِ ۹۲ مگابایتی، ۹۲ مگابایت متن نیست. docx و xlsx و
+     pptx خودشان zip‌اند و حجمشان تقریباً همیشه از عکس‌هایی است که
+     داخلشان نشسته — عکسِ چهارهزارپیکسلیِ دوربین که کسی وسطِ یک نامه
+     چسبانده و ورد همان‌طور خام نگهش داشته.
+
+     پس بازش می‌کنیم، فقط عکس‌های داخلش را کوچک می‌کنیم، و دوباره
+     می‌بندیمش. بقیهٔ چیزهایش بیت‌به‌بیت همان می‌ماند: متن، استایل،
+     جدول، امضا. اسمِ هیچ ورودی‌ای هم عوض نمی‌شود، وگرنه ارجاع‌های
+     داخلِ XML می‌شکنند و ورد فایل را خراب می‌خواند. */
+  function u16(a, i) { return a[i] | (a[i + 1] << 8); }
+  function u32(a, i) { return (a[i] | (a[i + 1] << 8) | (a[i + 2] << 16)) + a[i + 3] * 16777216; }
+
+  function fromDos(time, date) {
+    try {
+      return new Date(1980 + ((date >> 9) & 127), ((date >> 5) & 15) - 1, (date & 31) || 1,
+                      (time >> 11) & 31, (time >> 5) & 63, (time & 31) * 2);
+    } catch (e) { return new Date(); }
+  }
+
+  /* فهرستِ ورودی‌ها از «دفترِ مرکزی» خوانده می‌شود، نه از هدرِ خودِ
+     هر ورودی: بعضی zip‌سازها اندازه را در هدر صفر می‌گذارند و بعدِ
+     داده می‌نویسند، و آن‌وقت هدر چیزی نمی‌گوید. */
+  function readZip(a) {
+    var lim = Math.max(0, a.length - 66000), end = -1, i;
+    for (i = a.length - 22; i >= lim; i--)
+      if (a[i] === 0x50 && a[i + 1] === 0x4b && a[i + 2] === 0x05 && a[i + 3] === 0x06) { end = i; break; }
+    if (end < 0) return null;
+    var n = u16(a, end + 10), cdOff = u32(a, end + 16);
+    if (n === 0xFFFF || cdOff === 0xFFFFFFFF || !n) return null;   /* ZIP64: دست نمی‌زنیم */
+    var out = [], p = cdOff, dec = new TextDecoder('utf-8');
+    for (var k = 0; k < n; k++) {
+      if (u32(a, p) !== 0x02014b50) return null;
+      var nl = u16(a, p + 28), el = u16(a, p + 30), cl = u16(a, p + 32);
+      out.push({
+        name: dec.decode(a.subarray(p + 46, p + 46 + nl)),
+        method: u16(a, p + 10), time: u16(a, p + 12), date: u16(a, p + 14),
+        csize: u32(a, p + 20), usize: u32(a, p + 24), lo: u32(a, p + 42)
+      });
+      p += 46 + nl + el + cl;
+    }
+    for (i = 0; i < out.length; i++) {
+      var e = out[i];
+      if (u32(a, e.lo) !== 0x04034b50) return null;
+      e.data = e.lo + 30 + u16(a, e.lo + 26) + u16(a, e.lo + 28);
+      if (e.data + e.csize > a.length) return null;
+    }
+    return out;
+  }
+
+  async function entryBytes(a, e) {
+    var raw = a.subarray(e.data, e.data + e.csize);
+    if (e.method === 0) return raw;
+    if (e.method !== 8) return null;
+    try {
+      var ds = new DecompressionStream('deflate-raw');
+      var ab = await new Response(new Blob([raw]).stream().pipeThrough(ds)).arrayBuffer();
+      return new Uint8Array(ab);
+    } catch (err) { return null; }
+  }
+
+  /* ---------- PDF ----------
+     PDFِ اسکن‌شده تقریباً همیشه از چند عکسِ بزرگ ساخته شده و حجمش از
+     همان‌هاست؛ یک برگِ اسکنِ A4 به‌راحتی دو مگابایت می‌شود. راهِ
+     کم‌کردنش این است که هر صفحه را دوباره بکشیم و به‌عنوان یک تصویرِ
+     سبک بگذاریم سرِ جایش.
+
+     ولی این کار متنِ قابلِ انتخاب را می‌بَرد. برای همین فقط روی سندی
+     انجام می‌شود که متنی ندارد — یعنی خودش از اول اسکن بوده و چیزی
+     برای ازدست‌دادن نیست. PDFِ متنی دست‌نخورده می‌ماند و خودمان هم
+     می‌گوییم چرا: تصویری‌کردنش هم حجمش را کم نمی‌کند، هم متنش را
+     می‌گیرد.
+
+     و یک مرزِ دیگر: اگر نتیجه دستِ‌کم چهل درصد سبک‌تر نشد، همان
+     اصلی می‌ماند. */
+  var pdfReady = null;
+  function pdfLib() {
+    if (pdfReady) return pdfReady;
+    pdfReady = (async function () {
+      if (!window.pdfjsLib) {
+        if (typeof loadScriptOnce === 'function') await loadScriptOnce('/v/pdf.min.js', 25000);
+        else await new Promise(function (res, rej) {
+          var s = document.createElement('script');
+          s.src = '/v/pdf.min.js';
+          s.onload = res;
+          s.onerror = function () { rej(new Error('pdf.js نیامد')); };
+          document.head.appendChild(s);
+        });
+      }
+      if (!window.pdfjsLib) throw new Error('pdf.js نیامد');
+      try { pdfjsLib.GlobalWorkerOptions.workerSrc = '/v/pdf.worker.min.js'; } catch (e) { }
+      return window.pdfjsLib;
+    })();
+    return pdfReady;
+  }
+
+  /* یک PDF ساده و درست: برای هر صفحه یک تصویرِ jpeg تمام‌صفحه.
+     بایت‌های jpeg همان‌طور خام می‌روند (DCTDecode)، پس دوباره فشرده
+     نمی‌شوند و چیزی از کیفیت کم نمی‌شود. */
+  function pdfFromJpegs(pages) {
+    var enc = new TextEncoder();
+    var parts = [], len = 0, off = {};
+    function put(x) {
+      var b = (typeof x === 'string') ? enc.encode(x) : x;
+      parts.push(b); len += b.length;
+    }
+    function obj(n, dict, stream) {
+      off[n] = len;
+      put(n + ' 0 obj\n' + dict + '\n');
+      if (stream) { put('stream\n'); put(stream); put('\nendstream\n'); }
+      put('endobj\n');
+    }
+
+    put(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a,
+                        0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0a]));   /* %PDF-1.4 و نشانهٔ دودویی */
+
+    var kids = [], i;
+    for (i = 0; i < pages.length; i++) kids.push((3 + i * 3) + ' 0 R');
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Kids [ ' + kids.join(' ') + ' ] /Count ' + pages.length + ' >>');
+
+    for (i = 0; i < pages.length; i++) {
+      var pg = pages[i], base = 3 + i * 3;
+      var W = Math.max(1, Math.round(pg.pw)), H = Math.max(1, Math.round(pg.ph));
+      var draw = 'q ' + W + ' 0 0 ' + H + ' 0 0 cm /Im0 Do Q';
+      obj(base, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + ']' +
+                ' /Resources << /XObject << /Im0 ' + (base + 1) + ' 0 R >> >>' +
+                ' /Contents ' + (base + 2) + ' 0 R >>');
+      obj(base + 1, '<< /Type /XObject /Subtype /Image /Width ' + pg.w + ' /Height ' + pg.h +
+                    ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' +
+                    pg.bytes.length + ' >>', pg.bytes);
+      obj(base + 2, '<< /Length ' + draw.length + ' >>', draw);
+    }
+
+    var count = 2 + pages.length * 3;
+    var xref = len;
+    var tbl = 'xref\n0 ' + (count + 1) + '\n0000000000 65535 f \n';
+    for (i = 1; i <= count; i++)
+      tbl += String(off[i]).padStart(10, '0') + ' 00000 n \n';
+    put(tbl);
+    put('trailer\n<< /Size ' + (count + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+
+  async function squeezePdf(file, maxSide, quality, onStep) {
+    if (!PDF.test(file.name) || !maxSide) return null;
+    try {
+      var lib = await pdfLib();
+      var data = new Uint8Array(await file.arrayBuffer());
+      var doc = await lib.getDocument({ data: data, disableFontFace: true }).promise;
+      var n = doc.numPages || 0;
+      if (!n || n > 300) return { skip: 'big' };
+
+      /* اول متن: اگر سند متن دارد، تصویری‌کردنش خیانت است. */
+      var chars = 0, i, pg;
+      for (i = 1; i <= n; i++) {
+        pg = await doc.getPage(i);
+        var tc = await pg.getTextContent();
+        for (var j = 0; j < tc.items.length; j++)
+          chars += String(tc.items[j].str || '').replace(/\s/g, '').length;
+        try { pg.cleanup(); } catch (e) { }
+        if (chars > 60 * n) break;
+      }
+      if (chars > 60 * n) { try { await doc.destroy(); } catch (e) { } return { skip: 'text' }; }
+
+      var pages = [];
+      for (i = 1; i <= n; i++) {
+        if (onStep) onStep(i, n);
+        pg = await doc.getPage(i);
+        var v1 = pg.getViewport({ scale: 1 });
+        var sc = maxSide / Math.max(v1.width, v1.height);
+        if (!(sc > 0)) sc = 1;
+        sc = Math.max(0.2, Math.min(3, sc));
+        var vp = pg.getViewport({ scale: sc });
+        var cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.ceil(vp.width));
+        cv.height = Math.max(1, Math.ceil(vp.height));
+        var cx = cv.getContext('2d');
+        cx.fillStyle = '#fff';
+        cx.fillRect(0, 0, cv.width, cv.height);
+        await pg.render({ canvasContext: cx, viewport: vp }).promise;
+        var blob = await new Promise(function (res) { cv.toBlob(res, 'image/jpeg', quality); });
+        if (!blob) { try { await doc.destroy(); } catch (e) { } return null; }
+        pages.push({ bytes: new Uint8Array(await blob.arrayBuffer()),
+                     w: cv.width, h: cv.height, pw: v1.width, ph: v1.height });
+        try { pg.cleanup(); } catch (e) { }
+      }
+      try { await doc.destroy(); } catch (e) { }
+
+      var out = pdfFromJpegs(pages);
+      if (out.size > file.size * 0.6) return { skip: 'nogain' };
+      return { blob: out, pages: pages.length };
+    } catch (e) {
+      console.error('[PDF]', e);
+      return null;
+    }
+  }
+
+  var OFFICE = /\.(docx|xlsx|pptx)$/i;
+  var MEDIA = /(^|\/)media\/[^/]+\.(jpe?g|png)$/i;
+
+  async function squeezeOffice(file, maxSide, quality, onStep) {
+    if (!OFFICE.test(file.name) || !maxSide) return null;
+    try {
+      var a = new Uint8Array(await file.arrayBuffer());
+      var ents = readZip(a);
+      if (!ents) return null;
+      var items = [], changed = 0;
+      for (var i = 0; i < ents.length; i++) {
+        var e = ents[i];
+        var bytes = await entryBytes(a, e);
+        if (bytes == null) return null;      /* روشی که نمی‌شناسیم: کلِ فایل دست‌نخورده */
+        var blob = new Blob([bytes]);
+        /* عکسِ ریز را رد می‌کنیم: نشانه و لوگو و آیکن، هم سودی
+           ندارند هم کیفیتشان حساس است. */
+        if (MEDIA.test(e.name) && bytes.length > 60 * 1024) {
+          var png = /\.png$/i.test(e.name);
+          var type = png ? 'image/png' : 'image/jpeg';
+          if (onStep) onStep(e.name, i, ents.length);
+          try {
+            var s = await reshape(new Blob([bytes], { type: type }), type, maxSide, quality);
+            if (s && s.size < bytes.length) { blob = s; changed++; }
+          } catch (err) { }
+        }
+        items.push({ name: e.name, blob: blob, date: fromDos(e.time, e.date) });
+      }
+      if (!changed) return null;
+      var out = await buildZip(items);
+      if (out.size >= file.size) return null;
+      return { blob: out, changed: changed };
+    } catch (err) {
+      console.error('[آفیس]', err);
+      return null;
+    }
+  }
 
   /* ---------- نشانهٔ هر فایل و سرنوشتش ---------- */
   function icon(name, type) {
@@ -215,6 +472,10 @@ window.ZIPPER = (function () {
   function plan(f) {
     if (PRESETS[pre].side && IMG.test(f.type || ''))
       return { k: 'img', t: 'کوچک می‌شود' };
+    if (PRESETS[pre].side && OFFICE.test(f.name))
+      return { k: 'office', t: 'عکس‌های داخلش کوچک می‌شوند' };
+    if (PRESETS[pre].side && PDF.test(f.name))
+      return { k: 'pdf', t: 'اگر اسکن باشد، سبک می‌شود' };
     if (PACKED.test(f.name))
       return { k: 'asis', t: 'از قبل فشرده — فقط بسته می‌شود' };
     return { k: 'zip', t: 'فشرده می‌شود' };
@@ -299,24 +560,43 @@ window.ZIPPER = (function () {
 
     if (r.imgN)
       why.push('🖼️ ' + PLU.n(r.imgN, 'عکس') + ' کوچک شد: ' + size(r.imgBefore) + ' ← ' + size(r.imgAfter));
+    if (r.offN)
+      why.push('📝 ' + PLU.n(r.offN, 'فایلِ آفیس') + ' از داخل کوچک شد: ' +
+               size(r.offBefore) + ' ← ' + size(r.offAfter) + ' — متن و جدولش دست‌نخورده است');
+    if (r.pdfN)
+      why.push('📕 ' + PLU.n(r.pdfN, 'PDFِ اسکن‌شده') + ' سبک شد: ' +
+               size(r.pdfBefore) + ' ← ' + size(r.pdfAfter) +
+               ' — صفحه‌هایش تصویر شدند، پس متنش قابلِ انتخاب نیست');
+    if (r.pdfText)
+      why.push('📕 ' + PLU.n(r.pdfText, 'PDF') + ' متنی بود و دست‌نخورده ماند — ' +
+               'تصویری‌کردنش هم حجمش را کم نمی‌کند، هم متنش را می‌گیرد');
     if (r.asisN)
       why.push('📦 ' + PLU.n(r.asisN, 'فایل') + ' از قبل فشرده بود و فقط بسته شد: ' + size(r.asisSize));
     if (r.zipN)
       why.push('🗜️ ' + PLU.n(r.zipN, 'فایل') + ' با deflate فشرده شد');
 
     if (pct < 5) {
-      if (!PRESETS[pre].side && r.imgAvail)
+      if (!PRESETS[pre].side && (r.imgAvail || r.offSeen))
         why.push('<b>عکس‌ها را دست‌نزده گذاشتید.</b> یکی از گزینه‌های بالا را بزنید — ' +
                  'همان عکس‌ها بیشترِ حجم را کم می‌کنند.');
-      else if (r.pdfN || r.vidN)
-        why.push('<b>PDF و ویدیو را این‌جا نمی‌شود کوچک کرد</b> — فشرده‌سازی‌شان داخلِ خودشان ' +
-                 'انجام شده و zip رویشان کاری نمی‌کند.');
+      else if (r.offSeen && !r.offN)
+        why.push('<b>داخلِ فایلِ آفیس عکسی برای کوچک‌کردن نبود.</b> حجمش از جای دیگری است — ' +
+                 'مثلاً نمودار یا فایلِ جاسازی‌شده — و آن را این‌جا نمی‌شود کم کرد.');
+      else if (r.vidN)
+        why.push('<b>ویدیو را این‌جا نمی‌شود کوچک کرد</b> — فشرده‌سازی‌اش داخلِ خودش انجام شده ' +
+                 'و zip رویش کاری نمی‌کند. برای ویدیو ابزارِ خودش لازم است.');
+      else if (r.pdfNo)
+        why.push('<b>این PDF سبک‌تر نشد</b> — یا از اول کم‌حجم بوده، یا صفحه‌هایش آن‌قدر ' +
+                 'پُرجزئیات‌اند که تصویرشان هم همان‌قدر می‌شود.');
     }
 
-    var one = r.single
-      ? '<a class="btn btn-ghost btn-sm zp-dl2" id="zpDl2" href="' + r.singleUrl +
-        '" download="' + escapeHtml(r.singleName) + '">⬇ فقط خودِ فایلِ کوچک‌شده</a>'
+    var fileBtn = r.single
+      ? '<a class="btn ' + (r.first === 'file' ? 'btn-brass' : 'btn-ghost btn-sm') + ' zp-dl2" ' +
+        'id="zpDl2" href="' + r.singleUrl + '" download="' + escapeHtml(r.singleName) + '">' +
+        (r.first === 'file' ? '⬇ دانلودِ فایلِ کوچک‌شده' : '⬇ فقط خودِ فایلِ کوچک‌شده') + '</a>'
       : '';
+    var zipBtn = '<a class="btn ' + (r.first === 'file' ? 'btn-ghost btn-sm' : 'btn-brass') + ' zp-dl" ' +
+      'id="zpDl" href="' + r.url + '" download="' + escapeHtml(r.name) + '">⬇ دانلودِ بسته</a>';
 
     var el = $('zpOut');
     if (!el) return;
@@ -332,8 +612,7 @@ window.ZIPPER = (function () {
           (pct > 0 ? fa(pct) + '٪ کمتر' : 'حجم تغییر نکرد') + '</div>' +
         '<div class="zp-res-n">' + PLU.n(r.n, 'فایل') + ' بسته شد</div>' +
         '<div class="zp-dls">' +
-          '<a class="btn btn-brass zp-dl" id="zpDl" href="' + r.url +
-            '" download="' + escapeHtml(r.name) + '">⬇ دانلودِ بسته</a>' + one +
+          (r.first === 'file' ? fileBtn + zipBtn : zipBtn + fileBtn) +
         '</div>' +
         (why.length ? '<ul class="zp-why"><li>' + why.join('</li><li>') + '</li></ul>' : '') +
       '</div>';
@@ -350,7 +629,10 @@ window.ZIPPER = (function () {
     try {
       var P = PRESETS[pre];
       var r = { n: files.length, before: 0, after: 0, imgN: 0, imgBefore: 0, imgAfter: 0,
-                asisN: 0, asisSize: 0, zipN: 0, pdfN: 0, vidN: 0, imgAvail: 0 };
+                pdfSeen: 0,
+                offN: 0, offBefore: 0, offAfter: 0, offSeen: 0,
+                pdfN: 0, pdfBefore: 0, pdfAfter: 0, pdfText: 0, pdfNo: 0,
+                asisN: 0, asisSize: 0, zipN: 0, vidN: 0, imgAvail: 0 };
       var items = [], i, f, pl, s;
 
       for (i = 0; i < files.length; i++) {
@@ -358,7 +640,8 @@ window.ZIPPER = (function () {
         files[i].out = null;
         r.before += f.size;
         if (IMG.test(f.type || '')) r.imgAvail++;
-        if (PDF.test(f.name)) r.pdfN++;
+        if (OFFICE.test(f.name)) r.offSeen++;
+        if (PDF.test(f.name)) r.pdfSeen++;
         if (BIG.test(f.name)) r.vidN++;
 
         step('در حالِ آماده‌کردنِ ' + escapeHtml(f.name) + ' … (' + fa(i + 1) + ' از ' + fa(files.length) + ')');
@@ -373,6 +656,30 @@ window.ZIPPER = (function () {
             r.imgN++; r.imgBefore += f.size; r.imgAfter += s.size;
             files[i].out = s.size;
           } else { r.asisN++; r.asisSize += f.size; }
+        } else if (pl.k === 'office') {
+          var o = await squeezeOffice(f, P.side, P.q, function (nm, k, tot) {
+            step('در حالِ کوچک‌کردنِ عکس‌های داخلِ ' + escapeHtml(f.name) +
+                 ' … (' + fa(k + 1) + ' از ' + fa(tot) + ')');
+          });
+          if (o) {
+            blob = o.blob;
+            r.offN++; r.offBefore += f.size; r.offAfter += o.blob.size;
+            files[i].out = o.blob.size;
+          } else { r.asisN++; r.asisSize += f.size; }
+        } else if (pl.k === 'pdf') {
+          var d = await squeezePdf(f, P.side, P.q, function (k, tot) {
+            step('در حالِ سبک‌کردنِ ' + escapeHtml(f.name) +
+                 ' … صفحهٔ ' + fa(k) + ' از ' + fa(tot));
+          });
+          if (d && d.blob) {
+            blob = d.blob;
+            r.pdfN++; r.pdfBefore += f.size; r.pdfAfter += d.blob.size;
+            files[i].out = d.blob.size;
+          } else {
+            if (d && d.skip === 'text') r.pdfText++;
+            else r.pdfNo++;
+            r.asisN++; r.asisSize += f.size;
+          }
         } else if (pl.k === 'asis') { r.asisN++; r.asisSize += f.size; }
         else r.zipN++;
 
@@ -408,9 +715,15 @@ window.ZIPPER = (function () {
         r.singleName = items[0].name;
       }
 
+      /* یک فایلِ تنها که کوچک شده: چیزی که آدم می‌خواهد خودِ همان
+         فایلِ سبک‌شده است، نه یک zip که باید بازش کند. پس دکمهٔ اول
+         همان می‌شود. */
+      r.first = r.single ? 'file' : 'zip';
+
       bar(null);
       result(r);
-      save(r.url, r.name);
+      if (r.first === 'file') save(r.singleUrl, r.singleName);
+      else save(r.url, r.name);
     } catch (e) {
       console.error('[فشرده‌ساز]', e);
       bar(null);

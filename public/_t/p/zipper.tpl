@@ -2,7 +2,7 @@
     <!-- ZIPPER -->
     <section class="view" id="view-zip" data-feat="view:zip">
       <div class="section-title">🗜️ فشرده‌ساز فایل</div>
-      <div class="section-sub">فایل‌ها را بدهید، یک بستهٔ کم‌حجم بگیرید. همهٔ کار در همین مرورگر انجام می‌شود — هیچ فایلی به سرور نمی‌رود و جایی نگه داشته نمی‌شود.</div>
+      <div class="section-sub">فایل‌ها را بدهید، کم‌حجم بگیرید. همهٔ کار در همین مرورگر انجام می‌شود — هیچ فایلی به سرور نمی‌رود و جایی نگه داشته نمی‌شود.</div>
 
       <div class="grid2 zp-grid">
         <div class="panel zp-panel">
@@ -25,7 +25,7 @@
 
         <div class="panel zp-panel">
           <h3>چه‌قدر کم شود؟</h3>
-          <div class="section-sub zp-hint">بستهٔ zip اندازهٔ عکس و PDF و ویدیو را کم نمی‌کند — این‌ها از قبل فشرده‌اند. آن‌چه واقعاً حجم کم می‌کند، دوباره‌ساختنِ عکس‌هاست؛ همین پایین.</div>
+          <div class="section-sub zp-hint">بستهٔ zip اندازهٔ عکس و PDF و ویدیو را کم نمی‌کند — این‌ها از قبل فشرده‌اند. آن‌چه واقعاً حجم کم می‌کند دوباره‌ساختنِ عکس‌هاست؛ همین پایین. فایلِ ورد و اکسل و پاورپوینت هم از <b>داخل</b> کوچک می‌شود: عکس‌های داخلشان سبک می‌شوند و متن و جدولشان دست‌نخورده می‌ماند.</div>
 
           <div class="zp-pres" id="zpPres" role="group" aria-label="اندازهٔ عکس‌ها">
             <button type="button" class="zp-pre" data-zp-pre="small">کم‌حجم‌ترین</button>

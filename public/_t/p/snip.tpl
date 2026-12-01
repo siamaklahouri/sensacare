@@ -47,14 +47,19 @@ window.SNIP = (function () {
   }
 
   function rows() {
-    if (!Array.isArray(state.snippets)) {
+    /* پیش از رسیدنِ دادهٔ کارتابل، state هنوز خالی است و کارتِ بالای
+       بخش همان‌وقت کشیده می‌شود. */
+    var st = null;
+    try { st = state; } catch (e) { st = null; }
+    if (!st) return [];
+    if (!Array.isArray(st.snippets)) {
       /* فهرست همین حالا ساخته می‌شود تا بقیهٔ کد منتظرِ شبکه نمانَد؛
          دستورهای آماده وقتی رسیدند داخلش می‌نشینند. */
-      state.snippets = [];
+      st.snippets = [];
       try { scheduleSave(); } catch (e) { }
       firstFill();
     }
-    return state.snippets;
+    return st.snippets;
   }
 
   function firstFill() {

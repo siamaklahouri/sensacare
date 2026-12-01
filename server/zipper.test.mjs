@@ -170,7 +170,9 @@ const tags = await p.evaluate(() => [].slice.call(document.querySelectorAll('#zp
   .map(x => x.className.replace('zp-tag ', '') + ':' + x.textContent));
 t(/zp-img:کوچک می‌شود/.test(tags[0] || ''), 'عکس: «کوچک می‌شود»', tags[0]);
 t(/zp-zip:فشرده می‌شود/.test(tags[1] || ''), 'متن: «فشرده می‌شود»', tags[1]);
-t(/zp-asis:از قبل فشرده/.test(tags[2] || ''), 'PDF: «از قبل فشرده — فقط بسته می‌شود»', tags[2]);
+t(/zp-pdf:اگر اسکن باشد/.test(tags[2] || ''),
+  'PDF: «اگر اسکن باشد، سبک می‌شود» — چون اسکن را تصویر می‌کنیم و متنی را دست نمی‌زنیم',
+  tags[2]);
 
 console.log('\n===== و حجم واقعاً کم می‌شود =====');
 await p.evaluate(() => {
