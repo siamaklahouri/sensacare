@@ -163,6 +163,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 {{PART:bulkaddcss}}
 {{PART:pingcss}}
 {{PART:zippercss}}
+{{PART:ibancss}}
 {{PART:datepickcss}}
 {{PART:daycalcss}}
   .mpop-carry{
@@ -688,6 +689,7 @@ window.KARTABL_IDB      = "{{IDB}}";
     <button class="navbtn" data-view="ping" data-feat="view:ping"><span class="ic">📡</span> پینگ دستگاه‌ها</button>
     <button class="navbtn navbtn-lock" data-view="personal" data-feat="vault"><span class="ic">🔒</span> دیتای شخصی</button>
     <button class="navbtn" data-view="zip" data-feat="view:zip"><span class="ic">🗜️</span> فشرده‌ساز فایل</button>
+    <button class="navbtn" data-view="iban" data-feat="view:iban"><span class="ic">🏦</span> شبا و بانک</button>
     <button class="navbtn" data-view="datetools" data-feat="view:datetools"><span class="ic">🧮</span> تبدیل</button>
       <button class="navbtn" data-view="report" data-feat="view:report"><span class="ic">📊</span> گزارش‌ساز</button>
       <button class="navbtn" data-view="assistant" data-feat="ai"><span class="ic">🤖</span> دستیار هوشمند</button>
@@ -1222,6 +1224,7 @@ window.KARTABL_IDB      = "{{IDB}}";
     </section>
 
 {{PART:settings}}
+    {{PART:iban}}
     {{PART:zipper}}
     {{PART:datetools}}
     <!-- ASSISTANT -->
@@ -4224,6 +4227,7 @@ function setupNav(){
       if(view==="personal") renderPersonalView();
       if(view==="cal"){ try{ CAL.init(); CAL.render(); }catch(e){} }
       if(view==="zip"){ try{ ZIPPER.wire(); }catch(e){} }
+      if(view==="iban"){ try{ IBAN.wire(); }catch(e){} }
     });
   });
 }
@@ -4469,6 +4473,7 @@ window.SEARCH_MAP = [
 {{PART:tsort}}
 {{PART:bulkadd}}
 {{PART:ping}}
+{{PART:ibanjs}}
 {{PART:zipperjs}}
 
 /* ---------------- جابه‌جاییِ ردیف‌ها ----------------
