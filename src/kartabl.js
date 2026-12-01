@@ -140,7 +140,8 @@ export const VIEWS = {
     { id: 'portcheck', label: 'پورت‌چکر' },
     { id: 'health',    label: 'گزارش سلامت ماهانه' },
     { id: 'runbook',   label: 'رانبوک‌ها' },
-    { id: 'snip',      label: 'اسکریپت‌خانه' }
+    { id: 'snip',      label: 'اسکریپت‌خانه' },
+    { id: 'zip',       label: 'فشرده‌ساز فایل' }
   ],
   fin: [
     { id: 'invoices',        label: 'سررسید اسناد دریافتنی' },
@@ -155,7 +156,8 @@ export const VIEWS = {
     { id: 'report',          label: 'گزارش‌ساز' },
     { id: 'restore',         label: 'تست ری‌استور' },
     { id: 'ping',            label: 'پینگ دستگاه‌ها' },
-    { id: 'portcheck',       label: 'پورت‌چکر' }
+    { id: 'portcheck',       label: 'پورت‌چکر' },
+    { id: 'zip',             label: 'فشرده‌ساز فایل' }
   ],
   /* «عمومی» از همان قالبِ IT ساخته می‌شود، پس همان بخش‌ها را هم
      می‌تواند داشته باشد — مثلاً هلپ‌دسکی که به سرورها و MVPN کار دارد.

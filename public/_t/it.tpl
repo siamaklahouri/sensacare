@@ -181,6 +181,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 {{PART:bulkaddcss}}
 {{PART:runbookcss}}
 {{PART:snipcss}}
+{{PART:zippercss}}
 {{PART:subnetcss}}
 {{PART:healthcss}}
 {{PART:systemscss}}
@@ -957,6 +958,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       <button class="navbtn" data-view="ping" data-feat="view:ping"><span class="ic">📡</span> پینگ دستگاه‌ها</button>
       <button class="navbtn" data-view="portcheck" data-feat="view:portcheck"><span class="ic">🔌</span> پورت‌چکر</button>
       <button class="navbtn navbtn-lock" data-view="personal" data-feat="vault"><span class="ic">🔒</span> دیتای شخصی</button>
+      <button class="navbtn" data-view="zip" data-feat="view:zip"><span class="ic">🗜️</span> فشرده‌ساز فایل</button>
       <button class="navbtn" data-view="datetools" data-feat="view:datetools"><span class="ic">🧮</span> تبدیل</button>
       <button class="navbtn" data-view="report" data-feat="view:report"><span class="ic">📊</span> گزارش‌ساز</button>
       <button class="navbtn" data-view="veeam" data-feat="view:veeam"><span class="ic">🛡️</span> VeeamBackup</button>
@@ -1554,6 +1556,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       <div id="personalWrap"></div>
     </section>
 
+    {{PART:zipper}}
     {{PART:datetools}}
 {{PART:settings}}
     <!-- ASSISTANT -->
@@ -4895,6 +4898,7 @@ function setupNav(){
       if(view==="health"){ try{ HEALTH.wire(); }catch(e){} }
       if(view==="runbook"){ try{ RUNBOOK.wire(); }catch(e){} }
       if(view==="snip"){ try{ SNIP.wire(); }catch(e){} }
+      if(view==="zip"){ try{ ZIPPER.wire(); }catch(e){} }
     });
   });
 }
@@ -5142,6 +5146,7 @@ window.SEARCH_MAP = [
 {{PART:subnet}}
 {{PART:runbook}}
 {{PART:snip}}
+{{PART:zipperjs}}
 {{PART:restore}}
 {{PART:ping}}
 {{PART:portcheck}}

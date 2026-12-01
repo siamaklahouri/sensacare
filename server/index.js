@@ -170,6 +170,13 @@ const ZIP_OK = /^(?:text\/|application\/(?:javascript|json|manifest\+json|xml|xh
 function zipFor(accept, type, status, headers) {
   if (!accept || status === 204 || status === 304) return null;
   if (headers['content-encoding']) return null;
+  /* پاسخِ زنده فشرده نمی‌شود. gzip و brotli تا پایانِ جریان نگه
+     می‌دارند و «تکه‌تکه رسیدن» از بین می‌رود: پورت‌چکر مرحله‌هایش را
+     یکی‌یکی می‌فرستد و با فشرده‌سازی، همه‌اش یک‌جا آخرِ کار می‌رسید —
+     صفحه دوازده ثانیه بی‌حرکت می‌ماند و بعد پُر می‌شد.
+     علامتش همان هدری است که به پراکسی هم می‌گوید بافر نکن. */
+  if (/^no$/i.test(String(headers['x-accel-buffering'] || ''))) return null;
+  if (/event-stream/i.test(String(type || ''))) return null;
   if (!ZIP_OK.test(String(type || ''))) return null;
   const n = parseInt(headers['content-length'] || '0', 10);
   if (n && n < 1024) return null;

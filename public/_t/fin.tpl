@@ -162,6 +162,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 {{PART:tsortcss}}
 {{PART:bulkaddcss}}
 {{PART:pingcss}}
+{{PART:zippercss}}
 {{PART:datepickcss}}
 {{PART:daycalcss}}
   .mpop-carry{
@@ -686,6 +687,7 @@ window.KARTABL_IDB      = "{{IDB}}";
     <button class="navbtn" data-view="parties" data-feat="view:parties"><span class="ic">👥</span> طرف‌حساب‌ها</button>
     <button class="navbtn" data-view="ping" data-feat="view:ping"><span class="ic">📡</span> پینگ دستگاه‌ها</button>
     <button class="navbtn navbtn-lock" data-view="personal" data-feat="vault"><span class="ic">🔒</span> دیتای شخصی</button>
+    <button class="navbtn" data-view="zip" data-feat="view:zip"><span class="ic">🗜️</span> فشرده‌ساز فایل</button>
     <button class="navbtn" data-view="datetools" data-feat="view:datetools"><span class="ic">🧮</span> تبدیل</button>
       <button class="navbtn" data-view="report" data-feat="view:report"><span class="ic">📊</span> گزارش‌ساز</button>
       <button class="navbtn" data-view="assistant" data-feat="ai"><span class="ic">🤖</span> دستیار هوشمند</button>
@@ -1220,6 +1222,7 @@ window.KARTABL_IDB      = "{{IDB}}";
     </section>
 
 {{PART:settings}}
+    {{PART:zipper}}
     {{PART:datetools}}
     <!-- ASSISTANT -->
 {{PART:report}}
@@ -4215,6 +4218,7 @@ function setupNav(){
          صفحهٔ رمز و اگر باز باشد محتوایش. */
       if(view==="personal") renderPersonalView();
       if(view==="cal"){ try{ CAL.init(); CAL.render(); }catch(e){} }
+      if(view==="zip"){ try{ ZIPPER.wire(); }catch(e){} }
     });
   });
 }
@@ -4460,6 +4464,7 @@ window.SEARCH_MAP = [
 {{PART:tsort}}
 {{PART:bulkadd}}
 {{PART:ping}}
+{{PART:zipperjs}}
 
 /* ---------------- جابه‌جاییِ ردیف‌ها ----------------
    هر جدول این‌جا می‌گوید آرایه‌اش کجاست و بعد از جابه‌جایی چه باید
