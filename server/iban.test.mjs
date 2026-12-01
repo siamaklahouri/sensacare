@@ -43,9 +43,9 @@ await p.evaluate(() => document.querySelector('.nav-list .navbtn[data-view="iban
 await p.waitForTimeout(400);
 t(await p.evaluate(() => (document.querySelector('.view.active') || {}).id) === 'view-iban',
   'و بخش باز می‌شود');
-t(await p.evaluate(() => document.querySelectorAll('#ibBank option').length) > 30,
+t(await p.evaluate(() => Object.keys(IBAN.banks).length) > 30,
   'فهرستِ بانک‌ها پر است',
-  await p.evaluate(() => document.querySelectorAll('#ibBank option').length + ' گزینه'));
+  await p.evaluate(() => Object.keys(IBAN.banks).length + ' بانک'));
 
 console.log('\n===== ساختِ شبا، و خواندنش با پایتون =====');
 const made = await p.evaluate(() => {
@@ -168,13 +168,35 @@ t(bulk.rows === 5, 'هر پنج خط یک ردیف شد', bulk.rows + '');
 t(bulk.bad === 2, 'و دوتایشان نادرست علامت خوردند', bulk.bad + '');
 t(/۳ درست/.test(bulk.count), 'و شمارش درست است', bulk.count);
 
+console.log('\n===== سنجشِ شبا با شمارهٔ حساب =====');
+/* جای «ساختنِ شبا» را گرفت، و عمداً: ساختن برای چند بانک شبای غلط
+   می‌داد و ابزاری که گاهی شمارهٔ حسابِ اشتباه می‌دهد از نبودنش بدتر
+   است. این یکی حدس ندارد — شمارهٔ حساب واقعاً داخلِ خودِ شباست. */
+await p.fill('#ibMIban', made[0].iban);
+await p.fill('#ibAcc', '0100123456001');
+await p.waitForTimeout(250);
+let mt = await p.evaluate(() => document.getElementById('ibMakeOut').textContent.replace(/\s+/g, ' ').trim());
+t(/می‌خواند/.test(mt) && !/نمی‌خواند/.test(mt),
+  'شمارهٔ حسابِ درست را «می‌خواند» می‌گوید', mt.slice(0, 60));
+
+await p.fill('#ibAcc', '999888777');
+await p.waitForTimeout(250);
+mt = await p.evaluate(() => document.getElementById('ibMakeOut').textContent.replace(/\s+/g, ' ').trim());
+t(/نمی‌خواند/.test(mt), 'و حسابِ دیگری را «نمی‌خواند»', mt.slice(0, 50));
+t(/100123456001/.test(mt), 'و نشان می‌دهد داخلِ شبا چه نوشته شده', mt.slice(0, 90));
+
+const zeros = await p.evaluate(() => IBAN.match(IBAN.build('017', '0100123456001').iban, '000100123456001').same);
+t(zeros === true, 'صفرهای ابتدای شمارهٔ حساب فرقی نمی‌کنند');
+
 console.log('\n===== مرزِ کار =====');
 const sub = await p.evaluate(() =>
   document.querySelector('#view-iban .section-sub').textContent +
   document.querySelector('#view-iban .ib-warn').textContent);
-t(/تأیید|تایید/.test(sub),
-  'بخش خودش می‌گوید شبای ساخته‌شده باید از بانک تأیید شود — این‌جا پای پول در میان است');
+t(/عمداً نیست/.test(sub),
+  'بخش خودش می‌گوید چرا شبا نمی‌سازد — چون برای چند بانک غلط می‌شد');
 t(!/استعلام نام|نامِ صاحب/.test(sub), 'و ادعای استعلامِ نامِ صاحبِ حساب نمی‌کند');
+t(await p.evaluate(() => !document.getElementById('ibBank')),
+  'و دیگر هیچ دکمه‌ای شبا نمی‌سازد');
 
 t(errs.length === 0, 'و هیچ خطای صفحه‌ای در کار نبود', errs.join(' | ').slice(0, 120));
 

@@ -136,7 +136,28 @@ window.IBAN = (function () {
     return s.replace(/(.{4})/g, '$1 ').trim();
   }
 
-  /* ---------- ساختنِ شبا از شمارهٔ حساب ---------- */
+  /* ---------- ساختنِ شبا از شمارهٔ حساب ----------
+     این تابع هست ولی هیچ دکمه‌ای در صفحه صدایش نمی‌زند، و این عمدی
+     است.
+
+     قاعده‌اش «کدِ بانک + صفرِ پرکننده + شمارهٔ حساب» است و برای
+     بیشترِ بانک‌ها جواب می‌دهد — ولی نه برای همه. چند بانک شمارهٔ
+     حساب را پیش از ساختنِ شبا جابه‌جا می‌کنند (شعبه و نوعِ حساب و
+     سریال را به ترتیبِ دیگری می‌چینند)، و آن‌جا این قاعده شبایی
+     می‌سازد که رقمِ کنترلی‌اش درست است و مالِ حسابِ دیگری است.
+
+     اولین کاربری که امتحانش کرد همین را دید. و ابزاری که گاهی
+     شمارهٔ حسابِ اشتباه می‌دهد، از نبودنش بدتر است: هشدار کنارش هم
+     کافی نیست، چون چیزی که روی صفحه ساخته شده و رقمِ کنترلیِ درست
+     دارد، درست به نظر می‌رسد.
+
+     پس جایش در صفحه چیزی نشست که دقیق است: شبا را از بانک بگیر، و
+     این‌جا فقط بسنج که شمارهٔ حسابِ داخلش همانی است که می‌شناسی.
+     این مقایسه حدس ندارد، چون شمارهٔ حساب واقعاً داخلِ خودِ شبا
+     نوشته شده.
+
+     خودِ تابع می‌ماند چون آزمون با آن شبای درست می‌سازد تا
+     بررسی‌کننده را بسنجد — ساختنِ شبا برای آزمون، نه برای کاربر. */
   function build(code, account) {
     var c = digits(code);
     var a = digits(account);
@@ -149,6 +170,22 @@ window.IBAN = (function () {
     var kk = (k < 10 ? '0' : '') + k;
     var iban = 'IR' + kk + bban;
     return { ok: true, iban: iban, pretty: pretty(iban), bank: BANKS[c] };
+  }
+
+  /* ---------- شبا با شمارهٔ حساب می‌خواند؟ ----------
+     صفرهای ابتدای هر دو طرف برداشته می‌شوند: بانک‌ها شمارهٔ حساب را
+     گاهی با صفر می‌نویسند و گاهی بی آن، و «۰۰۱۲۳» با «۱۲۳» یک حساب
+     است. */
+  function match(ibanText, accountText) {
+    var r = check(ibanText);
+    if (!r.ok) return { ok: false, why: r.why || 'شبا درست نیست' };
+    var a = digits(accountText).replace(/^0+/, '');
+    if (!a) return { ok: false, why: 'شمارهٔ حساب را بنویس' };
+    var inside = String(r.account || '').replace(/^0+/, '');
+    return {
+      ok: true, same: inside === a, account: inside, given: a,
+      bank: r.bank, code: r.code, pretty: r.pretty, iban: r.iban
+    };
   }
 
   /* ---------- کارت ---------- */
@@ -220,16 +257,24 @@ window.IBAN = (function () {
     if (!digits(v).length) return show('ibCardOut', '');
     show('ibCardOut', line(card(v), 'card'));
   }
-  function doBuild() {
-    var b = ($('ibBank') || {}).value || '';
-    var a = ($('ibAcc') || {}).value || '';
-    if (!digits(a).length) return show('ibMakeOut', '');
-    var r = build(b, a);
+  function doMatch() {
+    var iv = ($('ibMIban') || {}).value || '';
+    var av = ($('ibAcc') || {}).value || '';
+    if (!digits(iv).length && !digits(av).length) return show('ibMakeOut', '');
+    if (!digits(iv).length || !digits(av).length)
+      return show('ibMakeOut', '<div class="ib-wait">هر دو را بنویس تا بسنجم.</div>');
+    var r = match(iv, av);
     if (!r.ok) return show('ibMakeOut', '<div class="ib-bad">✕ ' + esc(r.why) + '</div>');
+    if (r.same)
+      return show('ibMakeOut',
+        '<div class="ib-ok">✓ می‌خواند — شمارهٔ حسابِ داخلِ این شبا همین است</div>' +
+        '<div class="ib-bank">🏦 بانکِ <b>' + esc(r.bank || '—') + '</b></div>' +
+        '<div class="ib-acts">' + copyBtn(r.iban) + '</div>');
     show('ibMakeOut',
-      '<div class="ib-num" dir="ltr">' + esc(r.pretty) + '</div>' +
-      '<div class="ib-bank">🏦 بانکِ <b>' + esc(r.bank) + '</b></div>' +
-      '<div class="ib-acts">' + copyBtn(r.iban) + '</div>');
+      '<div class="ib-bad">✕ نمی‌خواند</div>' +
+      '<div class="ib-acc">شمارهٔ حسابِ داخلِ شبا: <b dir="ltr">' + esc(r.account) + '</b></div>' +
+      '<div class="ib-acc">آن‌چه تو نوشتی: <b dir="ltr">' + esc(r.given) + '</b></div>' +
+      '<div class="ib-bank">این شبا مالِ بانکِ <b>' + esc(r.bank || '—') + '</b> است.</div>');
   }
 
   /* ---------- فهرستی ---------- */
@@ -274,21 +319,11 @@ window.IBAN = (function () {
   var wired = false;
   function wire() {
     if (wired) return;
-    var sel = $('ibBank');
-    if (sel && !sel.options.length) {
-      var keys = Object.keys(BANKS).sort(function (a, b) {
-        return BANKS[a].localeCompare(BANKS[b], 'fa');
-      });
-      sel.innerHTML = '<option value="">— بانک را انتخاب کن —</option>' +
-        keys.map(function (k) {
-          return '<option value="' + k + '">' + esc(BANKS[k]) + '</option>';
-        }).join('');
-    }
-    [['ibIban', doCheck], ['ibCard', doCard], ['ibAcc', doBuild]].forEach(function (p) {
+    [['ibIban', doCheck], ['ibCard', doCard],
+     ['ibAcc', doMatch], ['ibMIban', doMatch]].forEach(function (p) {
       var el = $(p[0]);
       if (el) el.addEventListener('input', p[1]);
     });
-    if (sel) sel.addEventListener('change', doBuild);
     var go = $('ibBulkGo');
     if (go) go.addEventListener('click', bulk);
     var cl = $('ibBulkClear');
@@ -312,7 +347,8 @@ window.IBAN = (function () {
     wired = true;
   }
 
-  return { check: check, build: build, card: card, pretty: pretty, wire: wire, bulk: bulk,
+  return { check: check, build: build, match: match, card: card, pretty: pretty,
+           wire: wire, bulk: bulk,
            banks: BANKS, bins: BINS, luhn: luhn, mod97: mod97, digits: digits };
 })();
 

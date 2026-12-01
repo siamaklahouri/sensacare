@@ -18,6 +18,7 @@
   .ib-bank.ib-unknown{ color:var(--ink-faint); }
   .ib-acc{ font-size:12px; color:var(--ink-soft); margin-top:3px; }
   .ib-acts{ margin-top:9px; }
+  .ib-wait{ font-size:12px; color:var(--ink-faint); }
 
   .ib-row{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
   .ib-f{ display:flex; flex-direction:column; gap:4px; font-size:11.5px; color:var(--ink-soft); }
