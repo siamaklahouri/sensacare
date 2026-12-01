@@ -26,10 +26,15 @@
    چهار) پوشهٔ موقت در finally پاک می‌شود، حتی وقتی کار شکست. فایلِ
    کسی روی سرور نمی‌ماند. */
 import { execFile } from 'node:child_process';
-import { mkdtemp, rm, readFile, writeFile, stat } from 'node:fs/promises';
+import { mkdtemp, rm, readFile, writeFile, stat, access } from 'node:fs/promises';
+import { constants } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readZip, writeZip } from './zipio.js';
+
+/* سقفِ یک فایل. بالاتر از این، خواندنش در حافظه خودش یک مشکل
+   می‌شود و سرورِ کارتابل سرورِ تبدیلِ ویدیو نیست. */
+export const SQ_MAX = 150 * 1024 * 1024;
 
 const KINDS = {
   image:  /^(jpe?g|png|webp|bmp|tiff?)$/i,
@@ -71,27 +76,56 @@ function run(cmd, args, ms) {
 
 /* ---------- کدام ابزارها روی این سرور هستند ---------- */
 let caps = null;
+
+/* هست یا نیست را از PATH می‌پرسیم، نه با اجرا کردنش.
+
+   اولین نسخه هر چهار ابزار را با «--version» صدا می‌زد. سه‌تایشان
+   فوری جواب می‌دهند و LibreOffice بارِ اول حدودِ بیست ثانیه: پروفایلِ
+   کاربری می‌سازد و بعد جواب می‌دهد. نتیجه‌اش این شد که اولین
+   بازکردنِ کارتابل بیست ثانیه معلق ماند — آزمون‌ها هم همان‌جا روی
+   «networkidle» وقت تمام کردند. بودنِ فایلِ اجرایی همان چیزی است که
+   می‌خواهیم بدانیم، و خواندنش یک میلی‌ثانیه است. */
+async function onPath(name) {
+  const dirs = String(process.env.PATH || '/usr/local/bin:/usr/bin:/bin').split(':');
+  for (const d of dirs) {
+    if (!d) continue;
+    try {
+      await access(join(d, name), constants.X_OK);
+      return true;
+    } catch (e) { }
+  }
+  return false;
+}
+
 export async function tools() {
   if (caps) return caps;
   const [gs, im, so, ff] = await Promise.all([
-    run('gs', ['--version'], 8000),
-    run('convert', ['-version'], 8000),
-    run('soffice', ['--version'], 20000),
-    run('ffmpeg', ['-version'], 8000)
+    onPath('gs'), onPath('convert'), onPath('soffice'), onPath('ffmpeg')
   ]);
-  caps = { gs: gs.ok, convert: im.ok, soffice: so.ok, ffmpeg: ff.ok };
+  caps = { gs, convert: im, soffice: so, ffmpeg: ff };
   return caps;
 }
 export function capsNow() { return caps; }
 
 /* ---------- عکس ---------- */
-async function hasAlpha(path) {
-  const r = await run('identify', ['-format', '%A', path], 15000);
-  return r.ok && /true|blend/i.test(r.out);
+/* «کانالِ شفافیت دارد» با «شفافیت دارد» یکی نیست، و این فرق چند
+   برابرِ حجم است: هر عکسی که از اسکرین‌شات یا از بومِ مرورگر آمده
+   کانالِ آلفا دارد ولی تمامش مات است. اگر به کانال نگاه کنیم،
+   این‌ها png می‌مانند و png روی عکسِ واقعی چند برابرِ jpeg حجم
+   می‌گیرد — یک bmpِ شش‌مگابایتی به‌جای ۲۷۰ کیلوبایت، یک‌ونیم مگابایت
+   می‌شد.
+
+   پس خودِ تصویر را می‌پرسیم، نه قالبش را: اگر تمامش مات است، jpeg. */
+async function needsAlpha(path) {
+  const r = await run('identify', ['-format', '%[opaque]', path], 15000);
+  if (r.ok && /^\s*(true|false)\s*$/i.test(r.out)) return /false/i.test(r.out);
+  /* نشد بفهمیم: محافظه‌کار باش و قالبِ بی‌افت را نگه دار. */
+  const a = await run('identify', ['-format', '%A', path], 15000);
+  return a.ok && /true|blend/i.test(a.out);
 }
 
 async function doImage(inPath, dir, P) {
-  const alpha = await hasAlpha(inPath);
+  const alpha = await needsAlpha(inPath);
   const out = join(dir, alpha ? 'out.png' : 'out.jpg');
   const args = [inPath, '-auto-orient', '-strip',
                 '-resize', P.side + 'x' + P.side + '>'];
@@ -226,6 +260,22 @@ function lane(fn) {
   return next;
 }
 
+/* فایل باید واقعاً همانی باشد که پسوندش می‌گوید.
+
+   بی این، یک فایلِ خراب با پسوندِ pdf را Ghostscript «سبک» می‌کرد:
+   چیزی از آن در نمی‌آورد ولی یک PDFِ کوچکِ تقریباً خالی می‌ساخت، و
+   چون کوچک‌تر بود جایش را می‌گرفت. کاربر فایلِ خودش را می‌داد و یک
+   پوستهٔ خالی می‌گرفت. دو بایتِ اولِ فایل جلوی همهٔ این را می‌گیرد. */
+function looksLike(bytes, kind) {
+  const b = bytes;
+  if (!b || b.length < 8) return false;
+  if (kind === 'pdf')
+    return b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46;   /* %PDF */
+  if (kind === 'office')
+    return b[0] === 0x50 && b[1] === 0x4b;                                      /* PK */
+  return true;   /* عکس و ویدیو را خودِ ابزار می‌فهمد و بی‌صدا چیزی نمی‌سازد */
+}
+
 export async function squeeze(bytes, ext, preset) {
   const cap = await tools();
   const kind = kindOf(ext);
@@ -234,6 +284,8 @@ export async function squeeze(bytes, ext, preset) {
   if (kind === 'pdf' && !cap.gs) return { skip: 'tool' };
   if (kind === 'office' && !cap.convert) return { skip: 'tool' };
   if (kind === 'video' && !cap.ffmpeg) return { skip: 'tool' };
+
+  if (!looksLike(bytes, kind)) return { skip: 'broken', kind };
 
   const P = preOf(preset);
   const safe = String(ext).replace(/^\./, '').toLowerCase().replace(/[^a-z0-9]/g, '');

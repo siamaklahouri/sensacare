@@ -34,6 +34,14 @@ const p = await b.newPage({ viewport: { width: 1500, height: 1000 } });
 const errs = [];
 p.on('pageerror', e => errs.push(e.message));
 
+/* این آزمون عمداً راهِ داخلِ مرورگر را می‌سنجد، نه راهِ سرور: روی
+   سروری که Ghostscript و ImageMagick ندارد، همین راه تنها راه است و
+   باید کار کند. پس وانمود می‌کنیم سرور هیچ ابزاری ندارد. */
+await p.route('**/squeeze/caps', r => r.fulfill({
+  status: 200, contentType: 'application/json',
+  body: JSON.stringify({ ok: true, gs: false, convert: false, soffice: false, ffmpeg: false, max: 1 })
+}));
+
 await p.goto(BASE + '/' + SLUG + '/', { waitUntil: 'domcontentloaded' });
 await p.evaluate(async pw => {
   await fetch('/api/kartabl/login', {

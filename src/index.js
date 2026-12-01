@@ -2480,7 +2480,10 @@ const worker = {
 
     /* DELETE هم بدنه دارد: تأییدِ حذف داخلش می‌آید. بدون این، تأیید
        هیچ‌وقت به سرور نمی‌رسید و حذف بی‌صدا رد می‌شد. */
-    const body = ['POST', 'PATCH', 'PUT', 'DELETE'].includes(m)
+    /* فشرده‌سازی بدنه‌اش خودِ فایل است، نه JSON. اگر این‌جا خوانده
+       شود، جریان مصرف می‌شود و دستِ خودِ مسیر خالی می‌ماند. */
+    const binBody = /\/squeeze$/.test(p);
+    const body = (!binBody && ['POST', 'PATCH', 'PUT', 'DELETE'].includes(m))
       ? await req.json().catch(() => ({})) : {};
 
     try {

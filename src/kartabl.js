@@ -28,6 +28,7 @@ import { sharesFor, viewShareById, specOf, readViewRows, writeViewRows,
 import { listFiles, putFile, getFile, delFile, usedBytes, filesOfPlanner, fileNames,
          FILE_LIMITS } from './files.js';
 import { publicKey as pushKey, addSub, dropSub, subCount, setQueue, dueFor } from './push.js';
+import { squeeze, tools as squeezeTools, SQ_MAX } from './squeeze.js';
 import { probe, telnet, telnetStream, okHost, okPort,
          manyPorts, parsePorts, MAX_PORTS } from './ping.js';
 import { newsFor as releaseNews } from './news.js';
@@ -209,7 +210,8 @@ const FEATURE_ROUTES = [
   [/^\/escrow-pub$/, 'vault'],
   /* فقط خودِ «/veeam». «/veeam/push» عمداً بیرون می‌ماند: آن یکی پیش
      از نشست است و با کلیدِ خودش می‌آید، نه از مرورگرِ این کاربر. */
-  [/^\/veeam$/, 'view:veeam']
+  [/^\/veeam$/, 'view:veeam'],
+  [/^\/squeeze(\/|$)/, 'view:zip']
 ];
 
 /* نشانهٔ کلیدِ عمومیِ اضطراری: تکهٔ آخرِ modulus. نه رمز است نه
@@ -2224,6 +2226,52 @@ export async function handleKartabl(env, req, panel, p, m, body, helpers) {
   {
     const f = featureOff(panel, p);
     if (f) return bad('این بخش برای شما بسته است. با مدیر سیستم تماس بگیرید.', 403);
+  }
+
+  /* ---------- کم‌کردنِ حجمِ فایل ----------
+     کارِ اصلی این‌جا انجام می‌شود، نه در مرورگر. چرایش در
+     src/squeeze.js نوشته شده: آن‌چه حجمِ یک فایلِ واقعی را گرفته —
+     عکسِ emf داخلِ ورد، تصویرِ اسکنِ داخلِ PDF — چیزی است که مرورگر
+     اصلاً نمی‌تواند بازش کند.
+
+     فایل روی دیسکِ موقت می‌نشیند، کارش که تمام شد پاک می‌شود، و
+     هیچ‌جا ثبت نمی‌شود: نه نامش، نه محتوایش. */
+  if (p === '/squeeze/caps' && m === 'GET') {
+    const cap = await squeezeTools();
+    return json({ ok: true, ...cap, max: SQ_MAX });
+  }
+
+  if (p === '/squeeze' && m === 'POST') {
+    /* سقفِ ساعتی هست تا یک تبِ گیرکرده، CPU سرور را تا شب نچرخاند. */
+    const rl = await rateLimit(env, `${panel.id}-sq:` + clientIp(req), 120, 3600);
+    if (!rl.ok) return bad('فشرده‌سازی‌های این ساعت زیاد شد. کمی بعد.', 429);
+
+    const u = new URL(req.url);
+    const ext = String(u.searchParams.get('ext') || '')
+      .toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5);
+    const pre = String(u.searchParams.get('pre') || 'mid');
+    const len = Number(req.headers.get('content-length') || 0);
+    if (len > SQ_MAX)
+      return bad('این فایل برای فشرده‌سازی روی سرور بزرگ است. سقف ' +
+                 Math.round(SQ_MAX / 1048576) + ' مگابایت است.', 413);
+
+    let bytes;
+    try { bytes = new Uint8Array(await req.arrayBuffer()); }
+    catch (e) { return bad('فایل کامل نرسید.', 400); }
+    if (!bytes.length) return bad('فایلی نرسید.', 400);
+    if (bytes.length > SQ_MAX)
+      return bad('این فایل برای فشرده‌سازی روی سرور بزرگ است.', 413);
+
+    const r = await squeeze(bytes, ext, pre);
+    if (r && r.data)
+      return new Response(r.data, { status: 200, headers: {
+        'Content-Type': 'application/octet-stream',
+        'Content-Length': String(r.data.length),
+        'X-Squeeze': 'ok',
+        'X-Squeeze-Kind': r.kind || '',
+        'X-Squeeze-Ext': String(r.name || '').split('.').pop() || ext,
+        'Cache-Control': 'no-store' } });
+    return json({ ok: false, skip: (r && r.skip) || 'failed', kind: (r && r.kind) || '' });
   }
 
   /* ---------- بخش‌های مشترک ----------

@@ -454,6 +454,70 @@ window.ZIPPER = (function () {
     }
   }
 
+  /* ---------- سرور ----------
+     آن‌چه حجمِ یک فایلِ واقعی را گرفته، چیزی است که مرورگر نمی‌تواند
+     بازش کند: عکسِ emf که از آفیس کپی شده، تصویرِ اسکن داخلِ PDF،
+     ویدیو. پس خودِ کار روی سرورِ همین کارتابل انجام می‌شود، با
+     Ghostscript و ImageMagick و LibreOffice.
+
+     اگر سرور این ابزارها را نداشت یا کار نکرد، همان راهِ داخلِ
+     مرورگر می‌ماند — که برای عکس خوب است. هیچ‌وقت دستِ کاربر خالی
+     نمی‌ماند. */
+  var CAPS = null;
+  var SRV_MAX = 150 * 1024 * 1024;
+
+  async function loadCaps() {
+    if (CAPS) return CAPS;
+    try {
+      var r = await fetch(KARTABL_API + '/squeeze/caps', { credentials: 'same-origin' });
+      CAPS = r.ok ? await r.json() : {};
+    } catch (e) { CAPS = {}; }
+    if (CAPS && CAPS.max) SRV_MAX = CAPS.max;
+    return CAPS;
+  }
+
+  function extOf(name) {
+    return (String(name).match(/\.([a-z0-9]+)$/i) || [, ''])[1].toLowerCase();
+  }
+  function swapExt(name, ext) {
+    return String(name).replace(/\.[a-z0-9]+$/i, '') + '.' + ext;
+  }
+
+  var SRV_IMG = /^(jpe?g|png|webp|bmp|tiff?)$/;
+  var SRV_OFF = /^(docx|xlsx|pptx)$/;
+  var SRV_VID = /^(mp4|mkv|mov|avi|webm|wmv|m4v)$/;
+
+  function srvKind(f) {
+    if (!CAPS) return '';
+    var e = extOf(f.name);
+    if (f.size > SRV_MAX) return '';
+    if (SRV_IMG.test(e)) return CAPS.convert ? 'img' : '';
+    if (SRV_OFF.test(e)) return CAPS.convert ? 'office' : '';
+    if (e === 'pdf') return CAPS.gs ? 'pdf' : '';
+    if (SRV_VID.test(e)) return CAPS.ffmpeg ? 'video' : '';
+    return '';
+  }
+
+  async function srvSqueeze(f, onStep) {
+    try {
+      if (onStep) onStep();
+      var q = '?ext=' + encodeURIComponent(extOf(f.name)) + '&pre=' + encodeURIComponent(pre);
+      var r = await fetch(KARTABL_API + '/squeeze' + q, {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/octet-stream' },
+        body: f
+      });
+      if (!r.ok) return null;
+      if ((r.headers.get('x-squeeze') || '') !== 'ok') return null;
+      var blob = await r.blob();
+      if (!blob || !blob.size || blob.size >= f.size) return null;
+      return { blob: blob, name: swapExt(f.name, r.headers.get('x-squeeze-ext') || extOf(f.name)) };
+    } catch (e) {
+      console.error('[فشرده‌ساز]', e);
+      return null;
+    }
+  }
+
   /* ---------- نشانهٔ هر فایل و سرنوشتش ---------- */
   function icon(name, type) {
     var n = String(name).toLowerCase();
@@ -470,12 +534,16 @@ window.ZIPPER = (function () {
   }
 
   function plan(f) {
-    if (PRESETS[pre].side && IMG.test(f.type || ''))
-      return { k: 'img', t: 'کوچک می‌شود' };
-    if (PRESETS[pre].side && OFFICE.test(f.name))
-      return { k: 'office', t: 'عکس‌های داخلش کوچک می‌شوند' };
-    if (PRESETS[pre].side && PDF.test(f.name))
-      return { k: 'pdf', t: 'اگر اسکن باشد، سبک می‌شود' };
+    if (PRESETS[pre].side) {
+      var sk = srvKind(f);
+      if (sk === 'img') return { k: 'simg', t: 'کوچک می‌شود' };
+      if (sk === 'office') return { k: 'soffice', t: 'عکس‌های داخلش کوچک می‌شوند' };
+      if (sk === 'pdf') return { k: 'spdf', t: 'تصویرهایش سبک می‌شوند' };
+      if (sk === 'video') return { k: 'svideo', t: 'دوباره کدگذاری می‌شود — طول می‌کشد' };
+      if (IMG.test(f.type || '')) return { k: 'img', t: 'کوچک می‌شود' };
+      if (OFFICE.test(f.name)) return { k: 'office', t: 'عکس‌های داخلش کوچک می‌شوند' };
+      if (PDF.test(f.name)) return { k: 'pdf', t: 'اگر اسکن باشد، سبک می‌شود' };
+    }
     if (PACKED.test(f.name))
       return { k: 'asis', t: 'از قبل فشرده — فقط بسته می‌شود' };
     return { k: 'zip', t: 'فشرده می‌شود' };
@@ -547,6 +615,12 @@ window.ZIPPER = (function () {
       files.push({ f: f, out: null });
     });
     render();
+    /* توانِ سرور را همین‌جا می‌پرسیم، نه هنگامِ ساختِ صفحه: یک
+       درخواستِ اضافه در لحظهٔ باز شدنِ کارتابل، بارگذاری را عقب
+       می‌اندازد و به‌دردِ کسی هم نمی‌خورد که فایلی نداده. برچسبِ جلوی
+       هر فایل تا رسیدنِ جواب یک لحظه راهِ مرورگر را می‌گوید و بعد
+       خودش را درست می‌کند. */
+    loadCaps().then(function () { render(); });
     if (skipped)
       warn('⚠️ ' + PLU.n(skipped, 'فایل') + ' جا نشد: مجموع نباید از ۴۰۰ مگابایت بیشتر شود — ' +
            'همه‌چیز در حافظهٔ مرورگر انجام می‌شود. چندتا چندتا بفرستید.');
@@ -563,6 +637,9 @@ window.ZIPPER = (function () {
     if (r.offN)
       why.push('📝 ' + PLU.n(r.offN, 'فایلِ آفیس') + ' از داخل کوچک شد: ' +
                size(r.offBefore) + ' ← ' + size(r.offAfter) + ' — متن و جدولش دست‌نخورده است');
+    if (r.vidN2)
+      why.push('🎬 ' + PLU.n(r.vidN2, 'ویدیو') + ' دوباره کدگذاری شد: ' +
+               size(r.vidBefore) + ' ← ' + size(r.vidAfter));
     if (r.pdfN)
       why.push('📕 ' + PLU.n(r.pdfN, 'PDFِ اسکن‌شده') + ' سبک شد: ' +
                size(r.pdfBefore) + ' ← ' + size(r.pdfAfter) +
@@ -632,6 +709,7 @@ window.ZIPPER = (function () {
                 pdfSeen: 0,
                 offN: 0, offBefore: 0, offAfter: 0, offSeen: 0,
                 pdfN: 0, pdfBefore: 0, pdfAfter: 0, pdfText: 0, pdfNo: 0,
+                vidN2: 0, vidBefore: 0, vidAfter: 0,
                 asisN: 0, asisSize: 0, zipN: 0, vidN: 0, imgAvail: 0 };
       var items = [], i, f, pl, s;
 
@@ -649,6 +727,24 @@ window.ZIPPER = (function () {
 
         var blob = f, name = f.name;
         pl = plan(f);
+        if (pl.k.charAt(0) === 's' && pl.k !== 'simgx') {
+          step('روی سرور، در حالِ کم‌کردنِ حجمِ ' + escapeHtml(f.name) + ' … ' +
+               '(' + fa(i + 1) + ' از ' + fa(files.length) + ')');
+          var sv = await srvSqueeze(f);
+          if (sv) {
+            blob = sv.blob; name = sv.name;
+            files[i].out = sv.blob.size;
+            if (pl.k === 'simg') { r.imgN++; r.imgBefore += f.size; r.imgAfter += sv.blob.size; }
+            else if (pl.k === 'soffice') { r.offN++; r.offBefore += f.size; r.offAfter += sv.blob.size; }
+            else if (pl.k === 'spdf') { r.pdfN++; r.pdfBefore += f.size; r.pdfAfter += sv.blob.size; }
+            else { r.vidN2++; r.vidBefore += f.size; r.vidAfter += sv.blob.size; }
+            items.push({ name: name, blob: blob, date: new Date(f.lastModified || Date.now()) });
+            continue;
+          }
+          /* سرور نتوانست: همان راهِ مرورگر، تا دستِ کاربر خالی نماند. */
+          pl = { k: pl.k === 'simg' ? 'img' : pl.k === 'soffice' ? 'office'
+                   : pl.k === 'spdf' ? 'pdf' : 'asis' };
+        }
         if (pl.k === 'img') {
           s = await shrink(f, P.side, P.q);
           if (s) {
