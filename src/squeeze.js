@@ -39,7 +39,10 @@ export const SQ_MAX = 150 * 1024 * 1024;
 const KINDS = {
   image:  /^(jpe?g|png|webp|bmp|tiff?)$/i,
   pdf:    /^pdf$/i,
-  office: /^(docx|xlsx|pptx)$/i,
+  /* فقط docx و xlsx و pptx نبود: یک شرکت پر است از docm (با ماکرو)
+     و dotx (قالب) و odt. همه‌شان zip‌اند با همان ساختار، و همه‌شان
+     همان عکس‌های درشت را داخل دارند. */
+  office: /^(docx|docm|dotx|dotm|xlsx|xlsm|xltx|pptx|pptm|potx|ppsx|odt|ods|odp)$/i,
   video:  /^(mp4|mkv|mov|avi|webm|wmv|m4v)$/i
 };
 
@@ -125,16 +128,35 @@ async function needsAlpha(path) {
 }
 
 async function doImage(inPath, dir, P) {
-  const alpha = await needsAlpha(inPath);
-  const out = join(dir, alpha ? 'out.png' : 'out.jpg');
-  const args = [inPath, '-auto-orient', '-strip',
-                '-resize', P.side + 'x' + P.side + '>'];
-  if (!alpha) args.push('-quality', String(P.q), '-interlace', 'none',
-                        '-sampling-factor', '4:2:0');
-  else args.push('-define', 'png:compression-level=9');
-  args.push(out);
-  const r = await run('convert', args, 120000);
-  return r.ok ? out : null;
+  const cap = await tools();
+  if (cap.convert) {
+    const alpha = await needsAlpha(inPath);
+    const out = join(dir, alpha ? 'out.png' : 'out.jpg');
+    const args = [inPath, '-auto-orient', '-strip',
+                  '-resize', P.side + 'x' + P.side + '>'];
+    if (!alpha) args.push('-quality', String(P.q), '-interlace', 'none',
+                          '-sampling-factor', '4:2:0');
+    else args.push('-define', 'png:compression-level=9');
+    args.push(out);
+    const r = await run('convert', args, 120000);
+    if (r.ok) return out;
+    return null;
+  }
+  /* ImageMagick نبود. ffmpeg هم عکس می‌خوانَد و می‌نویسد — نه به
+     خوبیِ آن، ولی تفاوتِ «نود مگابایت ماند» و «نود مگابایت شد سه
+     مگابایت» از تفاوتِ این دو ابزار خیلی بزرگ‌تر است.
+
+     «decrease» یعنی عکسِ کوچک‌تر از سقف بزرگ نشود، و qscale دو تا
+     سی‌ویک است که برعکسِ کیفیتِ ImageMagick می‌شمارد. */
+  if (cap.ffmpeg) {
+    const out = join(dir, 'out.jpg');
+    const q = Math.max(2, Math.min(31, Math.round(31 - (P.q / 100) * 29)));
+    const r = await run('ffmpeg', ['-y', '-v', 'error', '-i', inPath,
+      '-vf', "scale='min(" + P.side + ",iw)':-2:force_original_aspect_ratio=decrease",
+      '-q:v', String(q), out], 120000);
+    if (r.ok) return out;
+  }
+  return null;
 }
 
 /* ---------- PDF ----------
@@ -170,7 +192,7 @@ async function doVideo(inPath, dir, P) {
    داخلش گشته می‌شود و هر عکسِ درشت دوباره ساخته می‌شود. نامِ ورودی
    اگر عوض شود (bmp که jpeg می‌شود) ارجاع‌هایش هم همان‌جا درست
    می‌شوند، وگرنه ورد فایل را خراب می‌خواند. */
-const MEDIA = /(^|\/)(media|embeddings)\/[^/]+$/i;
+const MEDIA = /(^|\/)(media|embeddings|pictures)\/[^/]+$/i;
 const RASTER = /\.(jpe?g|png|bmp|tiff?|gif|webp)$/i;
 const VECTOR = /\.(emf|wmf)$/i;
 const SMALL = 60 * 1024;
@@ -280,9 +302,10 @@ export async function squeeze(bytes, ext, preset) {
   const cap = await tools();
   const kind = kindOf(ext);
   if (!kind) return { skip: 'kind' };
-  if (kind === 'image' && !cap.convert) return { skip: 'tool' };
+  const pic = cap.convert || cap.ffmpeg;
+  if (kind === 'image' && !pic) return { skip: 'tool' };
   if (kind === 'pdf' && !cap.gs) return { skip: 'tool' };
-  if (kind === 'office' && !cap.convert) return { skip: 'tool' };
+  if (kind === 'office' && !pic) return { skip: 'tool' };
   if (kind === 'video' && !cap.ffmpeg) return { skip: 'tool' };
 
   if (!looksLike(bytes, kind)) return { skip: 'broken', kind };

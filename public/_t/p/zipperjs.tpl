@@ -463,7 +463,7 @@ window.ZIPPER = (function () {
      اگر سرور این ابزارها را نداشت یا کار نکرد، همان راهِ داخلِ
      مرورگر می‌ماند — که برای عکس خوب است. هیچ‌وقت دستِ کاربر خالی
      نمی‌ماند. */
-  var CAPS = null;
+  var CAPS = null, lastWhy = '';
   var SRV_MAX = 150 * 1024 * 1024;
 
   async function loadCaps() {
@@ -484,38 +484,80 @@ window.ZIPPER = (function () {
   }
 
   var SRV_IMG = /^(jpe?g|png|webp|bmp|tiff?)$/;
-  var SRV_OFF = /^(docx|xlsx|pptx)$/;
+  var SRV_OFF = /^(docx|docm|dotx|dotm|xlsx|xlsm|xltx|pptx|pptm|potx|ppsx|odt|ods|odp)$/;
   var SRV_VID = /^(mp4|mkv|mov|avi|webm|wmv|m4v)$/;
 
   function srvKind(f) {
     if (!CAPS) return '';
     var e = extOf(f.name);
     if (f.size > SRV_MAX) return '';
-    if (SRV_IMG.test(e)) return CAPS.convert ? 'img' : '';
-    if (SRV_OFF.test(e)) return CAPS.convert ? 'office' : '';
+    var pic = CAPS.convert || CAPS.ffmpeg;
+    if (SRV_IMG.test(e)) return pic ? 'img' : '';
+    if (SRV_OFF.test(e)) return pic ? 'office' : '';
     if (e === 'pdf') return CAPS.gs ? 'pdf' : '';
     if (SRV_VID.test(e)) return CAPS.ffmpeg ? 'video' : '';
     return '';
   }
 
-  async function srvSqueeze(f, onStep) {
-    try {
-      if (onStep) onStep();
-      var q = '?ext=' + encodeURIComponent(extOf(f.name)) + '&pre=' + encodeURIComponent(pre);
-      var r = await fetch(KARTABL_API + '/squeeze' + q, {
-        method: 'POST', credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/octet-stream' },
-        body: f
-      });
-      if (!r.ok) return null;
-      if ((r.headers.get('x-squeeze') || '') !== 'ok') return null;
-      var blob = await r.blob();
-      if (!blob || !blob.size || blob.size >= f.size) return null;
-      return { blob: blob, name: swapExt(f.name, r.headers.get('x-squeeze-ext') || extOf(f.name)) };
-    } catch (e) {
-      console.error('[فشرده‌ساز]', e);
-      return null;
-    }
+  /* چرا سرور این فایل را برنداشت. تا دیروز هیچ‌چیز گفته نمی‌شد و
+     فایل فوری و دست‌نخورده برمی‌گشت؛ کاربر درست می‌گفت «کار
+     نمی‌کند»، ولی هیچ‌جا ننوشته بود که ابزارِ لازم روی سرور نصب
+     نیست. */
+  function srvWhyNot(f) {
+    if (!CAPS) return '';
+    var e = extOf(f.name);
+    var pic = CAPS.convert || CAPS.ffmpeg;
+    if (f.size > SRV_MAX)
+      return 'از سقفِ ' + size(SRV_MAX) + ' بزرگ‌تر است';
+    if ((SRV_IMG.test(e) || SRV_OFF.test(e)) && !pic)
+      return 'ImageMagick روی سرور نصب نیست';
+    if (e === 'pdf' && !CAPS.gs)
+      return 'Ghostscript روی سرور نصب نیست';
+    if (SRV_VID.test(e) && !CAPS.ffmpeg)
+      return 'ffmpeg روی سرور نصب نیست';
+    return '';
+  }
+
+  /* با XMLHttpRequest و نه fetch، فقط به‌خاطرِ یک چیز: fetch نمی‌گوید
+     آپلود کجاست. یک فایلِ نودمگابایتی روی اینترنتِ معمولی دو دقیقه
+     بالا می‌رود و در این دو دقیقه هیچ‌چیز روی صفحه تکان نمی‌خورد —
+     و کاربر درست حدس می‌زند که چیزی گیر کرده. */
+  function srvSqueeze(f, onPct) {
+    return new Promise(function (resolve) {
+      try {
+        var q = '?ext=' + encodeURIComponent(extOf(f.name)) + '&pre=' + encodeURIComponent(pre);
+        var x = new XMLHttpRequest();
+        x.open('POST', KARTABL_API + '/squeeze' + q, true);
+        x.withCredentials = true;
+        x.responseType = 'blob';
+        x.setRequestHeader('Content-Type', 'application/octet-stream');
+        if (x.upload && onPct) x.upload.onprogress = function (e) {
+          if (e.lengthComputable) onPct(e.loaded / e.total);
+        };
+        x.onload = function () {
+          /* ۴۱۳ از خودِ nginx می‌آید، نه از برنامه: یعنی وب‌سرورِ
+             جلویی فایل را پیش از رسیدن رد کرده. این را باید گفت،
+             وگرنه فقط دیده می‌شود که فایل فوری و دست‌نخورده
+             برگشت. */
+          if (x.status === 413) {
+            lastWhy = 'وب‌سرور فایل‌های بزرگ را رد می‌کند (سقفِ آپلودِ nginx)';
+            return resolve(null);
+          }
+          if (x.status !== 200 || x.getResponseHeader('X-Squeeze') !== 'ok')
+            return resolve(null);
+          var blob = x.response;
+          if (!blob || !blob.size || blob.size >= f.size) return resolve(null);
+          resolve({ blob: blob,
+                    name: swapExt(f.name, x.getResponseHeader('X-Squeeze-Ext') || extOf(f.name)) });
+        };
+        x.onerror = function () { resolve(null); };
+        x.onabort = function () { resolve(null); };
+        x.send(f);
+      } catch (e) {
+        console.error('[فشرده‌ساز]', e);
+        resolve(null);
+      }
+    });
   }
 
   /* ---------- نشانهٔ هر فایل و سرنوشتش ---------- */
@@ -540,9 +582,16 @@ window.ZIPPER = (function () {
       if (sk === 'office') return { k: 'soffice', t: 'عکس‌های داخلش کوچک می‌شوند' };
       if (sk === 'pdf') return { k: 'spdf', t: 'تصویرهایش سبک می‌شوند' };
       if (sk === 'video') return { k: 'svideo', t: 'دوباره کدگذاری می‌شود — طول می‌کشد' };
+      /* برچسبِ جلوی فایل همیشه می‌گوید چه اتفاقی می‌افتد، نه این‌که
+         چه چیزی روی سرور نصب نیست: وقتی سرور نمی‌تواند، مرورگر باز
+         هم عکس‌های داخلِ فایلِ ورد را کوچک می‌کند و کار انجام
+         می‌شود. دلیلِ نرفتن به سرور جایش در کادرِ نتیجه است، آن هم
+         فقط اگر حجم واقعاً کم نشده باشد. */
       if (IMG.test(f.type || '')) return { k: 'img', t: 'کوچک می‌شود' };
       if (OFFICE.test(f.name)) return { k: 'office', t: 'عکس‌های داخلش کوچک می‌شوند' };
       if (PDF.test(f.name)) return { k: 'pdf', t: 'اگر اسکن باشد، سبک می‌شود' };
+      if (SRV_VID.test(extOf(f.name)))
+        return { k: 'asis', t: 'ویدیو را این‌جا نمی‌شود کوچک کرد' };
     }
     if (PACKED.test(f.name))
       return { k: 'asis', t: 'از قبل فشرده — فقط بسته می‌شود' };
@@ -656,6 +705,10 @@ window.ZIPPER = (function () {
       if (!PRESETS[pre].side && (r.imgAvail || r.offSeen))
         why.push('<b>عکس‌ها را دست‌نزده گذاشتید.</b> یکی از گزینه‌های بالا را بزنید — ' +
                  'همان عکس‌ها بیشترِ حجم را کم می‌کنند.');
+      else if (r.srvWhy)
+        why.push('<b>' + escapeHtml(r.srvWhy) + '.</b> تا نصب نشود، این بخش فقط می‌تواند ' +
+                 'عکس‌های ساده را در خودِ مرورگر کوچک کند. ' +
+                 'نصبش: <code>bash server/squeeze-tools.sh</code> روی سرور.');
       else if (r.offSeen && !r.offN)
         why.push('<b>داخلِ فایلِ آفیس عکسی برای کوچک‌کردن نبود.</b> حجمش از جای دیگری است — ' +
                  'مثلاً نمودار یا فایلِ جاسازی‌شده — و آن را این‌جا نمی‌شود کم کرد.');
@@ -710,6 +763,7 @@ window.ZIPPER = (function () {
                 offN: 0, offBefore: 0, offAfter: 0, offSeen: 0,
                 pdfN: 0, pdfBefore: 0, pdfAfter: 0, pdfText: 0, pdfNo: 0,
                 vidN2: 0, vidBefore: 0, vidAfter: 0,
+                srvWhy: '',
                 asisN: 0, asisSize: 0, zipN: 0, vidN: 0, imgAvail: 0 };
       var items = [], i, f, pl, s;
 
@@ -719,6 +773,7 @@ window.ZIPPER = (function () {
         r.before += f.size;
         if (IMG.test(f.type || '')) r.imgAvail++;
         if (OFFICE.test(f.name)) r.offSeen++;
+        if (!r.srvWhy) r.srvWhy = srvWhyNot(f);
         if (PDF.test(f.name)) r.pdfSeen++;
         if (BIG.test(f.name)) r.vidN++;
 
@@ -728,9 +783,18 @@ window.ZIPPER = (function () {
         var blob = f, name = f.name;
         pl = plan(f);
         if (pl.k.charAt(0) === 's' && pl.k !== 'simgx') {
-          step('روی سرور، در حالِ کم‌کردنِ حجمِ ' + escapeHtml(f.name) + ' … ' +
-               '(' + fa(i + 1) + ' از ' + fa(files.length) + ')');
-          var sv = await srvSqueeze(f);
+          var who = escapeHtml(f.name) + ' … (' + fa(i + 1) + ' از ' + fa(files.length) + ')';
+          var base = (i / files.length) * 70;
+          var span = (1 / files.length) * 70;
+          step('در حالِ فرستادنِ ' + who);
+          var sv = await srvSqueeze(f, function (pct) {
+            /* تا وقتی فایل بالا می‌رود، نوار دوسومِ سهمِ همین فایل را
+               می‌رود؛ یک‌سومِ باقی مالِ خودِ کارِ سرور است. */
+            bar(base + span * pct * 0.66);
+            step(pct < 0.999
+              ? 'در حالِ فرستادنِ ' + who + ' — ' + fa(Math.round(pct * 100)) + '٪'
+              : 'روی سرور، در حالِ کم‌کردنِ حجمِ ' + who);
+          });
           if (sv) {
             blob = sv.blob; name = sv.name;
             files[i].out = sv.blob.size;
@@ -816,6 +880,8 @@ window.ZIPPER = (function () {
          همان می‌شود. */
       r.first = r.single ? 'file' : 'zip';
 
+      if (lastWhy && !r.srvWhy) r.srvWhy = lastWhy;
+      lastWhy = '';
       bar(null);
       result(r);
       if (r.first === 'file') save(r.singleUrl, r.singleName);
