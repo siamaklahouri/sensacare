@@ -28,6 +28,12 @@
      وگرنه لحظه‌ای قبل از باز شدنِ پنجرهٔ چاپ صفحه تکان می‌خورد. */
   .kb-phead{ display:none; }
 
+  /* ارتفاعِ نمودارها روی کاغذ، بیرونِ @media تا جاوااسکریپت هم
+     بتواند بخواندش: بوم باید پیش از چاپ در همان اندازه کشیده شود،
+     وگرنه مرورگر تصویرِ اندازهٔ صفحه را کش می‌دهد و دایره بیضی
+     می‌شود. یک جا نوشته می‌شود، دو جا خوانده. */
+  :root{ --kb-ph-chart:44mm; --kb-ph-report:78mm; }
+
   @media print{
     .kb-print-btn{ display:none !important; }
 
@@ -117,11 +123,18 @@
       display:block; white-space:normal; overflow-wrap:anywhere;
       word-break:break-word; font-size:11px; line-height:1.75; color:#000;
     }
-    html.kb-printing .kb-print select{
-      border-color:transparent !important; background:transparent !important;
-      box-shadow:none !important; color:#000 !important;
-      appearance:none; -webkit-appearance:none;
-    }
+    /* کشویی روی کاغذ متن است، نه جعبه: printany کنارش span گذاشته. */
+    html.kb-printing .kb-print select{ display:none !important; }
+    /* «nowrap» این‌جا نمی‌آید: متنِ کشویی هم مثلِ بقیه باید بشکند،
+       وگرنه گزینهٔ بلند ستون را پهن می‌کند یا بریده می‌شود. */
+    html.kb-printing .kb-print .kb-psel{ display:inline-block; }
+
+    /* ردیفِ جدول روی کاغذ تنگ‌تر از صفحه است. روی صفحه ردیفِ بلند
+       یعنی راحت کلیک‌کردن؛ روی کاغذ یعنی یازده ردیف در یک برگه و
+       بقیه‌اش سفید. با همین دو خط، هفده‌تا. */
+    html.kb-printing .kb-print td,
+    html.kb-printing .kb-print th{ padding:3px 7px !important; }
+    html.kb-printing .kb-print .kb-pval{ line-height:1.5 !important; }
     /* ستونی که روی صفحه عرضِ ثابت داشت، روی کاغذ باید به اندازهٔ متنش
        باز شود — وگرنه span هم همان‌قدر تنگ می‌ماند که input بود. */
     html.kb-printing .kb-print table{ table-layout:auto !important; }
@@ -233,7 +246,11 @@
     html.kb-printing .kb-print .c2-more{
       font-size:9.5px !important; line-height:1.5 !important; padding:0 4px !important;
     }
+    /* روی کاغذِ خوابیده، خانه‌ها بلندتر می‌شوند تا تقویم کلِ برگه را
+       بگیرد: با هفتادوچهار پیکسل، یک‌چهارمِ پایینِ برگه سفید می‌ماند
+       و شبکه بالا جمع می‌شود. */
     html.kb-printing .kb-print .c2-cell{ min-height:74px; }
+    html.kb-printing.kb-land .kb-print .c2-cell{ min-height:96px; }
     html.kb-printing .kb-print .c2-wd span{ font-size:11px !important; }
     html.kb-printing .kb-print .c2-wd span::after{ content:none !important; }
 
@@ -323,8 +340,57 @@
 
     /* نمودار کوتاه‌تر از پیش: ۶۲ میلی‌متر یعنی دو ردیف در یک برگهٔ
        خوابیده جا نمی‌شود. */
-    html.kb-printing .kb-print .chart-box{ max-height:44mm; }
-    html.kb-printing .kb-print canvas{ max-height:44mm !important; }
+    html.kb-printing .kb-print .chart-box{ max-height:var(--kb-ph-chart); }
+    /* این سقف مالِ نمودارهای کوچکِ داشبورد است و روزی برای «هر بوم»
+       نوشته شد. بعدها گزارش‌ساز آمد با قابِ بزرگِ خودش، و همین یک
+       خط وسطِ برگه‌اش چهار سانتی‌متر سفیدی می‌گذاشت: قاب نود
+       میلی‌متر بود و بوم چهل‌وچهار، و بقیه‌اش خالی. سقف حالا فقط
+       مالِ همان قاب‌های کوچک است. */
+    html.kb-printing .kb-print .chart-box canvas{ max-height:var(--kb-ph-chart) !important; }
+    /* بومِ گرد نسبتِ خودش را نگه می‌دارد و وسط می‌نشیند: عرضش از
+       تصویرش می‌آید، نه از قاب. */
+    html.kb-printing .kb-print canvas.kb-round{
+      position:static !important; width:auto !important;
+      max-width:100% !important; height:var(--kb-ph-chart) !important;
+      margin-inline:auto !important; display:block !important;
+    }
+    html.kb-printing .kb-print .rp-canvas canvas.kb-round{
+      height:var(--kb-ph-report) !important;
+    }
+
+    /* ---- کارتِ آمار روی کاغذ ----
+       کارت‌ها روی صفحه کفِ ارتفاع دارند تا ردیفشان یک‌دست باشد
+       (min-height:122px). روی کاغذ همان کف یعنی شش مستطیلِ بلند که
+       دوسومشان سفید است و نیمِ برگه را می‌خورند. برگهٔ داشبورد با
+       همین شش کارت شروع می‌شد و تا نیمهٔ صفحه چیزی جز عدد نداشت.
+
+       روی کاغذ کارت به‌اندازهٔ محتوایش است، و عنوان و عدد در یک سطر
+       کنارِ هم می‌نشینند نه زیرِ هم. */
+    /* «inline-flex» و نه «flex»: چند خط بالاتر، شبکه‌ها روی کاغذ به
+       بلوک با بچه‌های inline-block تبدیل می‌شوند تا مثل متن کنارِ هم
+       بریزند و هر جا لازم شد بشکنند. «flex» آن inline را می‌شکند و
+       کارت‌ها تک‌تک زیرِ هم می‌افتند — هر کدام یک‌سومِ عرض، و دوسومِ
+       هر ردیف سفید. برگهٔ داشبورد این‌طور شش ردیفِ دوسوم‌خالی شده
+       بود. */
+    html.kb-printing .kb-print .cards .stat{
+      min-height:0 !important; padding:6px 9px !important;
+      display:inline-flex !important; flex-direction:row !important;
+      align-items:baseline !important; justify-content:space-between !important;
+      gap:8px !important;
+    }
+    html.kb-printing .kb-print .cards .stat .stat-head{ margin:0 !important; }
+    html.kb-printing .kb-print .cards .stat .stat-ic{ display:none !important; }
+    html.kb-printing .kb-print .cards .stat-val,
+    html.kb-printing .kb-print .cards .stat .val{
+      font-size:15px !important; line-height:1.25 !important; margin:0 !important;
+    }
+    html.kb-printing .kb-print .cards .stat-sub{ display:none !important; }
+
+    /* ---- سلامِ صبحِ داشبورد ----
+       «صبح بخیر، سیامک» و نوارِ پیشرفتِ روز، روی صفحه خوب‌اند و روی
+       کاغذ هیچ: کسی که برگه را فردا دستش می‌گیرد، صبحِ امروزِ کسی را
+       نمی‌خواهد. سربرگِ خودِ کاغذ تاریخ را دارد. */
+    html.kb-printing .kb-print .dash-hero{ display:none !important; }
   }
 
   /* ---------- انتخابِ جهتِ کاغذ ----------

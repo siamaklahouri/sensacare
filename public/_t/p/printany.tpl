@@ -219,13 +219,22 @@
      خودِ کادر را پنهان می‌کنیم. span می‌شکند، بلند می‌شود، و جایش را
      هم به ردیف می‌دهد. بعدِ چاپ همه‌شان برداشته می‌شوند. */
   function unbox(root) {
-    [].forEach.call(root.querySelectorAll('input, textarea'), function (el) {
+    [].forEach.call(root.querySelectorAll('input, textarea, select'), function (el) {
+      var tag = el.tagName.toLowerCase();
       var t = (el.type || '').toLowerCase();
-      if (t === 'checkbox' || t === 'radio' || t === 'file' || t === 'hidden') return;
+      if (tag !== 'select' && (t === 'checkbox' || t === 'radio' || t === 'file' || t === 'hidden')) return;
       if (el.dataset.kbVal) return;
       var sp = document.createElement('span');
       sp.className = 'kb-pval';
-      sp.textContent = el.value || '';
+      /* کشویی هم همین حکم را دارد و تا امروز نداشت: روی کاغذ با قابِ
+         خودش می‌نشست و ردیفِ جدول را چهل‌وشش پیکسل بلند می‌کرد —
+         یعنی یازده ردیف در یک برگهٔ خوابیده. متنِ گزینهٔ انتخاب‌شده
+         همان چیزی است که باید چاپ شود، نه جعبه‌اش. */
+      if (tag === 'select') {
+        var o = el.options && el.options[el.selectedIndex];
+        sp.textContent = o ? String(o.text || '').trim() : String(el.value || '');
+        sp.className = 'kb-pval kb-psel';
+      } else sp.textContent = el.value || '';
       el.dataset.kbVal = '1';
       el.insertAdjacentElement('afterend', sp);
     });
@@ -249,11 +258,20 @@
      که «هر ماه» در خانه‌هایش است می‌ماند، چون داده دارد. */
   var NAMED_TH = /[A-Za-z\u0621-\u06CC]/;
 
+  /* «چیزی که از این خانه روی کاغذ می‌رود» — و دکمه‌ها نمی‌روند.
+
+     ستونِ پیوست (📎) با همین یک تفاوت می‌ماند: خانه‌هایش خالی‌اند
+     ولی هرکدام یک دکمه دارند و متنِ آن دکمه خودِ شکلکِ گیره است. پس
+     «خانه چیزی دارد» می‌شد و ستون روی کاغذ می‌ماند: یک ستونِ باریک،
+     با یک گیره بالای سرش و زیرش هیچ. */
   function printableText(td) {
     if (!td) return '';
     var f = td.querySelector('input:not([type=checkbox]):not([type=radio]),select,textarea');
     if (f) return String(f.value || '').trim();
-    return String(td.textContent || '').replace(/\s+/g, ' ').trim();
+    var c = td.cloneNode(true);
+    [].forEach.call(c.querySelectorAll('button, svg, .btn-del, [data-print-skip]'),
+      function (b) { b.remove(); });
+    return noEmoji(String(c.textContent || ''));
   }
 
   function dropActionCols(root) {
@@ -556,6 +574,58 @@
 
      responsive را دست نمی‌زنیم: می‌خواهیم نمودار خودش را با عرضِ
      کاغذ جور کند — فقط بی‌حرکت. */
+  /* ---------- اندازهٔ نمودار روی کاغذ ----------
+     چیدمانِ کاغذ تا لحظهٔ چاپ وجود ندارد، پس نمی‌شود اندازه‌اش را از
+     DOM پرسید. ولی می‌شود حسابش کرد: عرضِ کاغذ معلوم است (A4 منهای
+     حاشیهٔ ده میلی‌متری)، و سهمِ هر نمودار از آن، همان سهمی است که
+     روی صفحه از ستونِ محتوا دارد. ارتفاعش هم همان سقفی است که
+     شیوه‌نامهٔ چاپ گذاشته و در یک متغیرِ CSS نوشته شده.
+
+     بی این حساب، بوم در نسبتِ صفحه‌نمایش کشیده می‌شد و مرورگر
+     همان تصویر را به نسبتِ کاغذ کش می‌داد: دایره‌ای‌ها بیضی
+     می‌شدند و نوشته‌های محور پهن و لِه. */
+  function mmPx(v) {
+    var n = parseFloat(v);
+    if (!isFinite(n) || n <= 0) return 0;
+    return /mm/i.test(v) ? n * 96 / 25.4 : n;
+  }
+
+  /* سهمِ این نمودار از عرضِ کاغذ. حدس نمی‌زنیم: spreadCards چند خط
+     پایین‌تر عرضِ هر جعبه را به‌درصد روی خودش نوشته و همان درصد روی
+     کاغذ اجرا می‌شود. پس همان را می‌خوانیم.
+
+     بارِ اول این را از عرضِ روی صفحه حساب کردم و غلط بود: روی یک
+     پنجرهٔ باریک چیدمانِ صفحه عوض می‌شود و سهم‌ها دیگر سهمِ کاغذ
+     نیستند — نمودار در نسبتی کشیده می‌شد که هیچ‌جا وجود نداشت. */
+  function paperFrac(cv) {
+    var el = cv;
+    while (el && el.parentElement) {
+      var par = el.parentElement;
+      if (par.getAttribute && par.getAttribute('data-kb-spread') === '1') {
+        var w = parseFloat(el.style.width);
+        return (w > 0 && w <= 100) ? w / 100 : 1;
+      }
+      el = par;
+    }
+    return 1;
+  }
+
+  function paperBox(cv) {
+    try {
+      var box = cv.parentElement;
+      if (!box) return null;
+      var cs = getComputedStyle(document.documentElement);
+      var cap = mmPx(cs.getPropertyValue(
+        box.classList.contains('rp-canvas') ? '--kb-ph-report' : '--kb-ph-chart'));
+      if (!cap) return null;
+      var paperW = (HTML.classList.contains('kb-land') ? 277 : 190) * 96 / 25.4;
+      var w = Math.round(paperW * paperFrac(cv)) - 24;
+      var h = Math.round(Math.min(cap, box.clientHeight || cap));
+      if (w < 120 || h < 60) return null;
+      return { w: w, h: h };
+    } catch (e) { return null; }
+  }
+
   function freezeCharts(list) {
     var n = 0;
     try {
@@ -584,7 +654,35 @@
            «Recursion detected: _scriptable» می‌ترکد. */
         try { c.options.responsive = false; } catch (e) { }
         try { c.stop(); } catch (e) { }
-        try { c.resize(); } catch (e) { }
+        /* ...ولی «همان تصویرِ صفحه» روی کاغذ تارِ ریز می‌شد.
+
+           بومِ صفحه مثلاً ۸۸۰ در ۴۲۰ پیکسل است و قابِ کاغذ ۵۲۰ در
+           ۳۲۰؛ مرورگر بومِ بزرگ‌تر را در قابِ کوچک‌تر می‌فشارد و با
+           آن، نوشته‌های روی نمودار هم فشرده می‌شوند. روی برگهٔ کاغذ
+           عددهای محورها اندازهٔ سرِ سوزن در می‌آمدند و هیچ خوانده
+           نمی‌شدند — و اگر نسبتِ دو قاب یکی نبود، زیرِ نمودار یک
+           نوارِ سفیدِ بلند می‌ماند.
+
+           پس به‌جای کشیدنِ تصویرِ آماده، همان‌جا در اندازهٔ خودِ قابِ
+           کاغذ از نو می‌کشیم، و با تفکیکِ سه‌برابر تا روی کاغذِ
+           ۳۰۰dpi لبه‌ها پله‌پله نشوند. این بعد از نشستنِ کلاسِ چاپ
+           اجرا می‌شود، پس اندازه‌ای که می‌گیریم همان اندازهٔ کاغذ
+           است. */
+        /* نمودارِ گرد روی کاغذ نباید کش بیاید: اگر عرضِ قاب با
+           چیزی که کشیده‌ایم یکی نباشد، دایره بیضی می‌شود و بیضی
+           در یک گزارشِ کاری یعنی «این را کسی ندیده». کمربندِ
+           دومش در شیوه‌نامه است: بومِ گرد عرضش را از نسبتِ خودش
+           می‌گیرد، نه از قاب. */
+        try {
+          var ty = String((c.config && (c.config.type || (c.config._config && c.config._config.type))) || '');
+          cv.classList.toggle('kb-round', /doughnut|pie|polar|radar/i.test(ty));
+        } catch (e) { }
+        var pb = paperBox(cv);
+        try { c.options.devicePixelRatio = 3; } catch (e) { }
+        try {
+          if (pb) c.resize(pb.w, pb.h);
+          else c.resize();
+        } catch (e) { }
         try { c.update('none'); n++; } catch (e) { }
       });
     });
