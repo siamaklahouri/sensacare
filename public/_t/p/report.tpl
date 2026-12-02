@@ -26,59 +26,76 @@
       <button type="button" class="btn btn-sm" id="rpReset">فایل دیگر</button>
     </div>
 
-    <div class="panel">
-      <div class="rp-grid">
-        <div class="rp-f"><label for="rpKind">نوع گزارش</label>
-          <select id="rpKind">
-            <option value="bar">📊 نمودار ستونی</option>
-            <option value="hbar">📶 ستونیِ افقی</option>
-            <option value="stack">🧱 ستونیِ انباشته</option>
-            <option value="line">📈 نمودار خطی</option>
-            <option value="area">🏔 نمودار سطحی</option>
-            <option value="doughnut">🍩 دایره‌ای</option>
-            <option value="pie">🥧 دایره‌ایِ پُر</option>
-            <option value="polarArea">🎯 گلبرگی</option>
-            <option value="radar">🕸 راداری</option>
-            <option value="scatter">✳️ پراکندگی</option>
-            <option value="table">📋 فقط جدول</option>
-          </select></div>
-        <div class="rp-f"><label for="rpCat">دسته‌بندی بر اساس</label>
-          <select id="rpCat"></select></div>
-        <!-- ستونِ دوم برای انباشته و خطیِ چندسری. خالی یعنی یک سری. -->
-        <div class="rp-f" id="rpSerWrap"><label for="rpSer">شکستن به سری‌ها (اختیاری)</label>
-          <select id="rpSer"></select></div>
-        <div class="rp-f"><label for="rpAgg">محاسبه</label>
-          <select id="rpAgg">
-            <option value="">— بدونِ محاسبه، خودِ مقدارها —</option>
-            <option value="sum" selected>جمع</option>
-            <option value="avg">میانگین</option>
-            <option value="count">شمارش ردیف‌ها</option>
-            <option value="max">بیشینه</option>
-            <option value="min">کمینه</option>
-            <option value="uniq">تعدادِ مقدارهای یکتا</option>
-          </select></div>
-        <div class="rp-f" id="rpValWrap"><label for="rpVal">روی کدام ستون</label>
-          <select id="rpVal"></select></div>
-        <div class="rp-f"><label for="rpTop">چند تای اول</label>
-          <select id="rpTop">
-            <option value="">— همه —</option>
-            <option value="5">۵ تای اول</option>
-            <option value="10">۱۰ تای اول</option>
-            <option value="20">۲۰ تای اول</option>
-            <option value="50">۵۰ تای اول</option>
-          </select></div>
-        <div class="rp-f"><label for="rpSort">ترتیب</label>
-          <select id="rpSort">
-            <option value="">— به ترتیبِ خودِ فایل —</option>
-            <option value="desc" selected>از بیشترین</option>
-            <option value="asc">از کمترین</option>
-            <option value="cat">بر اساس نامِ دسته</option>
-          </select></div>
-        <div class="rp-f"><label for="rpFilCol">فقط ردیف‌هایی که… (اختیاری)</label>
-          <select id="rpFilCol"></select></div>
-        <div class="rp-f"><label for="rpFilVal">برابرِ این باشند</label>
-          <select id="rpFilVal"><option value="">— همه —</option></select></div>
+    <div class="panel rp-ask">
+      <!-- هشت کشویی کنارِ هم، هر کدام با عنوانِ خودش، یعنی هشت تصمیم
+           پیش از دیدنِ اولین عدد. و بدترینش این بود که پیش‌فرض چیزی
+           را نشان می‌داد که کاربر نخواسته (جمعِ اولین ستونِ عددی)،
+           پس اولین چیزی که می‌دید غلط به نظر می‌رسید.
+
+           حالا یک جمله است. همان کشویی‌ها، با همان شناسه‌ها، ولی در
+           جایی که خوانده می‌شود نه پر شود. بقیه زیرِ «تنظیماتِ
+           بیشتر» می‌ماند برای وقتی که لازم شد. -->
+      <div class="rp-q">
+        <span class="rp-q-t">می‌خواهم</span>
+        <select id="rpAgg" aria-label="محاسبه">
+          <option value="count">تعدادِ ردیف‌ها</option>
+          <option value="sum">جمعِ</option>
+          <option value="avg">میانگینِ</option>
+          <option value="max">بیشترینِ</option>
+          <option value="min">کمترینِ</option>
+          <option value="uniq">تعدادِ مقدارهای یکتا در</option>
+          <option value="">خودِ مقدارهای</option>
+        </select>
+        <span id="rpValWrap"><select id="rpVal" aria-label="روی کدام ستون"></select></span>
+        <span class="rp-q-t">را برای هر</span>
+        <select id="rpCat" aria-label="دسته‌بندی بر اساس"></select>
+        <span class="rp-q-t">ببینم.</span>
       </div>
+
+      <div class="rp-q rp-q2">
+        <span class="rp-q-t">فقط ردیف‌هایی که</span>
+        <select id="rpFilCol" aria-label="ستونِ فیلتر"></select>
+        <span class="rp-q-t">برابرِ</span>
+        <select id="rpFilVal" aria-label="مقدارِ فیلتر"><option value="">— همه —</option></select>
+        <span class="rp-q-t">باشند.</span>
+      </div>
+
+      <details class="rp-more">
+        <summary>تنظیماتِ بیشتر — شکلِ نمودار، ترتیب، سری‌ها</summary>
+        <div class="rp-grid">
+          <div class="rp-f"><label for="rpKind">شکلِ نمایش</label>
+            <select id="rpKind">
+              <option value="bar">📊 نمودار ستونی</option>
+              <option value="hbar">📶 ستونیِ افقی</option>
+              <option value="stack">🧱 ستونیِ انباشته</option>
+              <option value="line">📈 نمودار خطی</option>
+              <option value="area">🏔 نمودار سطحی</option>
+              <option value="doughnut">🍩 دایره‌ای</option>
+              <option value="pie">🥧 دایره‌ایِ پُر</option>
+              <option value="polarArea">🎯 گلبرگی</option>
+              <option value="radar">🕸 راداری</option>
+              <option value="scatter">✳️ پراکندگی</option>
+              <option value="table">📋 فقط جدول</option>
+            </select></div>
+          <div class="rp-f" id="rpSerWrap"><label for="rpSer">شکستن به سری‌ها</label>
+            <select id="rpSer"></select></div>
+          <div class="rp-f"><label for="rpTop">چند تای اول</label>
+            <select id="rpTop">
+              <option value="">— همه —</option>
+              <option value="5">۵ تای اول</option>
+              <option value="10">۱۰ تای اول</option>
+              <option value="20">۲۰ تای اول</option>
+              <option value="50">۵۰ تای اول</option>
+            </select></div>
+          <div class="rp-f"><label for="rpSort">ترتیب</label>
+            <select id="rpSort">
+              <option value="">— به ترتیبِ خودِ فایل —</option>
+              <option value="desc" selected>از بیشترین</option>
+              <option value="asc">از کمترین</option>
+              <option value="cat">بر اساس نامِ دسته</option>
+            </select></div>
+        </div>
+      </details>
       <div class="rp-note" id="rpWhy"></div>
     </div>
 
@@ -119,6 +136,42 @@
 </section>
 
 <style>
+  /* ---------- جملهٔ گزارش ----------
+     کشویی‌ها داخلِ یک جمله می‌نشینند، نه داخلِ یک فرم. زیرشان خط
+     می‌خورد تا پیدا باشد که عوض‌شدنی‌اند، و اندازه‌شان به اندازهٔ
+     متنشان است — فرم نیست، جمله است. */
+  .rp-ask{ padding-block:16px; }
+  .rp-q{
+    display:flex; flex-wrap:wrap; align-items:center; gap:7px 9px;
+    font-size:14.5px; line-height:2.5; color:var(--ink);
+  }
+  .rp-q2{ margin-top:6px; font-size:13.5px; color:var(--ink-soft); }
+  .rp-q-t{ font-weight:600; }
+  .rp-q select{
+    font-family:inherit; font-size:14px; font-weight:700;
+    color:var(--brass-ink); background:var(--brass-bg);
+    border:0; border-bottom:2px solid var(--brass); border-radius:8px 8px 0 0;
+    padding:4px 10px 3px; max-width:min(100%, 260px); cursor:pointer;
+  }
+  .rp-q2 select{ font-size:13px; }
+  .rp-q select:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+  .rp-q #rpValWrap[hidden]{ display:none; }
+
+  .rp-more{ margin-top:14px; border-top:1px solid var(--card-border); padding-top:10px; }
+  .rp-more > summary{
+    cursor:pointer; font-size:12px; font-weight:700; color:var(--ink-faint);
+    list-style:none; padding:2px 0;
+  }
+  .rp-more > summary::-webkit-details-marker{ display:none; }
+  .rp-more > summary::before{ content:"▸ "; }
+  .rp-more[open] > summary::before{ content:"▾ "; }
+  .rp-more > summary:hover{ color:var(--brass-ink); }
+  .rp-more .rp-grid{ margin-top:10px; }
+  /* بسته‌بودنِ details را مرورگر با display:none روی بچه‌هایش انجام
+     می‌دهد، و .rp-grid که display:grid دارد بر آن می‌چربد — یعنی
+     «تنظیماتِ بیشتر» بسته بود و محتوایش پیدا. */
+  .rp-more:not([open]) .rp-grid{ display:none !important; }
+
   .rp-drop{
     text-align:center; padding:34px 20px; border:2px dashed var(--card-border);
     background:var(--paper-2, transparent); transition:border-color .15s, background .15s;

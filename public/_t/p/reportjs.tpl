@@ -155,9 +155,26 @@
     $("rpCat").innerHTML = opts(byText);
     $("rpSer").innerHTML = OPT_NONE + opts(byText);
     $("rpVal").innerHTML = OPT_NONE + opts(nums.length ? nums : RP.cols);
-    $("rpFilCol").innerHTML = OPT_NONE + opts(byText);
+    /* داخلِ جمله، «— هیچ‌کدام —» بد خوانده می‌شود: «فقط ردیف‌هایی که
+       هیچ‌کدام برابرِ هیچ‌کدام باشند». */
+    $("rpFilCol").innerHTML = '<option value="">— همه، بی فیلتر —</option>' + opts(byText);
     $("rpFilVal").innerHTML = OPT_NONE;
-    if(nums.length) $("rpVal").value = nums[0].t; else $("rpAgg").value = "count";
+    if(nums.length) $("rpVal").value = nums[0].t;
+
+    /* پیش‌فرض همیشه «تعدادِ ردیف‌ها برای هر <اولین ستونِ متنی>» است.
+
+       پیش از این «جمعِ اولین ستونِ عددی» بود. اولین چیزی که کاربر
+       می‌دید، جمعِ ستونی بود که نخواسته — و «اشتباه کار می‌کند»
+       خواندش. حق هم داشت: گزارشی که کسی نخواسته، غلط است حتی وقتی
+       عددش درست باشد.
+
+       بعد امتحان کردم که «اگر ستونی شبیهِ مبلغ بود، جمعش کن» —
+       و باز همان شد: فایلی که ستونِ مبلغ دارد لزوماً گزارشِ مبلغ
+       نمی‌خواهد؛ همان کاربر دنبالِ شمارشِ نفرات در یک شهر بود.
+
+       شمارشِ ردیف همیشه معنی دارد، هیچ‌وقت غافلگیر نمی‌کند، و
+       عوض‌کردنش یک کلیک است — اولین کشویی همان جمله. */
+    $("rpAgg").value = "count";
   }
 
   /* مقدارهای یکتای یک ستون، برای کشویی فیلتر. سقف دارد چون ستونی با
@@ -165,7 +182,7 @@
   function fillFilVals(){
     var col = $("rpFilCol").value, sel = $("rpFilVal");
     var keep = sel.value;
-    if(!col){ sel.innerHTML = OPT_NONE; return; }
+    if(!col){ sel.innerHTML = '<option value="">— همه —</option>'; return; }
     var seen = {}, list = [];
     for(var i = 0; i < RP.rows.length; i++){
       var v = cell(RP.rows[i][col]);
@@ -564,6 +581,8 @@
     var how = $("rpAgg").value, kind = $("rpKind").value;
     /* «شمارش» و «تعدادِ یکتا» ستونِ مقدار لازم ندارند، و نمودارهای
        تک‌سری ستونِ «شکستن» را. هر کدام که به کار نمی‌آید، پنهان. */
+    /* «تعدادِ ردیف‌ها» ستون نمی‌خواهد، پس آن تکهٔ جمله هم نباید
+       باشد؛ جمله بی آن درست‌تر خوانده می‌شود. */
     $("rpValWrap").hidden = how === "count";
     $("rpSerWrap").hidden = !MULTI[kind];
     var d = build();
