@@ -292,13 +292,17 @@
         (d.rowCount !== RP.rows.length ? " از " + faD(RP.rows.length) : ""), t.cat[0], "📄"],
       ["تعداد دسته", faD(d.all.length) + (d.sers.length > 1 ? " × " + faD(d.sers.length) + " سری" : ""),
         t.cat[2], "🗂"],
-      [how === "avg" ? "میانگینِ کل" : "جمعِ کل",
+      /* وقتی محاسبه «شمارشِ ردیف» است، جمعِ ستونِ شمارش همان شمارِ
+         ردیف‌هاست — یعنی عینِ کارتِ اول. دو کارت برای یک عدد، هم جا
+         می‌گیرد هم آدم را دنبالِ تفاوتی می‌فرستد که وجود ندارد. */
+      how === "count" ? null : [
+        how === "avg" ? "میانگینِ کل" : "جمعِ کل",
         fmt(how === "avg" && vals.length ? total / vals.length : total), t.cat[1], "Σ"],
       ["بیشترین", top ? top.k : "—", t.cat[3], "▲", top ? fmt(top.n) : ""],
       ["کمترین", low && d.all.length > 1 ? low.k : "—", t.cat[4], "▼",
         low && d.all.length > 1 ? fmt(low.n) : ""]
     ];
-    $("rpCards").innerHTML = box.map(function(x){
+    $("rpCards").innerHTML = box.filter(Boolean).map(function(x){
       return '<div class="rp-card" style="--rc:' + x[2] + '">' +
         '<span class="t"><i>' + x[3] + "</i>" + esc(x[0]) + "</span>" +
         '<span class="n">' + esc(x[1]) + "</span>" +
@@ -313,18 +317,24 @@
     var multi = d.series.length > 1;
     var total = d.all.reduce(function(a,x){ return a + x.n; }, 0);
 
+    /* ستونِ «ردیف» وقتی محاسبه شمارشِ ردیف است، عددبه‌عدد همان ستونِ
+       کناری‌اش است. جدولی که یک ستون را دو بار نشان می‌دهد، خواننده
+       را دنبالِ فرقی می‌فرستد که نیست. */
+    var dupRows = !multi && d.list.every(function(x){ return x.n === x.rows; });
+
     RP.summary = [[$("rpCat").value].concat(
-      multi ? d.series.map(function(s2){ return s2.name; }) : [head], ["ردیف", "سهم"])];
+      multi ? d.series.map(function(s2){ return s2.name; }) : [head],
+      dupRows ? ["سهم"] : ["ردیف", "سهم"])];
     d.list.forEach(function(x, i){
       var cells = multi ? d.series.map(function(s2){ return s2.data[i]; }) : [x.n];
-      RP.summary.push([x.k].concat(cells, [x.rows,
-        total ? Math.round(x.n * 1000 / total) / 10 + "%" : ""]));
+      var pct = total ? Math.round(x.n * 1000 / total) / 10 + "%" : "";
+      RP.summary.push([x.k].concat(cells, dupRows ? [pct] : [x.rows, pct]));
     });
 
     var th = "<th>" + esc($("rpCat").value) + "</th>" +
       (multi ? d.series.map(function(s2){ return "<th>" + esc(s2.name) + "</th>"; }).join("")
              : "<th>" + esc(head) + "</th>") +
-      "<th>ردیف</th><th>سهم</th>";
+      (dupRows ? "" : "<th>ردیف</th>") + "<th>سهم</th>";
     $("rpTab").innerHTML = "<thead><tr>" + th + "</tr></thead><tbody>" +
       d.list.map(function(x, i){
         var pc = total ? (x.n * 100 / total) : 0;
@@ -332,14 +342,15 @@
             return '<td class="num">' + fmt(s2.data[i]) + "</td>"; }).join("")
           : '<td class="num">' + fmt(x.n) + "</td>";
         return "<tr><td>" + esc(x.k) + "</td>" + cells +
-          '<td class="num">' + faD(x.rows) + "</td>" +
+          (dupRows ? "" : '<td class="num">' + faD(x.rows) + "</td>") +
           '<td class="num"><span class="rp-share"><i style="width:' +
             Math.max(2, Math.round(pc)) + '%"></i></span>' +
             faD(Math.round(pc * 10) / 10) + "٪</td></tr>";
       }).join("") +
       (d.cut ? '<tr class="rest"><td>بقیه (' + faD(d.all.length - d.list.length) +
         ' دسته)</td><td class="num" colspan="' + (multi ? d.series.length : 1) + '">' +
-        fmt(total - d.list.reduce(function(a,x){ return a + x.n; }, 0)) + "</td><td></td><td></td></tr>" : "") +
+        fmt(total - d.list.reduce(function(a,x){ return a + x.n; }, 0)) + "</td>" +
+        (dupRows ? "" : "<td></td>") + "<td></td></tr>" : "") +
       "</tbody>";
   }
 

@@ -18,15 +18,17 @@
   </div>
 
   <div id="rpBody" hidden>
-    <div class="panel rp-bar">
-      <span class="rp-file" id="rpName"></span>
-      <label for="rpSheet">برگه</label>
-      <select id="rpSheet"></select>
-      <span class="rp-meta" id="rpMeta"></span>
-      <button type="button" class="btn btn-sm" id="rpReset">فایل دیگر</button>
-    </div>
-
     <div class="panel rp-ask">
+      <!-- نامِ فایل و برگه، سرِ همین کارت: دو کارتِ جدا برای «کدام
+           فایل» و «چه گزارشی از آن» یک چیز را دو تکه می‌کرد. -->
+      <div class="rp-bar">
+        <span class="rp-file" id="rpName"></span>
+        <label for="rpSheet">برگه</label>
+        <select id="rpSheet"></select>
+        <span class="rp-meta" id="rpMeta"></span>
+        <button type="button" class="btn btn-sm" id="rpReset">فایل دیگر</button>
+      </div>
+
       <!-- هشت کشویی کنارِ هم، هر کدام با عنوانِ خودش، یعنی هشت تصمیم
            پیش از دیدنِ اولین عدد. و بدترینش این بود که پیش‌فرض چیزی
            را نشان می‌داد که کاربر نخواسته (جمعِ اولین ستونِ عددی)،
@@ -96,12 +98,18 @@
             </select></div>
         </div>
       </details>
-      <div class="rp-note" id="rpWhy"></div>
+
     </div>
 
     <div class="panel" id="rpOut">
       <div class="rp-head">
-        <b id="rpTitle">گزارش</b>
+        <div class="rp-head-ttl">
+          <b id="rpTitle">گزارش</b>
+          <!-- «۸ دسته · فقط شهر = تهران» کنارِ عنوانِ خودِ گزارش
+               می‌نشیند، نه ته کارتِ تنظیمات: این جمله توضیحِ همان
+               عددهاست، نه توضیحِ کشویی‌ها. -->
+          <span class="rp-note" id="rpWhy"></span>
+        </div>
         <span class="rp-acts">
           <select id="rpSize" class="rp-size" title="اندازهٔ نمودار">
             <option value="s">کوچک</option>
@@ -140,19 +148,25 @@
      کشویی‌ها داخلِ یک جمله می‌نشینند، نه داخلِ یک فرم. زیرشان خط
      می‌خورد تا پیدا باشد که عوض‌شدنی‌اند، و اندازه‌شان به اندازهٔ
      متنشان است — فرم نیست، جمله است. */
-  .rp-ask{ padding-block:16px; }
-  .rp-q{
-    display:flex; flex-wrap:wrap; align-items:center; gap:7px 9px;
-    font-size:14.5px; line-height:2.5; color:var(--ink);
+  .rp-ask{ padding-block:14px; }
+  .rp-ask .rp-bar{
+    margin:-4px 0 12px; padding-bottom:10px;
+    border-bottom:1px solid var(--card-border);
   }
-  .rp-q2{ margin-top:6px; font-size:13.5px; color:var(--ink-soft); }
+  .rp-q{
+    display:flex; flex-wrap:wrap; align-items:center; gap:4px 7px;
+    font-size:14.5px; line-height:2.1; color:var(--ink);
+  }
+  .rp-q2{ margin-top:2px; font-size:13.5px; color:var(--ink-soft); }
   .rp-q-t{ font-weight:600; }
   .rp-q select{
-    font-family:inherit; font-size:14px; font-weight:700;
-    color:var(--brass-ink); background:var(--brass-bg);
-    border:0; border-bottom:2px solid var(--brass); border-radius:8px 8px 0 0;
-    padding:4px 10px 3px; max-width:min(100%, 260px); cursor:pointer;
+    font-family:inherit; font-size:14px; font-weight:800;
+    color:var(--brass-ink); background:transparent;
+    border:0; border-bottom:1.5px dashed var(--brass); border-radius:0;
+    padding:2px 4px 1px; max-width:min(100%, 260px); cursor:pointer;
+    transition:background .14s, border-color .14s;
   }
+  .rp-q select:hover{ background:var(--brass-bg); border-bottom-style:solid; }
   .rp-q2 select{ font-size:13px; }
   .rp-q select:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
   .rp-q #rpValWrap[hidden]{ display:none; }
@@ -177,10 +191,13 @@
     background:var(--paper-2, transparent); transition:border-color .15s, background .15s;
   }
   .rp-drop.on{ border-color:var(--brass); background:var(--brass-bg); }
-  /* با آمدنِ فایل، کادرِ بزرگِ بارگذاری جمع می‌شود: خودِ گزارش مهم‌تر
-     از دکمه‌ای است که کارش را کرده. «فایل دیگر» در نوارِ زیرش هست. */
-  .rp-drop.fed{ padding:12px 16px; border-style:solid; }
-  .rp-drop.fed .rp-ic, .rp-drop.fed .rp-hint{ display:none; }
+  /* با آمدنِ فایل، کادرِ بارگذاری کلاً می‌رود.
+
+     اولش فقط جمع می‌شد و دکمه‌اش می‌ماند؛ نتیجه‌اش یک کارتِ خالی با
+     یک دکمهٔ شناور وسطش بود، بالای سرِ گزارش. سه کارتِ پشتِ سرِ هم
+     پیش از اولین عدد. «فایل دیگر» در نوارِ زیرش هست و همان کار را
+     می‌کند. */
+  .rp-drop.fed{ display:none; }
   .rp-drop.fed .btn{ font-size:12px; padding:6px 12px; }
   .rp-drop .rp-ic{ font-size:34px; line-height:1; margin-bottom:10px; }
   .rp-hint{ font-size:12px; color:var(--ink-faint); margin-top:10px; line-height:1.9; }
@@ -199,8 +216,13 @@
     box-sizing:border-box;
   }
   .rp-f[hidden]{ display:none; }
-  .rp-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
-  .rp-head b{ font-size:13.5px; color:var(--ink); }
+  .rp-head{
+    display:flex; align-items:flex-start; gap:10px; flex-wrap:wrap;
+    justify-content:space-between; margin-bottom:12px;
+  }
+  .rp-head-ttl{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .rp-head b{ font-size:15.5px; font-weight:800; color:var(--ink); letter-spacing:-.2px; }
+  .rp-head .rp-note{ font-size:11.5px; color:var(--ink-faint); margin:0; }
   .rp-acts{ display:flex; gap:7px; margin-inline-start:auto; flex-wrap:wrap; }
   .rp-cards{ display:grid; gap:10px; grid-template-columns:repeat(auto-fit, minmax(146px,1fr)); margin-bottom:16px; }
   .rp-card{
