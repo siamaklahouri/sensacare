@@ -164,6 +164,8 @@ window.KARTABL_IDB      = "{{IDB}}";
 {{PART:pingcss}}
 {{PART:zippercss}}
 {{PART:ibancss}}
+{{PART:ledgercss}}
+{{PART:studycss}}
 {{PART:datepickcss}}
 {{PART:daycalcss}}
   .mpop-carry{
@@ -678,6 +680,7 @@ window.KARTABL_IDB      = "{{IDB}}";
     <button class="navbtn" data-view="checklist"><span class="ic">✅</span> چک‌لیست ماهانه</button>
     <button class="navbtn" data-view="daily"><span class="ic">🗓️</span> برنامه روزانه</button>
     <button class="navbtn" data-view="cal"><span class="ic">📆</span> تقویم</button>
+    <button class="navbtn" data-view="study" data-feat="view:study"><span class="ic">📚</span> برنامهٔ درسی</button>
     <button class="navbtn" data-view="invoices" data-feat="view:invoices"><span class="ic">🧾</span> سررسید اسناد دریافتنی از مشتری</button>
     <button class="navbtn" data-view="payables" data-feat="view:payables"><span class="ic">💳</span> بدهی‌ها و پرداخت‌ها</button>
     <button class="navbtn" data-view="payablenotes" data-feat="view:payablenotes"><span class="ic">📄</span> اسناد پرداختنی نزد دیگران</button>
@@ -690,6 +693,12 @@ window.KARTABL_IDB      = "{{IDB}}";
     <button class="navbtn navbtn-lock" data-view="personal" data-feat="vault"><span class="ic">🔒</span> دیتای شخصی</button>
     <button class="navbtn" data-view="zip" data-feat="view:zip"><span class="ic">🗜️</span> فشرده‌ساز فایل</button>
     <button class="navbtn" data-view="iban" data-feat="view:iban"><span class="ic">🏦</span> شبا و بانک</button>
+    <button class="navbtn" data-view="contracts" data-feat="view:contracts"><span class="ic">📑</span> قراردادها</button>
+    <button class="navbtn" data-view="vendors" data-feat="view:vendors"><span class="ic">🤝</span> تأمین‌کننده‌ها</button>
+    <button class="navbtn" data-view="assets" data-feat="view:assets"><span class="ic">🧰</span> دارایی‌ها و امانت</button>
+    <button class="navbtn" data-view="meetings" data-feat="view:meetings"><span class="ic">🗣</span> جلسات و صورت‌جلسه</button>
+    <button class="navbtn" data-view="training" data-feat="view:training"><span class="ic">🎓</span> آموزش</button>
+    <button class="navbtn" data-view="feedback" data-feat="view:feedback"><span class="ic">💬</span> بازخوردها</button>
     <button class="navbtn" data-view="datetools" data-feat="view:datetools"><span class="ic">🧮</span> تبدیل</button>
       <button class="navbtn" data-view="report" data-feat="view:report"><span class="ic">📊</span> گزارش‌ساز</button>
       <button class="navbtn" data-view="assistant" data-feat="ai"><span class="ic">🤖</span> دستیار هوشمند</button>
@@ -789,7 +798,7 @@ window.KARTABL_IDB      = "{{IDB}}";
             <th style="width:80px;" class="col-date">مهلت (روز)</th><th style="width:110px;" class="col-stat">وضعیت</th><th style="width:90px;" class="col-hide-s">اولویت</th>
             <th class="col-hide-s">یادداشت</th><th style="width:36px;" class="col-hide-s" title="یادآور">⏰</th>
             <th style="width:48px;" class="col-hide-s" title="پیوست: عکس، فاکتور، فایل">📎</th>
-            <th style="width:46px;" class="col-hide-s" title="وظیفه‌ای که تیک دارد، ماهِ بعد هم می‌آید">🔁</th>
+            <th style="width:46px;" class="col-hide-s" title="دورهٔ تکرارِ هر وظیفه: هر ماه، هر سه ماه، هر شش ماه، یا سالانه">🔁</th>
             <th style="width:40px;" class="col-del" title="حذف">🗑</th>
           </tr></thead>
           <tbody id="checklistBody"></tbody>
@@ -1226,6 +1235,8 @@ window.KARTABL_IDB      = "{{IDB}}";
 {{PART:settings}}
     {{PART:iban}}
     {{PART:zipper}}
+{{PART:ledgerviews}}
+{{PART:studyview}}
     {{PART:datetools}}
     <!-- ASSISTANT -->
 {{PART:report}}
@@ -4209,6 +4220,8 @@ function renderEverything(){
   renderBank();
   renderBudget();
   try{ if(window.PING) PING.wire(); }catch(e){ console.error(e); }
+  try{ if(window.LEDGER) LEDGER.renderAll(); }catch(e){ console.error(e); }
+  try{ if(window.STUDY) STUDY.render(); }catch(e){ console.error(e); }
 }
 {{PART:noautofill}}
 /* ================= Navigation & init ================= */
@@ -4228,6 +4241,9 @@ function setupNav(){
       if(view==="cal"){ try{ CAL.init(); CAL.render(); }catch(e){} }
       if(view==="zip"){ try{ ZIPPER.wire(); }catch(e){} }
       if(view==="iban"){ try{ IBAN.wire(); }catch(e){} }
+      /* شش دفترِ تازه همه یک موتور دارند، پس یک خط بس است */
+      if(window.LEDGER && LEDGER.has(view)) LEDGER.wire(view);
+      if(view==="study"){ try{ STUDY.wire(); }catch(e){} }
     });
   });
 }
@@ -4438,6 +4454,16 @@ Object.keys(XSAMPLE).forEach(id=>{
 {{PART:dayjump}}
 {{PART:daycal}}
 {{PART:ktheme}}
+/* فهرست‌هایی که در خودِ کارتابل (state) می‌نشینند، نه در فایلِ
+   دیتابیس. جست‌وجوی سراسری هر دو را با هم می‌گردد. */
+window.SEARCH_STATE = [
+  { key:"contracts", label:"قراردادها",     view:"contracts", body:"", title:"party" },
+  { key:"vendors",   label:"تأمین‌کننده‌ها", view:"vendors",   body:"", title:"name" },
+  { key:"assets",    label:"دارایی‌ها",      view:"assets",    body:"", title:"item" },
+  { key:"meetings",  label:"جلسات",          view:"meetings",  body:"", title:"subj" },
+  { key:"training",  label:"آموزش",          view:"training",  body:"", title:"title" },
+  { key:"feedback",  label:"بازخوردها",      view:"feedback",  body:"", title:"from" }
+];
 /* جدول‌های غیرماهانه‌ای که جست‌وجوی سراسری باید ببیند. */
 window.SEARCH_MAP = [
   { key:"parties",          label:"طرف‌حساب‌ها",     view:"parties",          body:"partiesBody",          title:"name" },
@@ -4475,6 +4501,9 @@ window.SEARCH_MAP = [
 {{PART:ping}}
 {{PART:ibanjs}}
 {{PART:zipperjs}}
+{{PART:ledger}}
+{{PART:ledgers}}
+{{PART:study}}
 
 /* ---------------- جابه‌جاییِ ردیف‌ها ----------------
    هر جدول این‌جا می‌گوید آرایه‌اش کجاست و بعد از جابه‌جایی چه باید

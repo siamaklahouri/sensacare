@@ -74,6 +74,13 @@ import p_zipper from '../public/_t/p/zipper.tpl';
 import p_zipperjs from '../public/_t/p/zipperjs.tpl';
 import p_zippercss from '../public/_t/p/zippercss.tpl';
 import p_runbookcss from '../public/_t/p/runbookcss.tpl';
+import p_ledger from '../public/_t/p/ledger.tpl';
+import p_ledgers from '../public/_t/p/ledgers.tpl';
+import p_ledgercss from '../public/_t/p/ledgercss.tpl';
+import p_ledgerviews from '../public/_t/p/ledgerviews.tpl';
+import p_study from '../public/_t/p/study.tpl';
+import p_studycss from '../public/_t/p/studycss.tpl';
+import p_studyview from '../public/_t/p/studyview.tpl';
 import p_subnet from '../public/_t/p/subnet.tpl';
 import p_subnetcss from '../public/_t/p/subnetcss.tpl';
 import p_health from '../public/_t/p/health.tpl';
@@ -220,6 +227,13 @@ export const PARTS = new Map([
   ['zipperjs', p_zipperjs],
   ['zippercss', p_zippercss],
   ['runbookcss', p_runbookcss],
+  ['ledger', p_ledger],
+  ['ledgers', p_ledgers],
+  ['ledgercss', p_ledgercss],
+  ['ledgerviews', p_ledgerviews],
+  ['study', p_study],
+  ['studycss', p_studycss],
+  ['studyview', p_studyview],
   ['subnet', p_subnet],
   ['subnetcss', p_subnetcss],
   ['health', p_health],

@@ -180,6 +180,8 @@ window.KARTABL_IDB      = "{{IDB}}";
 {{PART:tsortcss}}
 {{PART:bulkaddcss}}
 {{PART:runbookcss}}
+{{PART:ledgercss}}
+{{PART:studycss}}
 {{PART:snipcss}}
 {{PART:zippercss}}
 {{PART:ibancss}}
@@ -948,6 +950,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       <button class="navbtn" data-view="checklist"><span class="ic">✅</span> چک‌لیست ماهانه</button>
       <button class="navbtn" data-view="daily"><span class="ic">🗓️</span> برنامه روزانه</button>
     <button class="navbtn" data-view="cal"><span class="ic">📆</span> تقویم</button>
+      <button class="navbtn" data-view="study" data-feat="view:study"><span class="ic">📚</span> برنامهٔ درسی</button>
       <button class="navbtn" data-view="servers" data-feat="view:servers"><span class="ic">🖥️</span> سرورها و بکاپ</button>
       <button class="navbtn" data-view="companies" data-feat="view:companies"><span class="ic">🏢</span> شرکت‌ها</button>
       <button class="navbtn" data-view="mvpn" data-feat="view:mvpn"><span class="ic">📱</span> سرویس MVPN</button>
@@ -961,6 +964,13 @@ window.KARTABL_IDB      = "{{IDB}}";
       <button class="navbtn navbtn-lock" data-view="personal" data-feat="vault"><span class="ic">🔒</span> دیتای شخصی</button>
       <button class="navbtn" data-view="zip" data-feat="view:zip"><span class="ic">🗜️</span> فشرده‌ساز فایل</button>
       <button class="navbtn" data-view="iban" data-feat="view:iban"><span class="ic">🏦</span> شبا و بانک</button>
+      <button class="navbtn" data-view="vpn" data-feat="view:vpn"><span class="ic">🔐</span> وی‌پی‌ان‌های سازمان</button>
+      <button class="navbtn" data-view="contracts" data-feat="view:contracts"><span class="ic">📑</span> قراردادها</button>
+      <button class="navbtn" data-view="vendors" data-feat="view:vendors"><span class="ic">🤝</span> تأمین‌کننده‌ها</button>
+      <button class="navbtn" data-view="assets" data-feat="view:assets"><span class="ic">🧰</span> دارایی‌ها و امانت</button>
+      <button class="navbtn" data-view="meetings" data-feat="view:meetings"><span class="ic">🗣</span> جلسات و صورت‌جلسه</button>
+      <button class="navbtn" data-view="training" data-feat="view:training"><span class="ic">🎓</span> آموزش</button>
+      <button class="navbtn" data-view="feedback" data-feat="view:feedback"><span class="ic">💬</span> بازخوردها</button>
       <button class="navbtn" data-view="datetools" data-feat="view:datetools"><span class="ic">🧮</span> تبدیل</button>
       <button class="navbtn" data-view="report" data-feat="view:report"><span class="ic">📊</span> گزارش‌ساز</button>
       <button class="navbtn" data-view="veeam" data-feat="view:veeam"><span class="ic">🛡️</span> VeeamBackup</button>
@@ -1074,7 +1084,7 @@ window.KARTABL_IDB      = "{{IDB}}";
             <th style="width:104px;" class="col-date">مهلت</th><th style="width:110px;" class="col-stat">وضعیت</th><th style="width:90px;" class="col-hide-s">اولویت</th>
             <th class="col-hide-s">یادداشت</th>
             <th style="width:48px;" class="col-hide-s" title="پیوست: عکس، فاکتور، فایل">📎</th>
-            <th style="width:46px;" class="col-hide-s" title="وظیفه‌ای که تیک دارد، ماهِ بعد هم می‌آید">🔁</th>
+            <th style="width:46px;" class="col-hide-s" title="دورهٔ تکرارِ هر وظیفه: هر ماه، هر سه ماه، هر شش ماه، یا سالانه">🔁</th>
             <th style="width:40px;" class="col-del" title="حذف">🗑</th>
           </tr></thead>
           <tbody id="checklistBody"></tbody>
@@ -1381,6 +1391,17 @@ window.KARTABL_IDB      = "{{IDB}}";
       <datalist id="rbTags"></datalist>
       <div id="rbList"></div>
     </section>
+
+    <!-- VPN -->
+    <section class="view" id="view-vpn" data-feat="view:vpn">
+      <div class="section-title">🔐 وی‌پی‌ان‌های سازمان</div>
+      <div class="section-sub">کدام وی‌پی‌ان برای کی، روی چه سروری، با چه کاربری — همان چیزی که وقتی چیزی وصل نمی‌شود لازم دارید</div>
+      <div id="lg_vpn"></div>
+    </section>
+
+{{PART:ledgerviews}}
+
+{{PART:studyview}}
 
     <!-- SNIPPETS -->
     <section class="view" id="view-snip" data-feat="view:snip">
@@ -4834,6 +4855,8 @@ function refreshEverything(){
   safe(function(){ if(window.RESTORE) RESTORE.render(); });
   safe(function(){ if(window.SYSTEMS) SYSTEMS.render(); });
   safe(function(){ if(window.HEALTH) HEALTH.render(); });
+  safe(function(){ if(window.LEDGER) LEDGER.renderAll(); });
+  safe(function(){ if(window.STUDY) STUDY.render(); });
   safe(window.tableSizeSweep);
   safe(window.cellPopScan);
 }
@@ -4904,6 +4927,9 @@ function setupNav(){
       if(view==="snip"){ try{ SNIP.wire(); }catch(e){} }
       if(view==="zip"){ try{ ZIPPER.wire(); }catch(e){} }
       if(view==="iban"){ try{ IBAN.wire(); }catch(e){} }
+      /* هفت دفترِ تازه همه یک موتور دارند، پس یک خط بس است */
+      if(window.LEDGER && LEDGER.has(view)) LEDGER.wire(view);
+      if(view==="study"){ try{ STUDY.wire(); }catch(e){} }
     });
   });
 }
@@ -5111,7 +5137,14 @@ window.SEARCH_STATE = [
   { key:"systems",   label:"سیستم‌ها",       view:"systems", body:"syBody", title:"name" },
   { key:"pingHosts", label:"پینگ دستگاه‌ها", view:"ping",    body:"",       title:"name" },
   { key:"snippets",  label:"اسکریپت‌خانه",   view:"snip",    body:"",       title:"t" },
-  { key:"runbooks",  label:"رانبوک‌ها",      view:"runbook", body:"",       title:"t" }
+  { key:"runbooks",  label:"رانبوک‌ها",      view:"runbook", body:"",       title:"t" },
+  { key:"vpns",      label:"وی‌پی‌ان‌ها",      view:"vpn",       body:"", title:"name" },
+  { key:"contracts", label:"قراردادها",      view:"contracts", body:"", title:"party" },
+  { key:"vendors",   label:"تأمین‌کننده‌ها",  view:"vendors",   body:"", title:"name" },
+  { key:"assets",    label:"دارایی‌ها",       view:"assets",    body:"", title:"item" },
+  { key:"meetings",  label:"جلسات",           view:"meetings",  body:"", title:"subj" },
+  { key:"training",  label:"آموزش",           view:"training",  body:"", title:"title" },
+  { key:"feedback",  label:"بازخوردها",       view:"feedback",  body:"", title:"from" }
 ];
 window.SEARCH_MAP = [
   { key:"vm",        label:"سرورها و بکاپ", view:"servers",   body:"serversBody", title:"server" },
@@ -5150,6 +5183,9 @@ window.SEARCH_MAP = [
 {{PART:health}}
 {{PART:subnet}}
 {{PART:runbook}}
+{{PART:ledger}}
+{{PART:ledgers}}
+{{PART:study}}
 {{PART:snip}}
 {{PART:ibanjs}}
 {{PART:zipperjs}}
