@@ -28,7 +28,7 @@ window.STUDY = (function () {
   var JM = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
             'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
 
-  var tab = 'week', dayKey = '', mv = null, wired = false;
+  var tab = 'week', dayKey = '', wkRef = '', mv = null, wired = false;
 
   function $(id) { return document.getElementById(id); }
   function T(v) { return String(v == null ? '' : v).trim(); }
@@ -118,6 +118,23 @@ window.STUDY = (function () {
   }
   function key(jy, jm, jd) { var d = dp(); return d ? d.fmt(jy, jm, jd) : ''; }
 
+  /* ---------- هفته ----------
+     هفته از شنبه شروع می‌شود. «هفته» یک تاریخِ مرجع است و بقیه از
+     روی آن حساب می‌شوند، پس «هفتهٔ قبل» یعنی هفت روز عقب‌تر، نه
+     شمارهٔ هفته‌ای که باید جداگانه نگه داشته شود. */
+  function shift(k, n) {
+    var d = dp(), p = parse(k);
+    if (!d || !p) return k;
+    return d.fromStamp(d.toStamp(p.jy, p.jm, p.jd) + n * 86400000) || k;
+  }
+  function weekDays(k) {
+    var w = wdOf(k);
+    if (w < 0) return [];
+    var start = shift(k, -w), out = [];
+    for (var i = 0; i < 7; i++) out.push(i ? shift(start, i) : start);
+    return out;
+  }
+
   /* ---------- جلسه‌های یک روز ----------
      اول آن‌هایی که از قالبِ هفته می‌آیند، بعد جلسه‌های یک‌بارهٔ همان
      روز؛ همه به ترتیبِ ساعت. */
@@ -185,12 +202,40 @@ window.STUDY = (function () {
     return '<div class="cards">' + list.filter(Boolean).map(statHtml).join('') + '</div>';
   }
 
-  /* ==================== هفتگی ==================== */
+  /* ==================== هفتگی ====================
+     این نما دو چیز را با هم نشان می‌دهد و همین نکته‌اش است:
+
+     درس‌های داخلِ خانه‌ها «قالبِ هفته»‌اند — در همهٔ هفته‌ها یکی‌اند و
+     عوض‌کردنشان همه را عوض می‌کند.
+
+     تیکِ گوشهٔ هر خانه مالِ همان هفتهٔ روی صفحه است و از جایی خوانده
+     می‌شود که نمای روزانه می‌نویسد. پس هر تیکی که این‌جا بزنی، در
+     روزانه و ماهانه هم همان لحظه دیده می‌شود، و برعکس.
+
+     سرستونِ هر روز هم دکمه است: زدنش همان روز را در نمای روزانه باز
+     می‌کند. */
   function weekHtml() {
     var rows = slots();
     var subs = subjects();
-    var head = '<tr><th style="min-width:118px;">ساعت</th>' +
-      DAYS.map(function (d) { return '<th style="min-width:116px;">' + d + '</th>'; }).join('') +
+    if (!wkRef) wkRef = dayKey || todayKey();
+    var days = weekDays(wkRef);
+    var today = todayKey();
+
+    var a = parse(days[0]), b = parse(days[6]);
+    var title = (!a || !b) ? '' : (a.jm === b.jm
+      ? fa(a.jd) + ' تا ' + fa(b.jd) + ' ' + JM[a.jm - 1] + ' ' + fa(a.jy)
+      : fa(a.jd) + ' ' + JM[a.jm - 1] + ' تا ' + fa(b.jd) + ' ' + JM[b.jm - 1] + ' ' + fa(b.jy));
+
+    var head = '<tr><th style="min-width:122px;">ساعت</th>' +
+      days.map(function (k, d) {
+        var pd = parse(k);
+        return '<th style="min-width:124px;">' +
+          '<button type="button" class="st-dayh' + (k === today ? ' is-today' : '') +
+            '" data-sgo="' + escapeHtml(k) + '" title="بازکردنِ این روز در نمای روزانه">' +
+            '<span class="st-dn">' + DAYS[d] + '</span>' +
+            '<span class="st-dd">' + (pd ? fa(pd.jd) : '') + '</span>' +
+          '</button></th>';
+      }).join('') +
       '<th style="min-width:44px;" class="col-del"></th></tr>';
 
     var body = rows.map(function (r, i) {
@@ -198,20 +243,28 @@ window.STUDY = (function () {
       return '<tr data-idx="' + i + '">' +
         '<td class="st-time">' +
           '<div class="st-trow">' +
-            '<input type="text" class="st-in st-hm" data-sw="from" data-i="' + i + '" data-ascii' +
+            '<input type="text" class="st-in st-hm" data-sw="from" data-i="' + i + '" data-time data-ascii' +
               ' value="' + escapeHtml(T(r.from)) + '" placeholder="۰۸:۰۰" aria-label="از ساعت"' + SAFE + '>' +
             '<span class="st-dash">تا</span>' +
-            '<input type="text" class="st-in st-hm" data-sw="to" data-i="' + i + '" data-ascii' +
+            '<input type="text" class="st-in st-hm" data-sw="to" data-i="' + i + '" data-time data-ascii' +
               ' value="' + escapeHtml(T(r.to)) + '" placeholder="۰۹:۳۰" aria-label="تا ساعت"' + SAFE + '>' +
           '</div>' +
           '<div class="st-len">' + (mn ? hrs(mn) : '—') + '</div>' +
         '</td>' +
-        DAYS.map(function (_, d) {
+        days.map(function (k, d) {
           var v = T((r.c || {})[d]);
-          return '<td class="' + (v ? 'st-has' : '') + '">' +
-            '<input type="text" class="st-in st-subj" data-sc="' + d + '" data-i="' + i + '"' +
-            ' list="stSubjects" value="' + escapeHtml(v) + '" placeholder="—"' +
-            ' aria-label="' + DAYS[d] + '"' + SAFE + '></td>';
+          var done = !!((logOf(k) || {})[r.id] || {}).d;
+          return '<td class="' + (v ? 'st-has' : '') + (v && done ? ' is-done' : '') + '">' +
+            '<div class="st-cell">' +
+              '<input type="text" class="st-in st-subj" data-sc="' + d + '" data-i="' + i + '"' +
+              ' list="stSubjects" value="' + escapeHtml(v) + '" placeholder="—"' +
+              ' aria-label="' + DAYS[d] + '"' + SAFE + '>' +
+              (v ? '<button type="button" class="st-tick' + (done ? ' is-on' : '') + '"' +
+                   ' data-stk="' + escapeHtml(k + '|' + r.id) + '"' +
+                   ' aria-pressed="' + (done ? 'true' : 'false') + '"' +
+                   ' title="' + (done ? 'خوانده شد — برای برداشتن بزنید' : 'تیکِ «خواندم» برای همین روز') + '"' +
+                   ' aria-label="خواندمِ ' + escapeHtml(v) + ' در ' + DAYS[d] + '">✓</button>' : '') +
+            '</div></td>';
         }).join('') +
         '<td class="st-acts"><button class="btn-del" data-sw-del="' + i + '" title="حذفِ این بازهٔ ساعتی">✕</button></td>' +
       '</tr>';
@@ -224,38 +277,47 @@ window.STUDY = (function () {
         '<div class="te-p">با «＋ بازهٔ ساعتی» یکی بسازید، یا «⬇ برنامهٔ نمونه» را بزنید ' +
         'تا پنج بازهٔ معمول بیاید و فقط درس‌هایش را بنویسید.</div></td></tr>';
 
-    var tot = 0, byDay = [0, 0, 0, 0, 0, 0, 0];
-    rows.forEach(function (r) {
-      var mn = span(r);
-      DAYS.forEach(function (_, d) {
-        if (T((r.c || {})[d])) { tot += mn; byDay[d] += mn; }
+    /* حسابِ همین هفته: برنامه، خوانده‌شده، و پرکارترین روز */
+    var tot = 0, did = 0, byDay = [0, 0, 0, 0, 0, 0, 0];
+    days.forEach(function (k, d) {
+      sessions(k).forEach(function (sx) {
+        tot += sx.min;
+        byDay[d] += sx.min;
+        if (sx.done) did += sx.min;
       });
     });
-    var busy = -1;
-    byDay.forEach(function (v, i) { if (busy < 0 || v > byDay[busy]) busy = i; });
-    var empty = byDay.filter(function (v) { return !v; }).length;
+    var busy = 0;
+    byDay.forEach(function (v, i) { if (v > byDay[busy]) busy = i; });
+    var pct = tot ? Math.round(did / tot * 100) : 0;
 
-    return cards([
-      { ic: '🗓', lbl: 'ساعتِ هفته', val: hrsC(tot), sub: restOf(tot), tone: 1 },
-      { ic: '📚', lbl: 'درس‌ها', val: fa(subs.length), tone: 2,
-        sub: subs.slice(0, 3).join('، ') },
-      { ic: '🔥', lbl: 'پرکارترین روز', val: byDay[busy] ? DAYS[busy] : '—', tone: 3,
-        sub: byDay[busy] ? hrs(byDay[busy]) : 'هنوز چیزی چیده نشده' },
-      { ic: empty ? '🌱' : '💪', lbl: 'روزهای خالی', val: fa(empty),
-        tone: empty ? 4 : 'clear', sub: empty ? 'جا برای نفس کشیدن' : 'هر هفت روز برنامه دارد' }
-    ]) +
-    '<div class="panel">' +
-      '<h3>📚 قالبِ هفته</h3>' +
-      '<div class="tbl-wrap"><table class="st-tab"><thead>' + head + '</thead>' +
-        '<tbody>' + body + '</tbody></table></div>' +
-      '<div class="st-bar addrow">' +
-        '<button type="button" class="btn btn-brass btn-sm" id="stAddSlot">＋ بازهٔ ساعتی</button>' +
-        '<button type="button" class="btn btn-ghost btn-sm" id="stSeed" ' +
-          'title="پنج بازهٔ ساعتیِ معمول را می‌گذارد؛ درس‌ها را خودتان بنویسید">⬇ برنامهٔ نمونه</button>' +
+    return '<div class="st-daybar">' +
+        '<button type="button" class="btn btn-ghost btn-sm" id="stWPrev">هفتهٔ قبل ›</button>' +
+        '<span class="st-month">' + title + '</span>' +
+        '<button type="button" class="btn btn-ghost btn-sm" id="stWNext">‹ هفتهٔ بعد</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm" id="stWNow">این هفته</button>' +
       '</div>' +
-      '<div class="save-hint" style="margin-top:9px;">خانهٔ خالی یعنی آن ساعت در آن روز برنامه‌ای ندارد. ' +
-        'همین جدول، هم روزانه را می‌سازد هم ماهانه را.</div>' +
-    '</div>';
+      cards([
+        { ic: '🗓', lbl: 'ساعتِ این هفته', val: hrsC(tot), sub: restOf(tot), tone: 1 },
+        { ic: '✅', lbl: 'خوانده‌شده', val: hrsC(did), tone: 2, sub: fa(pct) + '٪ از برنامه' },
+        { ic: '📚', lbl: 'درس‌ها', val: fa(subs.length), tone: 3,
+          sub: subs.slice(0, 3).join('، ') },
+        { ic: byDay[busy] ? '🔥' : '🌱', lbl: 'پرکارترین روز',
+          val: byDay[busy] ? DAYS[busy] : '—', tone: 4,
+          sub: byDay[busy] ? hrs(byDay[busy]) : 'هنوز چیزی چیده نشده' }
+      ]) +
+      '<div class="panel">' +
+        '<h3>📚 هفتهٔ ' + escapeHtml(title) + '</h3>' +
+        '<div class="tbl-wrap"><table class="st-tab"><thead>' + head + '</thead>' +
+          '<tbody>' + body + '</tbody></table></div>' +
+        '<div class="st-bar addrow">' +
+          '<button type="button" class="btn btn-brass btn-sm" id="stAddSlot">＋ بازهٔ ساعتی</button>' +
+          '<button type="button" class="btn btn-ghost btn-sm" id="stSeed" ' +
+            'title="پنج بازهٔ ساعتیِ معمول را می‌گذارد؛ درس‌ها را خودتان بنویسید">⬇ برنامهٔ نمونه</button>' +
+        '</div>' +
+        '<div class="save-hint" style="margin-top:9px;">درس‌ها قالبِ هفته‌اند و در همهٔ هفته‌ها یکی‌اند؛ ' +
+          'تیکِ ✓ مالِ همین هفته است و همان چیزی است که در نمای روزانه و ماهانه هم دیده می‌شود. ' +
+          'روی نامِ هر روز بزنید تا همان روز باز شود.</div>' +
+      '</div>';
   }
 
   /* ==================== روزانه ==================== */
@@ -306,6 +368,7 @@ window.STUDY = (function () {
         '<button type="button" class="btn btn-ghost btn-sm" id="stPrev">روزِ قبل ›</button>' +
         '<button type="button" class="btn btn-ghost btn-sm" id="stToday">امروز</button>' +
         '<button type="button" class="btn btn-ghost btn-sm" id="stNext">‹ روزِ بعد</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm" id="stGoWeek">🗓 هفتهٔ این روز</button>' +
       '</div>' +
       cards([
         { ic: '📖', lbl: 'جلسه‌های این روز', val: fa(list.length), tone: 1,
@@ -326,8 +389,8 @@ window.STUDY = (function () {
           '<th style="min-width:44px;" class="col-del"></th>' +
         '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
         '<div class="st-add addrow">' +
-          '<input type="text" id="stXFrom" data-ascii placeholder="از ۱۶:۰۰" aria-label="از ساعت"' + SAFE + '>' +
-          '<input type="text" id="stXTo" data-ascii placeholder="تا ۱۷:۳۰" aria-label="تا ساعت"' + SAFE + '>' +
+          '<input type="text" id="stXFrom" data-time data-ascii placeholder="از ۱۶:۰۰" aria-label="از ساعت"' + SAFE + '>' +
+          '<input type="text" id="stXTo" data-time data-ascii placeholder="تا ۱۷:۳۰" aria-label="تا ساعت"' + SAFE + '>' +
           '<input type="text" id="stXSubj" list="stSubjects" placeholder="درس یا کار — مثلاً: حلِ تستِ فیزیک" aria-label="درس"' + SAFE + '>' +
           '<button type="button" class="btn btn-brass" id="stXAdd">＋ جلسهٔ یک‌بارهٔ این روز</button>' +
         '</div>' +
@@ -484,7 +547,7 @@ window.STUDY = (function () {
     if (!d || !p) return;
     var ms = d.toStamp(p.jy, p.jm, p.jd) + n * 86400000;
     var v = d.fromStamp(ms);
-    if (v) { dayKey = v; render(); }
+    if (v) { dayKey = v; wkRef = v; render(); }
   }
 
   function addExtra() {
@@ -503,12 +566,32 @@ window.STUDY = (function () {
       var sec = $('view-study');
       if (!sec) return;
       if (!dayKey) dayKey = todayKey();
+      if (!wkRef) wkRef = dayKey;
 
       sec.addEventListener('click', function (e) {
         var tb = e.target.closest('[data-st-tab]');
         if (tb) { tab = tb.getAttribute('data-st-tab'); render(); return; }
-        var g = e.target.closest('[data-sg]');
-        if (g) { dayKey = g.getAttribute('data-sg'); tab = 'day'; render(); return; }
+        var g = e.target.closest('[data-sg],[data-sgo]');
+        if (g) {
+          dayKey = g.getAttribute('data-sg') || g.getAttribute('data-sgo');
+          wkRef = dayKey;
+          tab = 'day';
+          render();
+          return;
+        }
+        /* تیکِ خانهٔ هفتگی: همان چیزی را می‌نویسد که نمای روزانه
+           می‌نویسد — یک داده، دو جا. */
+        var tk = e.target.closest('[data-stk]');
+        if (tk) {
+          var pz = tk.getAttribute('data-stk').split('|');
+          var lg = logOf(pz[0]);
+          var o = lg[pz[1]] || (lg[pz[1]] = {});
+          o.d = !o.d;
+          if (!o.d && !T(o.n)) delete lg[pz[1]];
+          scheduleSave();
+          render();
+          return;
+        }
         var b = e.target.closest('button');
         if (!b) return;
         if (b.id === 'stAddSlot') { addSlot(); return; }
@@ -525,6 +608,10 @@ window.STUDY = (function () {
           render(); return;
         }
         if (b.id === 'stMNow') { mv = null; render(); return; }
+        if (b.id === 'stWPrev') { wkRef = shift(wkRef, -7); render(); return; }
+        if (b.id === 'stWNext') { wkRef = shift(wkRef, 7); render(); return; }
+        if (b.id === 'stWNow') { wkRef = todayKey(); render(); return; }
+        if (b.id === 'stGoWeek') { wkRef = dayKey; tab = 'week'; render(); return; }
         if (b.hasAttribute('data-sw-del')) {
           var i = parseInt(b.getAttribute('data-sw-del'), 10);
           var r = slots()[i] || {};
@@ -575,7 +662,7 @@ window.STUDY = (function () {
         }
         if (el.id === 'stDate') {
           var v = T(el.value);
-          if (parse(v)) { dayKey = v; render(); }
+          if (parse(v)) { dayKey = v; wkRef = v; render(); }
           return;
         }
       });

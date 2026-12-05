@@ -81,6 +81,8 @@ import p_ledgerviews from '../public/_t/p/ledgerviews.tpl';
 import p_study from '../public/_t/p/study.tpl';
 import p_studycss from '../public/_t/p/studycss.tpl';
 import p_studyview from '../public/_t/p/studyview.tpl';
+import p_timepick from '../public/_t/p/timepick.tpl';
+import p_timepickcss from '../public/_t/p/timepickcss.tpl';
 import p_subnet from '../public/_t/p/subnet.tpl';
 import p_subnetcss from '../public/_t/p/subnetcss.tpl';
 import p_health from '../public/_t/p/health.tpl';
@@ -234,6 +236,8 @@ export const PARTS = new Map([
   ['study', p_study],
   ['studycss', p_studycss],
   ['studyview', p_studyview],
+  ['timepick', p_timepick],
+  ['timepickcss', p_timepickcss],
   ['subnet', p_subnet],
   ['subnetcss', p_subnetcss],
   ['health', p_health],

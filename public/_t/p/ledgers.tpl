@@ -18,6 +18,15 @@
   /* ---------- قراردادها ---------- */
   L.make({
     id: 'contracts', key: 'contracts', ic: '📑',
+    sheet: 'Contracts', file: 'قراردادها',
+    alias: {
+      party:  ['طرف قرارداد', 'طرف', 'شرکت', 'پیمانکار', 'Party', 'Vendor', 'Counterparty'],
+      subj:   ['موضوع', 'شرح', 'Subject', 'Title'],
+      no:     ['شماره', 'شماره قرارداد', 'No', 'Number', 'Ref'],
+      amount: ['مبلغ', 'مبلغ قرارداد', 'Amount', 'Value', 'Price'],
+      st:     ['وضعیت', 'Status'],
+      owner:  ['مسئول', 'پیگیری', 'Owner', 'Responsible']
+    },
     one: 'قرارداد', title: 'قراردادها', listTtl: 'فهرستِ قراردادها',
     noteTtl: 'یادداشتِ قرارداد',
     findPh: 'جست‌وجو در طرفِ قرارداد، موضوع، شماره…',
@@ -51,6 +60,17 @@
   /* ---------- تأمین‌کننده‌ها ---------- */
   L.make({
     id: 'vendors', key: 'vendors', ic: '🤝',
+    sheet: 'Vendors', file: 'تأمین‌کننده‌ها',
+    alias: {
+      name:    ['نام', 'نام تأمین‌کننده', 'شرکت', 'Name', 'Supplier', 'Vendor'],
+      field:   ['زمینه', 'موضوع', 'کالا', 'Field', 'Category'],
+      contact: ['شخص رابط', 'رابط', 'Contact', 'Person'],
+      tel:     ['تلفن', 'شماره تماس', 'موبایل', 'Phone', 'Tel', 'Mobile'],
+      email:   ['ایمیل', 'Email', 'E-Mail', 'Mail'],
+      city:    ['شهر', 'City'],
+      grade:   ['درجه', 'رتبه', 'Grade', 'Rank'],
+      st:      ['وضعیت', 'Status']
+    },
     one: 'تأمین‌کننده', title: 'تأمین‌کننده‌ها', listTtl: 'فهرستِ تأمین‌کننده‌ها',
     noteTtl: 'یادداشتِ تأمین‌کننده',
     findPh: 'جست‌وجو در نام، زمینه، رابط، تلفن…',
@@ -83,6 +103,16 @@
   /* ---------- دارایی‌ها و امانت ---------- */
   L.make({
     id: 'assets', key: 'assets', ic: '🧰',
+    sheet: 'Assets', file: 'دارایی‌ها',
+    alias: {
+      item:   ['دارایی', 'کالا', 'تجهیزات', 'Item', 'Asset', 'Device'],
+      sn:     ['سریال', 'کد', 'شماره سریال', 'SN', 'Serial', 'Code', 'Tag'],
+      holder: ['دست کی', 'تحویل‌گیرنده', 'شخص', 'Holder', 'User', 'Assigned'],
+      dept:   ['واحد', 'بخش', 'شعبه', 'Department', 'Unit'],
+      given:  ['تحویل', 'تاریخ تحویل', 'Given', 'Issued'],
+      back:   ['تسویه', 'موعد تسویه', 'بازگشت', 'Return', 'Due'],
+      st:     ['وضعیت', 'Status']
+    },
     one: 'دارایی', title: 'دارایی‌ها و امانت', listTtl: 'فهرستِ دارایی‌ها',
     exp: 'back', noteTtl: 'یادداشتِ دارایی',
     findPh: 'جست‌وجو در دارایی، سریال، نامِ شخص…',
@@ -116,6 +146,16 @@
   /* ---------- جلسات و صورت‌جلسه ---------- */
   L.make({
     id: 'meetings', key: 'meetings', ic: '🗣',
+    sheet: 'Meetings', file: 'جلسات',
+    alias: {
+      subj:  ['موضوع', 'عنوان', 'Subject', 'Topic', 'Title'],
+      date:  ['تاریخ', 'Date'],
+      time:  ['ساعت', 'Time'],
+      who:   ['حاضران', 'شرکت‌کنندگان', 'Attendees', 'Participants'],
+      owner: ['پیگیری', 'مسئول', 'Owner', 'Follow Up'],
+      due:   ['موعد پیگیری', 'مهلت', 'Due'],
+      st:    ['وضعیت', 'Status']
+    },
     one: 'جلسه', title: 'جلسات و صورت‌جلسه', listTtl: 'فهرستِ جلسات',
     exp: 'due', noteTtl: 'صورت‌جلسه و مصوبه‌ها',
     findPh: 'جست‌وجو در موضوع، حاضران، پیگیری…',
@@ -150,6 +190,16 @@
   /* ---------- آموزش ---------- */
   L.make({
     id: 'training', key: 'training', ic: '🎓',
+    sheet: 'Training', file: 'آموزش',
+    alias: {
+      title: ['دوره', 'عنوان دوره', 'Course', 'Title'],
+      by:    ['مدرس', 'مرجع', 'مؤسسه', 'Trainer', 'Provider'],
+      who:   ['شرکت‌کننده', 'نفرات', 'واحد', 'Participants', 'Attendees'],
+      date:  ['تاریخ', 'Date'],
+      hrs:   ['ساعت', 'مدت', 'Hours', 'Duration'],
+      st:    ['وضعیت', 'Status'],
+      cert:  ['گواهی', 'مدرک', 'Certificate']
+    },
     one: 'دوره', title: 'آموزش', listTtl: 'فهرستِ دوره‌ها',
     noteTtl: 'یادداشتِ دوره',
     findPh: 'جست‌وجو در دوره، مدرس، شرکت‌کننده…',
@@ -182,6 +232,16 @@
   /* ---------- بازخوردها ---------- */
   L.make({
     id: 'feedback', key: 'feedback', ic: '💬',
+    sheet: 'Feedback', file: 'بازخوردها',
+    alias: {
+      from:  ['از طرف', 'نام', 'مشتری', 'From', 'Customer', 'Name'],
+      cat:   ['دسته', 'نوع', 'Category', 'Type'],
+      subj:  ['موضوع', 'شرح', 'Subject', 'Title'],
+      date:  ['تاریخ', 'Date'],
+      pr:    ['اولویت', 'Priority'],
+      st:    ['وضعیت', 'Status'],
+      owner: ['مسئول', 'پیگیری', 'Owner']
+    },
     one: 'بازخورد', title: 'بازخوردها', listTtl: 'فهرستِ بازخوردها',
     noteTtl: 'شرحِ بازخورد و پاسخ',
     findPh: 'جست‌وجو در نام، موضوع، دسته…',
@@ -216,6 +276,24 @@
   /* ---------- وی‌پی‌ان‌های سازمان ---------- */
   L.make({
     id: 'vpn', key: 'vpns', ic: '🔐',
+    sheet: 'VPN', file: 'وی‌پی‌ان‌ها',
+    alias: {
+      name: ['نام', 'کاربرد', 'عنوان', 'Name', 'Title', 'Purpose'],
+      kind: ['نوع', 'پروتکل', 'Type', 'Protocol'],
+      host: ['سرور', 'دامنه', 'آدرس', 'Host', 'Server', 'Address', 'Gateway'],
+      port: ['پورت', 'Port'],
+      user: ['کاربر', 'نام کاربری', 'یوزر', 'User', 'Username', 'Account'],
+      who:  ['برای کی', 'کاربرِ نهایی', 'شخص', 'واحد', 'For', 'Owner', 'Assigned'],
+      co:   ['شرکت', 'شعبه', 'Company', 'Branch', 'Site'],
+      to:   ['انقضا', 'تاریخ انقضا', 'Expiry', 'Expires', 'Valid Until'],
+      st:   ['وضعیت', 'Status', 'State']
+    },
+    xsample: [
+      { name: 'دسترسی به سرورِ مالی', kind: 'WireGuard', host: 'vpn.company.ir:۵۱۸۲۰',
+        user: 'finance', who: 'واحدِ مالی', co: 'دفترِ مرکزی', to: '', st: 'فعال' },
+      { name: 'پشتیبانیِ از راه دور', kind: 'OpenVPN', host: 'rd.company.ir:۱۱۹۴',
+        user: 'support', who: 'تیمِ آی‌تی', co: 'دفترِ مرکزی', to: '', st: 'فعال' }
+    ],
     one: 'وی‌پی‌ان', title: 'وی‌پی‌ان‌های سازمان', listTtl: 'فهرستِ وی‌پی‌ان‌ها',
     exp: 'to', noteTtl: 'یادداشتِ فنیِ این وی‌پی‌ان',
     findPh: 'جست‌وجو در نام، سرور، کاربر، شرکت…',

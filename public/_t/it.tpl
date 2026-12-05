@@ -182,6 +182,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 {{PART:runbookcss}}
 {{PART:ledgercss}}
 {{PART:studycss}}
+{{PART:timepickcss}}
 {{PART:snipcss}}
 {{PART:zippercss}}
 {{PART:ibancss}}
@@ -5185,6 +5186,7 @@ window.SEARCH_MAP = [
 {{PART:runbook}}
 {{PART:ledger}}
 {{PART:ledgers}}
+{{PART:timepick}}
 {{PART:study}}
 {{PART:snip}}
 {{PART:ibanjs}}

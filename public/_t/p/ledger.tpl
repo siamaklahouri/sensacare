@@ -294,6 +294,17 @@ window.LEDGER = (function () {
       var h = host();
       if (!h || built) return !!h;
       h.innerHTML =
+        (spec.xlsx === false ? '' :
+        '<div class="toolbar lg-xbar" data-feat="xlsx">' +
+          '<button type="button" class="btn btn-brass" id="' + P + '_xin">⬆ خواندن از فایل اکسل</button>' +
+          '<button type="button" class="btn btn-ghost" id="' + P + '_xout" ' +
+            'title="همین جدول، با همین ستون‌ها، در یک فایلِ اکسل">⬇ خروجیِ اکسل</button>' +
+          '<button type="button" class="btn btn-ghost" id="' + P + '_xsamp" ' +
+            'title="یک فایلِ خالی با همین ستون‌ها">⬇ نمونهٔ اکسل</button>' +
+          '<input type="file" id="' + P + '_xfile" accept=".xlsx,.xlsm,.xls,.csv" ' +
+            'aria-label="فایلِ اکسل" style="display:none;">' +
+          '<span class="save-hint" id="' + P + '_xst" style="font-size:11.5px;"></span>' +
+        '</div>') +
         '<div class="lg-bar">' +
           '<input type="text" class="lg-find" id="' + P + '_q" placeholder="' +
             escapeHtml(T(spec.findPh) || 'جست‌وجو در همهٔ ستون‌ها…') + '"' + SAFE + '>' +
@@ -394,6 +405,109 @@ window.LEDGER = (function () {
       if (first) first.focus();
     }
 
+    /* ---------- اکسل ----------
+       سرستونِ فایل همان عنوانِ ستون‌های خودِ جدول است، پس رفت‌وبرگشت
+       بی‌دردسر است: خروجی می‌گیری، در اکسل ویرایش می‌کنی، و همان را
+       برمی‌گردانی. «as» چند نامِ دیگر هم می‌پذیرد، چون فایلی که از
+       جای دیگر آمده سرستونش به سلیقهٔ کسِ دیگری نوشته شده.
+
+       خواندن چیزی را پاک نمی‌کند: ردیف‌های تازه اضافه می‌شوند و
+       آن‌هایی که مو‌به‌مو از قبل هستند رد. یک فایل را دو بار بخوانی،
+       فهرست دو برابر نمی‌شود. */
+    function xschema() {
+      return cols.map(function (c) {
+        var as = [T(c.t)];
+        var ex = (spec.alias || {})[c.k];
+        if (ex) as = as.concat(ex);
+        return { k: c.k, as: as };
+      });
+    }
+    function sheet() { return spec.sheet || id; }
+    function xsay(t) {
+      var el = $(P + '_xst');
+      if (el) el.textContent = t || '';
+    }
+    function sig(r) {
+      return cols.map(function (c) { return norm(r[c.k]); }).join('|');
+    }
+    async function xlib() {
+      try { return await ensureXlsxLib(); } catch (e) { return false; }
+    }
+
+    async function fromFile(file) {
+      if (!file) return;
+      xsay('در حال بارگذاریِ کتابخانهٔ اکسل…');
+      if (!(await xlib())) { xsay('⚠️ کتابخانهٔ اکسل بار نشد (اینترنت را بررسی کنید).'); return; }
+      try {
+        xsay('در حال خواندنِ «' + file.name + '»…');
+        var buf = await file.arrayBuffer();
+        var wb = XLSX.read(buf, { type: 'array', raw: true, cellDates: false });
+        var sc = xschema();
+        var r = XMap.read(wb, sheet(), sc);
+        if (!r.found || !r.rows.length) {
+          xsay('⚠️ در این فایل ردیفی پیدا نشد. سطرِ اول باید نامِ ستون‌ها باشد.');
+          return;
+        }
+        /* یک ستونِ شناخته‌شده کافی نیست: نامِ یک‌حرفی یا بی‌ربط هم
+           گاهی تصادفی می‌خورد. دو ستون یعنی این واقعاً همین جدول است. */
+        if (r.matched < 2) {
+          xsay('⚠️ سرستون‌های «' + r.sheet + '» شناخته نشد. با «⬇ نمونهٔ اکسل» ' +
+               'یک فایلِ آماده بگیرید و دادهٔ خودتان را در همان بنویسید.');
+          return;
+        }
+        var have = {};
+        rows().forEach(function (x) { have[sig(x)] = 1; });
+        var add = 0, skip = 0, empty = 0;
+        r.rows.forEach(function (raw) {
+          var o = {}, any = false;
+          cols.forEach(function (c) {
+            var v = T(raw[c.k]);
+            if (c.type === 'money' || c.type === 'num') v = lat(v).replace(/[^\d.\-]/g, '');
+            o[c.k] = v;
+            if (v) any = true;
+          });
+          if (!any) { empty++; return; }
+          var k = sig(o);
+          if (have[k]) { skip++; return; }
+          have[k] = 1;
+          rows().push(o);
+          add++;
+        });
+        scheduleSave();
+        render();
+        xsay('✓ از برگهٔ «' + r.sheet + '»: ' + fa(add) + ' ' + spec.one + ' اضافه شد' +
+             (skip ? '، ' + fa(skip) + ' ردیفِ تکراری رد شد' : '') +
+             (r.extras && r.extras.length ? ' — ستون‌های ناشناخته نادیده گرفته شد: ' +
+               r.extras.join('، ') : '') + '.');
+      } catch (e) {
+        console.error('[' + id + ']', e);
+        xsay('⚠️ خواندنِ فایل نشد. فایلِ اکسل (xlsx) یا csv بدهید.');
+      }
+    }
+
+    async function toFile(withRows) {
+      xsay('در حال ساختنِ فایل…');
+      if (!(await xlib())) { xsay('⚠️ کتابخانهٔ اکسل بار نشد (اینترنت را بررسی کنید).'); return; }
+      try {
+        var name = (spec.file || spec.title || id);
+        var data = withRows
+          ? rows().map(function (r) {
+              var o = {};
+              cols.forEach(function (c) { o[c.k] = T(r[c.k]); });
+              return o;
+            })
+          : (spec.xsample || []);
+        XMap.sample(sheet(), xschema(), data,
+          (withRows ? '' : 'نمونه-') + name + '.xlsx');
+        xsay(withRows
+          ? '✓ فایل با ' + fa(data.length) + ' ردیف دانلود شد.'
+          : '✓ فایلِ نمونه دانلود شد. ردیف‌هایتان را در همان بنویسید و با «⬆ خواندن از فایل اکسل» برگردانید.');
+      } catch (e) {
+        console.error('[' + id + ']', e);
+        xsay('⚠️ ساختنِ فایل نشد.');
+      }
+    }
+
     function wire() {
       if (!wired) {
         if (!build()) return;
@@ -438,6 +552,19 @@ window.LEDGER = (function () {
 
         var f = $(P + '_q');
         if (f) f.addEventListener('input', function () { q = f.value; render(); });
+
+        var pick = $(P + '_xfile');
+        var xb = $(P + '_xin');
+        if (xb && pick) xb.addEventListener('click', function () { pick.click(); });
+        if (pick) pick.addEventListener('change', function () {
+          var file = pick.files && pick.files[0];
+          pick.value = '';
+          fromFile(file);
+        });
+        var xo = $(P + '_xout');
+        if (xo) xo.addEventListener('click', function () { toFile(true); });
+        var xs = $(P + '_xsamp');
+        if (xs) xs.addEventListener('click', function () { toFile(false); });
 
         wired = true;
       }

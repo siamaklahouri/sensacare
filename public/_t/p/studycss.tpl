@@ -50,6 +50,34 @@
   .st-when{ font-size:12.5px; font-weight:700; color:var(--ink); letter-spacing:.3px; }
   .st-len{ font-size:10.5px; color:var(--ink-faint); padding-inline-start:3px; }
 
+  /* سرستونِ هر روز در نمای هفتگی: نامِ روز و شمارهٔ همان تاریخ.
+     دکمه است، چون زدنش همان روز را باز می‌کند. */
+  .st-dayh{
+    display:flex; flex-direction:column; align-items:center; gap:1px; width:100%;
+    font-family:inherit; cursor:pointer; padding:4px 2px; border-radius:9px;
+    border:1px solid transparent; background:transparent; color:inherit;
+  }
+  .st-dayh:hover{ background:var(--brass-bg); border-color:var(--brass); }
+  .st-dayh:focus-visible{ outline:2px solid var(--brass); outline-offset:1px; }
+  .st-dn{ font-size:12px; font-weight:700; }
+  .st-dd{ font-size:10.5px; color:var(--ink-faint); }
+  .st-dayh.is-today{ background:var(--brass-bg); border-color:var(--brass); }
+  .st-dayh.is-today .st-dd{ color:var(--brass-deep, var(--brass)); font-weight:700; }
+
+  /* خانهٔ هفتگی: درس، و تیکِ همان روز گوشه‌اش */
+  .st-cell{ display:flex; align-items:center; gap:3px; }
+  .st-cell .st-in{ flex:1 1 auto; min-width:0; }
+  .st-tick{
+    flex:0 0 auto; width:21px; height:21px; border-radius:7px; cursor:pointer;
+    font-family:inherit; font-size:11px; line-height:1;
+    border:1.5px solid var(--card-border); background:var(--white); color:var(--ink-faint);
+  }
+  .st-tick:hover{ border-color:var(--brass); color:var(--brass); }
+  .st-tick:focus-visible{ outline:2px solid var(--brass); outline-offset:1px; }
+  .st-tick.is-on{ background:#1E7A4A; border-color:#1E7A4A; color:#fff; font-weight:700; }
+  td.is-done{ background:#E3EFE7; }
+  [data-theme="dark"] td.is-done{ background:rgba(30,122,74,.18); }
+
   .st-sj{ font-size:13px; font-weight:700; color:var(--ink); }
   .st-once{
     font-size:10px; color:var(--ink-faint); border:1px solid var(--card-border);

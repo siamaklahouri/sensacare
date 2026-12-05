@@ -166,6 +166,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 {{PART:ibancss}}
 {{PART:ledgercss}}
 {{PART:studycss}}
+{{PART:timepickcss}}
 {{PART:datepickcss}}
 {{PART:daycalcss}}
   .mpop-carry{
@@ -4503,6 +4504,7 @@ window.SEARCH_MAP = [
 {{PART:zipperjs}}
 {{PART:ledger}}
 {{PART:ledgers}}
+{{PART:timepick}}
 {{PART:study}}
 
 /* ---------------- جابه‌جاییِ ردیف‌ها ----------------

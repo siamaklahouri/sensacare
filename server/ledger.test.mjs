@@ -219,6 +219,85 @@ t((await lefts()).some(v => en(v).indexOf('200 روز مانده') >= 0),
 t(await p.evaluate(() => !document.querySelector('#lg_vpn .lg-left.is-soon,#lg_vpn .lg-left.is-over')),
   'و وقتی هنوز خیلی مانده، نه زرد می‌شود نه قرمز');
 
+console.log('\n===== اکسل: خروجی بگیر، ویرایش کن، برگردان =====');
+{
+  const bar = await p.evaluate(() => {
+    const b = document.querySelector('#lg_vpn .lg-xbar');
+    return b ? { feat: b.getAttribute('data-feat'),
+                 btns: [].slice.call(b.querySelectorAll('button')).map(x => x.textContent.trim()) }
+             : null;
+  });
+  t(!!bar, 'نوارِ اکسل در بخشِ وی‌پی‌ان هست');
+  t(bar && bar.feat === 'xlsx',
+    'و زیرِ همان کلیدِ «خواندن از اکسل»ِ پنلِ ادمین است — ادمین می‌تواند ببندد', bar && bar.feat);
+  t(bar && bar.btns.length === 3, 'سه دکمه: خواندن، خروجی، نمونه', bar && bar.btns.join(' | '));
+
+  /* خروجی: به‌جای دانلودِ واقعی، خودِ چیزی را می‌سنجیم که به کتابخانه
+     داده می‌شود — سرستون‌ها و ردیف‌ها. */
+  /* کتابخانه را خودمان زودتر بار می‌کنیم تا جای مسابقه نماند، بعد
+     writeFile را می‌گیریم: دانلودِ واقعی در آزمون چیزی ثابت نمی‌کند،
+     آن‌چه مهم است همان است که به کتابخانه می‌رسد. */
+  t(await p.evaluate(async () => !!(await ensureXlsxLib())),
+    'کتابخانهٔ اکسل بار می‌شود');
+  await p.evaluate(() => {
+    window.__xl = null;
+    const real = XLSX.writeFile;
+    XLSX.writeFile = function (wb, name) {
+      const sh = wb.Sheets[wb.SheetNames[0]];
+      window.__xl = { name: name, sheet: wb.SheetNames[0],
+                      aoa: XLSX.utils.sheet_to_json(sh, { header: 1 }) };
+      void real;
+    };
+  });
+  await p.click('#lg_vpn_xout');
+  await p.waitForTimeout(1500);
+  const xl = await p.evaluate(() => window.__xl);
+  t(!!xl, 'دکمهٔ «خروجیِ اکسل» فایل می‌سازد', xl ? xl.name : 'نساخت');
+  t(xl && /\.xlsx$/.test(xl.name) && /وی‌پی‌ان/.test(xl.name),
+    'و نامش فارسی و با پسوندِ درست است', xl && xl.name);
+  const want = WANT.vpn.join('|');
+  t(xl && xl.aoa[0].join('|') === want, 'سرستونِ فایل همان ستون‌های جدول است',
+    xl ? xl.aoa[0].join(' | ') : '-');
+  const nRows = await p.evaluate(() => state.vpns.length);
+  t(xl && xl.aoa.length === nRows + 1, 'و همهٔ ردیف‌ها در آن هستند',
+    (xl ? xl.aoa.length - 1 : 0) + ' از ' + nRows);
+
+  /* خواندن: یک فایلِ csv با همان سرستون‌ها — همان چیزی که از
+     «خروجی» بیرون می‌آید. */
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = mkdtempSync(join(tmpdir(), 'vpn-'));
+  const file = join(dir, 'vpns.csv');
+  writeFileSync(file, '\ufeff' + [
+    WANT.vpn.join(','),
+    ['شعبهٔ اصفهان', 'IPsec', '81.0.0.0', 'isf-gw', 'شعبهٔ اصفهان', 'اصفهان', '', 'فعال'].join(','),
+    ['خطِ انبار', 'PPTP', 'wh.company.ir', 'wh', 'انبار', 'کرج', '', 'غیرفعال'].join(',')
+  ].join('\n'), 'utf8');
+
+  const before = await p.evaluate(() => state.vpns.length);
+  await p.setInputFiles('#lg_vpn_xfile', file);
+  await p.waitForTimeout(2600);
+  const after = await p.evaluate(() => state.vpns.length);
+  t(after === before + 2, 'خواندن از اکسل دو ردیف اضافه کرد',
+    before + ' → ' + after);
+  t(await p.evaluate(() => state.vpns.some(v => v.name === 'شعبهٔ اصفهان' && v.kind === 'IPsec')),
+    'و ستون‌ها سرِ جای خودشان نشستند');
+  t(/اضافه شد/.test(await p.evaluate(() => document.getElementById('lg_vpn_xst').textContent)),
+    'و می‌گوید چند تا آمد',
+    (await p.evaluate(() => document.getElementById('lg_vpn_xst').textContent)).trim().slice(0, 70));
+
+  /* همان فایل، بارِ دوم: نباید چیزی دو برابر شود. */
+  await p.setInputFiles('#lg_vpn_xfile', file);
+  await p.waitForTimeout(2600);
+  t(await p.evaluate(() => state.vpns.length) === after,
+    'و خواندنِ دوبارهٔ همان فایل، فهرست را دو برابر نمی‌کند',
+    String(await p.evaluate(() => state.vpns.length)));
+  t(/تکراری/.test(await p.evaluate(() => document.getElementById('lg_vpn_xst').textContent)),
+    'و خودش می‌گوید تکراری‌ها رد شدند');
+  rmSync(dir, { recursive: true, force: true });
+}
+
 console.log('\n===== جست‌وجوی سراسری این‌ها را می‌بیند =====');
 /* جست‌وجوی سراسری از SEARCH_STATE می‌خواند. اگر کلیدِ یک دفتر آن‌جا
    نباشد، ردیف‌هایش در جست‌وجو پیدا نمی‌شوند — و این دقیقاً همان

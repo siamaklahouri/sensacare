@@ -36,9 +36,14 @@ console.log('===== هفتگی: قالبِ هفته =====');
 await go('week');
 t(await p.evaluate(() => !!document.getElementById('stBody')), 'بخش روی صفحه هست');
 const heads = await p.evaluate(() =>
-  [].slice.call(document.querySelectorAll('#stBody thead th')).map(h => h.textContent.trim()));
-t(heads.slice(1, 8).join('|') === 'شنبه|یک‌شنبه|دوشنبه|سه‌شنبه|چهارشنبه|پنج‌شنبه|جمعه',
+  [].slice.call(document.querySelectorAll('#stBody thead .st-dn')).map(h => h.textContent.trim()));
+t(heads.join('|') === 'شنبه|یک‌شنبه|دوشنبه|سه‌شنبه|چهارشنبه|پنج‌شنبه|جمعه',
   'هفت روزِ هفته، از شنبه', heads.join(' | '));
+/* سرستون فقط نامِ روز نیست؛ تاریخِ همان روزِ همین هفته را هم دارد —
+   وگرنه «هفتگی» یک قالبِ معلق است و به هیچ روزی وصل نیست. */
+const dnums = await p.evaluate(() =>
+  [].slice.call(document.querySelectorAll('#stBody thead .st-dd')).map(h => h.textContent.trim()));
+t(dnums.filter(Boolean).length === 7, 'و زیرِ هر روز، تاریخِ همان روزِ این هفته', dnums.join('، '));
 
 await p.click('#stSeed');
 await p.waitForTimeout(400);
@@ -218,6 +223,130 @@ t(!!target, 'روزی با برنامه در تقویم هست', target);
 t(await p.evaluate(() => (document.getElementById('stDate') || {}).value) === target,
   'و زدنش زبانهٔ روزانه را روی همان تاریخ باز می‌کند',
   await p.evaluate(() => (document.getElementById('stDate') || {}).value));
+
+console.log('\n===== سه نما به هم وصل‌اند =====');
+/* همان تیکی که در روزانه خورد، باید در هفتگی هم دیده شود — و
+   برعکس. اگر هر نما دادهٔ خودش را داشته باشد، «برنامه» سه تکه است
+   نه یکی. */
+await go('week');
+await p.evaluate(k => {
+  /* هفته را می‌بریم روی همان شنبه‌ای که تیک خورده بود */
+  const el = document.getElementById('stDate');
+  void el;
+}, satKey);
+{
+  /* از روزانه برویم به هفتهٔ همان روز */
+  await go('day');
+  await p.evaluate(v => {
+    const el = document.getElementById('stDate');
+    el.value = v;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }, satKey);
+  await p.waitForTimeout(400);
+  await p.click('#stGoWeek');
+  await p.waitForTimeout(450);
+  t(await p.evaluate(() => !!document.querySelector('#stBody .st-dayh')),
+    'دکمهٔ «هفتهٔ این روز» نمای هفتگی را باز می‌کند');
+  const on = await p.evaluate(() => document.querySelectorAll('#stBody .st-tick.is-on').length);
+  t(on === 1, 'و تیکی که در روزانه خورده بود، این‌جا هم روشن است', String(on));
+
+  /* حالا از هفتگی تیک می‌زنیم و در روزانه می‌بینیمش */
+  const picked = await p.evaluate(() => {
+    const b = [].slice.call(document.querySelectorAll('#stBody .st-tick:not(.is-on)'))[0];
+    if (!b) return null;
+    const k = b.getAttribute('data-stk').split('|');
+    b.click();
+    return { day: k[0], slot: k[1] };
+  });
+  await p.waitForTimeout(400);
+  t(!!picked, 'یک خانهٔ تیک‌نخورده در هفتگی هست');
+  t(await p.evaluate(a => !!((state.study.log[a.day] || {})[a.slot] || {}).d, picked),
+    'تیکِ هفتگی در همان دادهٔ روزانه می‌نشیند');
+  await p.evaluate(v => {
+    const el = document.querySelector('[data-st-tab="day"]');
+    el.click();
+  });
+  await p.waitForTimeout(300);
+  await p.evaluate(v => {
+    const el = document.getElementById('stDate');
+    el.value = v;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }, picked.day);
+  await p.waitForTimeout(450);
+  t(await p.evaluate(() => document.querySelectorAll('#stBody tbody input[type=checkbox]:checked').length) >= 1,
+    'و در نمای روزانهٔ همان روز، تیک‌خورده دیده می‌شود');
+}
+
+console.log('\n===== رفتن بینِ هفته‌ها، و سرستونی که روز را باز می‌کند =====');
+await go('week');
+await p.click('#stWNow');
+await p.waitForTimeout(400);
+const thisWeek = await p.evaluate(() =>
+  [].slice.call(document.querySelectorAll('#stBody thead .st-dd')).map(x => x.textContent.trim()).join(','));
+await p.click('#stWNext');
+await p.waitForTimeout(400);
+const nextWeek = await p.evaluate(() =>
+  [].slice.call(document.querySelectorAll('#stBody thead .st-dd')).map(x => x.textContent.trim()).join(','));
+t(thisWeek !== nextWeek, '«هفتهٔ بعد» هفتهٔ دیگری را نشان می‌دهد',
+  thisWeek + '  →  ' + nextWeek);
+await p.click('#stWPrev');
+await p.waitForTimeout(400);
+t(await p.evaluate(() =>
+  [].slice.call(document.querySelectorAll('#stBody thead .st-dd')).map(x => x.textContent.trim()).join(',')) === thisWeek,
+  'و «هفتهٔ قبل» برمی‌گردد سرِ جایش');
+
+const goneTo = await p.evaluate(() => {
+  const b = document.querySelector('#stBody thead .st-dayh[data-sgo]');
+  const k = b.getAttribute('data-sgo');
+  b.click();
+  return k;
+});
+await p.waitForTimeout(450);
+t(await p.evaluate(() => (document.getElementById('stDate') || {}).value) === goneTo,
+  'زدنِ نامِ یک روز، همان روز را در نمای روزانه باز می‌کند', goneTo);
+
+console.log('\n===== ساعت: هم با انتخاب، هم با تایپ =====');
+await go('week');
+{
+  const box = '#stBody tbody tr:first-child input[data-sw="from"]';
+  await p.fill(box, '');
+  await p.type(box, '830');
+  await p.waitForTimeout(250);
+  t(await p.evaluate(s2 => document.querySelector(s2).value, box) === '۰۸:۳۰',
+    'نوشتنِ «۸۳۰» خودش می‌شود «۰۸:۳۰»',
+    await p.evaluate(s2 => document.querySelector(s2).value, box));
+
+  await p.fill(box, '');
+  await p.type(box, '16');
+  await p.evaluate(s2 => document.querySelector(s2).blur(), box);
+  await p.waitForTimeout(350);
+  t(await p.evaluate(s2 => document.querySelector(s2).value, box) === '۱۶:۰۰',
+    'و «۱۶» می‌شود «۱۶:۰۰»',
+    await p.evaluate(s2 => document.querySelector(s2).value, box));
+
+  /* پنجرهٔ انتخاب */
+  await p.click(box);
+  await p.waitForTimeout(350);
+  t(await p.evaluate(() => {
+    const el = document.querySelector('.tp-pop');
+    return !!el && !el.hidden;
+  }), 'زدنِ خانهٔ ساعت، ساعت‌چین را باز می‌کند');
+  t(await p.evaluate(() => document.querySelectorAll('.tp-pop [data-th]').length) === 24 &&
+    await p.evaluate(() => document.querySelectorAll('.tp-pop [data-tm]').length) === 12,
+    'بیست‌وچهار ساعت و دوازده دقیقهٔ پنج‌تاپنج‌تا');
+  await p.evaluate(() => {
+    document.querySelector('.tp-pop [data-th="9"]').click();
+    document.querySelector('.tp-pop [data-tm="45"]').click();
+  });
+  await p.waitForTimeout(400);
+  t(await p.evaluate(s2 => document.querySelector(s2).value, box) === '۰۹:۴۵',
+    'و انتخابِ ساعت و دقیقه در خانه می‌نشیند',
+    await p.evaluate(s2 => document.querySelector(s2).value, box));
+  t(await p.evaluate(() => (document.querySelector('.tp-pop') || {}).hidden) === true,
+    'و با انتخابِ دقیقه بسته می‌شود');
+  t(await p.evaluate(() => state.study.slots[0].from) === '۰۹:۴۵',
+    'و در داده هم ذخیره می‌شود');
+}
 
 console.log('\n===== ماندگاری روی سرور =====');
 await p.waitForTimeout(1300);
