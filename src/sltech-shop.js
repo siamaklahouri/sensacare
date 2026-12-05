@@ -13,7 +13,7 @@
    پرداختِ آنلاین عمداً نیست: درگاه می‌خواهد و نماد و قرارداد، و تا
    آن روز کارت‌به‌کارت همان کاری را می‌کند که لازم است. */
 
-import { getSetting, all, one, run } from './kartabl.js';
+import { getSetting, all, one, run, VIEWS } from './kartabl.js';
 import { toAdmin, slContact, slSend, SL_PF } from './sltech-bot.js';
 import { JOBS } from './kartabl-jobs.js';
 import { PRESET_LABEL } from './sections.js';
@@ -25,16 +25,22 @@ const KINDS = { gen: 'عمومی', it: 'مدیر IT', fin: 'مالی' };
    شغل‌ها هست و رایگان است؛ «گزارش‌ساز» نیست، پس اضافه حساب می‌شود. */
 export const FREE_VIEWS = ['datetools'];
 
-/* نامِ فارسیِ بخش‌ها، برای فاکتور و پیامِ مدیر. */
-export const VIEW_LABEL = {
-  servers: 'سرورها و بکاپ', companies: 'شرکت‌ها', mvpn: 'سرویس MVPN',
-  datetools: 'تبدیل', report: 'گزارش‌ساز',
-  invoices: 'سررسید اسناد دریافتنی', payables: 'بدهی‌ها و پرداخت‌ها',
-  payablenotes: 'اسناد پرداختنی', receivablenotes: 'اسناد دریافتنی',
-  expenses: 'منابع و مصارف', bank: 'حساب‌های بانکی',
-  budget: 'بودجه‌بندی ماهانه', parties: 'طرف‌حساب‌ها'
-};
+/* نامِ فارسیِ بخش‌ها، برای صفحهٔ خرید و فاکتور و پیامِ مدیر.
+
+   این فهرست دستی نوشته نمی‌شود: از VIEWS خوانده می‌شود، یعنی همان
+   جایی که نامِ بخش‌ها در خودِ کارتابل از آن می‌آید. تا دیروز دستی
+   بود و چند جا از هم جدا افتاده بودند — صفحهٔ خرید «تأمین‌کنندگان»
+   می‌گفت و کارتابل «تأمین‌کننده‌ها»، «تجهیزات و دارایی‌ها» در برابر
+   «دارایی‌ها و امانت». کسی که فاکتور را با صفحهٔ کارتابل مقایسه
+   می‌کند، نمی‌فهمد همان است یا چیزِ دیگری.
+
+   الگوهای بخشِ مشترک اول می‌نشینند و بعد خودِ کارتابل رویشان:
+   شناسه‌ای که هر دو جا هست، نامِ کارتابل را می‌گیرد. */
+export const VIEW_LABEL = {};
 Object.assign(VIEW_LABEL, PRESET_LABEL);
+for (const list of Object.values(VIEWS || {}))
+  for (const v of (list || []))
+    if (v && v.id) VIEW_LABEL[v.id] = v.label;
 const viewName = v => VIEW_LABEL[v] || v;
 
 /* شمارهٔ فاکتور: کوتاه و بی‌ابهام. حرف‌های هم‌شکل (I, O, ۰, ۱) نیستند

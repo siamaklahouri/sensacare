@@ -64,6 +64,27 @@ t(!itv.includes('report') && !itv.includes('datetools'),
     'و جدولِ خودِ کارتابل است، پس نوشته هم می‌شود');
 }
 
+/* دفترهای تازه. بخشی که ساخته شود ولی در این فهرست نیاید، در پنل
+   اصلاً نمی‌شود اشتراکش گذاشت — و کسی هم خبردار نمی‌شود چرا. یک بار
+   همین شد: «وی‌پی‌ان» ساخته شد و شیر کردنش نبود. */
+{
+  const it = shareableFor('it', []).map(v => v.id);
+  const fin = shareableFor('fin', []).map(v => v.id);
+  t(it.includes('vpn'), 'وی‌پی‌ان‌های سازمان اشتراکی می‌شود', it.join('، '));
+  t(!fin.includes('vpn'), 'و فقط در قالبِ فنی — در مالی اصلاً این بخش نیست');
+  for (const v of ['contracts', 'vendors', 'assets', 'meetings', 'training', 'feedback'])
+    t(it.includes(v) && fin.includes(v), 'دفترِ «' + v + '» در هر دو قالب اشتراکی می‌شود');
+  /* نامِ کلیدِ اشتراک باید همان شناسهٔ نما باشد، وگرنه «بسته است»
+     درست سنجیده نمی‌شود. */
+  t(shareableFor('it', ['view:vpn']).find(v => v.id === 'vpn').shut === true,
+    'و بستنش در پنل درست نشان داده می‌شود');
+  t(specOf('vpn').src === 'state' && specOf('vpn').path === 'vpns',
+    'و داده‌اش همان آرایهٔ خودِ کارتابل است، پس نوشته هم می‌شود',
+    specOf('vpn').src + '/' + specOf('vpn').path);
+  t(specOf('vpn').cols.every(c => !/رمز|password/i.test(c.t)),
+    'و هیچ ستونِ رمزی با خودش نمی‌برد');
+}
+
 console.log('\n===== گروه و اشتراک =====');
 const g = await saveOrg(env, { name: 'فنی', members: ['ali', 'naz'] }, SLUGS);
 t(g.ok, 'گروهِ فنی ساخته شد', g.error || g.id);

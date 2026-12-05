@@ -282,6 +282,116 @@ export const SHAREABLE = {
       { k: 'note',      t: 'یادداشت',      kind: 'text' },
       { k: 'enteredBy', t: 'واردکننده',    kind: 'text' }
     ]
+  },
+
+  /* --- دفترهای مشترکِ هر دو قالب ---
+     هر هفت‌تا یک موتور دارند (public/_t/p/ledger.tpl) و داده‌شان یک
+     آرایهٔ ساده در state است، پس اشتراکشان همان قاعدهٔ سیستم‌ها و
+     رانبوک‌هاست. کلیدِ این‌ها عمداً همان شناسهٔ نماست («vpn» نه
+     «vpns»)، چون shareableFor همین را با فهرستِ بسته‌ها می‌سنجد. */
+  vpn: {
+    kinds: ['it', 'gen'], label: 'وی‌پی‌ان‌های سازمان', icon: '🔐',
+    src: 'state', path: 'vpns',
+    cols: [
+      { k: 'name', t: 'نام یا کاربرد', kind: 'text' },
+      { k: 'kind', t: 'نوع',           kind: 'pick',
+        opts: ['IPsec', 'L2TP/IPsec', 'OpenVPN', 'WireGuard', 'SSL-VPN',
+               'AnyConnect', 'SSTP', 'PPTP', 'دیگر'] },
+      { k: 'host', t: 'سرور یا دامنه', kind: 'text' },
+      { k: 'user', t: 'کاربر',         kind: 'text' },
+      { k: 'who',  t: 'برای کی',       kind: 'text' },
+      { k: 'co',   t: 'شرکت یا شعبه',  kind: 'text' },
+      { k: 'to',   t: 'انقضا',         kind: 'date' },
+      { k: 'st',   t: 'وضعیت',         kind: 'pick', opts: ['فعال', 'غیرفعال', 'آزمایشی'] }
+    ]
+  },
+
+  contracts: {
+    kinds: ['it', 'fin', 'gen'], label: 'قراردادها', icon: '📑',
+    src: 'state', path: 'contracts',
+    cols: [
+      { k: 'party',  t: 'طرفِ قرارداد', kind: 'text' },
+      { k: 'subj',   t: 'موضوع',        kind: 'text' },
+      { k: 'no',     t: 'شماره',        kind: 'text' },
+      { k: 'amount', t: 'مبلغ',         kind: 'money' },
+      { k: 'st',     t: 'وضعیت',        kind: 'pick',
+        opts: ['جاری', 'در دستِ امضا', 'تمدید شده', 'پایان‌یافته', 'لغو شده'] },
+      { k: 'owner',  t: 'مسئول',        kind: 'text' }
+    ]
+  },
+
+  vendors: {
+    kinds: ['it', 'fin', 'gen'], label: 'تأمین‌کننده‌ها', icon: '🤝',
+    src: 'state', path: 'vendors',
+    cols: [
+      { k: 'name',    t: 'نام',       kind: 'text' },
+      { k: 'field',   t: 'زمینه',     kind: 'text' },
+      { k: 'contact', t: 'شخصِ رابط', kind: 'text' },
+      { k: 'tel',     t: 'تلفن',      kind: 'text' },
+      { k: 'email',   t: 'ایمیل',     kind: 'text' },
+      { k: 'city',    t: 'شهر',       kind: 'text' },
+      { k: 'grade',   t: 'درجه',      kind: 'pick', opts: ['الف', 'ب', 'ج'] },
+      { k: 'st',      t: 'وضعیت',     kind: 'pick', opts: ['فعال', 'آزمایشی', 'کنار گذاشته'] }
+    ]
+  },
+
+  assets: {
+    kinds: ['it', 'fin', 'gen'], label: 'دارایی‌ها و امانت', icon: '🧰',
+    src: 'state', path: 'assets',
+    cols: [
+      { k: 'item',   t: 'دارایی',      kind: 'text' },
+      { k: 'sn',     t: 'کد / سریال',  kind: 'text' },
+      { k: 'holder', t: 'دستِ کی',     kind: 'text' },
+      { k: 'dept',   t: 'واحد',        kind: 'text' },
+      { k: 'given',  t: 'تحویل',       kind: 'date' },
+      { k: 'back',   t: 'موعدِ تسویه', kind: 'date' },
+      { k: 'st',     t: 'وضعیت',       kind: 'pick',
+        opts: ['دستِ کاربر', 'در انبار', 'در تعمیر', 'مرجوع شد', 'از رده خارج'] }
+    ]
+  },
+
+  meetings: {
+    kinds: ['it', 'fin', 'gen'], label: 'جلسات و صورت‌جلسه', icon: '🗣',
+    src: 'state', path: 'meetings',
+    cols: [
+      { k: 'subj',  t: 'موضوع',        kind: 'text' },
+      { k: 'date',  t: 'تاریخ',        kind: 'date' },
+      { k: 'time',  t: 'ساعت',         kind: 'text' },
+      { k: 'who',   t: 'حاضران',       kind: 'text' },
+      { k: 'owner', t: 'پیگیری با',    kind: 'text' },
+      { k: 'due',   t: 'موعدِ پیگیری', kind: 'date' },
+      { k: 'st',    t: 'وضعیت',        kind: 'pick', opts: ['در پیش', 'برگزار شد', 'لغو شد'] }
+    ]
+  },
+
+  training: {
+    kinds: ['it', 'fin', 'gen'], label: 'آموزش', icon: '🎓',
+    src: 'state', path: 'training',
+    cols: [
+      { k: 'title', t: 'دوره',          kind: 'text' },
+      { k: 'by',    t: 'مدرس یا مرجع',  kind: 'text' },
+      { k: 'who',   t: 'شرکت‌کننده',   kind: 'text' },
+      { k: 'date',  t: 'تاریخ',         kind: 'date' },
+      { k: 'hrs',   t: 'ساعت',          kind: 'num' },
+      { k: 'st',    t: 'وضعیت',         kind: 'pick',
+        opts: ['برنامه‌ریزی‌شده', 'برگزار شد', 'لغو شد'] },
+      { k: 'cert',  t: 'گواهی',         kind: 'pick', opts: ['دارد', 'ندارد'] }
+    ]
+  },
+
+  feedback: {
+    kinds: ['it', 'fin', 'gen'], label: 'بازخوردها', icon: '💬',
+    src: 'state', path: 'feedback',
+    cols: [
+      { k: 'from',  t: 'از طرفِ', kind: 'text' },
+      { k: 'cat',   t: 'دسته',    kind: 'pick',
+        opts: ['شکایت', 'پیشنهاد', 'تشکر', 'گزارشِ خطا'] },
+      { k: 'subj',  t: 'موضوع',   kind: 'text' },
+      { k: 'date',  t: 'تاریخ',   kind: 'date' },
+      { k: 'pr',    t: 'اولویت',  kind: 'pick', opts: ['بالا', 'متوسط', 'پایین'] },
+      { k: 'st',    t: 'وضعیت',   kind: 'pick', opts: ['باز', 'در بررسی', 'بسته'] },
+      { k: 'owner', t: 'مسئول',   kind: 'text' }
+    ]
   }
 };
 
