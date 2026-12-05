@@ -102,5 +102,43 @@ t(r4.status === 200 && (offList(await page()) || []).includes('view:mvpn'),
 await put({ views: keep.views });
 t(!(offList(await page()) || []).includes('view:mvpn'), 'و باز کردنش همان‌جا برمی‌گردد');
 
+/* ---------- آن‌چه فروخته می‌شود، باید وجود داشته باشد ----------
+   یک بار شش بخش در فهرستِ شغل‌ها وعده داده شده بود و صفحهٔ فروش هم
+   اجازه می‌داد سفارش داده شوند، ولی هیچ‌کدام بخشی در قالب نداشتند —
+   خریدار می‌توانست «قراردادها» را بخرد و هیچ نگیرد. این‌جا همان را
+   می‌گیرد، برای هر شغل و هر بخش. */
+console.log('\n===== هر بخشِ قابلِ سفارش، واقعاً هست =====');
+{
+  const { JOBS } = await import('../src/kartabl-jobs.js');
+  const { VIEWS } = await import('../src/kartabl.js');
+  const { VIEW_LABEL } = await import('../src/sltech-shop.js');
+  const miss = [];
+  for (const [id, j] of Object.entries(JOBS)) {
+    const kind = j.kind === 'it' ? 'it' : j.kind === 'fin' ? 'fin' : 'gen';
+    const have = new Set((VIEWS[kind] || []).map(v => v.id));
+    for (const v of [...(j.views || []), ...(j.extras || [])])
+      if (!have.has(v)) miss.push(id + '/' + v);
+  }
+  t(miss.length === 0, 'هیچ شغلی بخشی را پیشنهاد نمی‌دهد که در قالبش نباشد',
+    miss.length ? miss.join('، ') : 'پاک');
+
+  const noName = [];
+  for (const list of Object.values(VIEWS))
+    for (const v of list) if (!VIEW_LABEL[v.id]) noName.push(v.id);
+  t(noName.length === 0, 'و هر بخش نامِ فارسی دارد — نه شناسهٔ خام در فاکتور',
+    noName.length ? noName.join('، ') : 'همه');
+
+  /* تصمیمِ خودِ صاحبِ کارتابل: وی‌پی‌ان فروختنی است، برنامهٔ درسی نه. */
+  const sold = new Set();
+  Object.values(JOBS).forEach(j =>
+    [...(j.views || []), ...(j.extras || [])].forEach(v => sold.add(v)));
+  t(sold.has('vpn'), 'وی‌پی‌ان‌های سازمان قابلِ سفارش است',
+    Object.entries(JOBS).filter(([, j]) =>
+      [...(j.views || []), ...(j.extras || [])].includes('vpn'))
+      .map(([, j]) => j.label).join(' / '));
+  t(!sold.has('study'),
+    'و برنامهٔ درسی فروخته نمی‌شود — فقط با تیکِ ادمین داده می‌شود');
+}
+
 console.log('\n' + (bad ? 'BAD ' + bad : 'همه درست') + '  (' + ok + ' تا درست)');
 process.exit(bad ? 1 : 0);

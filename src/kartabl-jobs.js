@@ -149,7 +149,7 @@ export const JOBS = {
     icon: '🛠️',
     kind: 'gen',
     views: ['servers', 'companies', 'mvpn', 'datetools', 'report'],
-    extras: ['assets', 'feedback', 'vendors'],
+    extras: ['assets', 'feedback', 'vendors', 'vpn'],
     categories: ['تیکت‌ها', 'تماس و پیگیری', 'نصب و راه‌اندازی', 'آموزش کاربر',
                  'مستندسازی', 'گزارش و کیفیت', 'سایر'],
     tasks: [
@@ -422,7 +422,7 @@ export const JOBS = {
     icon: '🖥️',
     kind: 'gen',
     views: ['servers', 'companies', 'mvpn', 'datetools', 'report'],
-    extras: ['assets', 'vendors', 'contracts'],
+    extras: ['assets', 'vendors', 'contracts', 'vpn'],
     categories: ['سرور و شبکه', 'پشتیبان‌گیری', 'امنیت', 'کاربران و دسترسی',
                  'تجهیزات', 'قراردادها و سرویس', 'سایر'],
     tasks: [
