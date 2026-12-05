@@ -78,8 +78,15 @@
     var b = bar && bar.querySelector(".nav-toggle");
     var on = bar && bar.querySelector(".navbtn.active");
     if (!b) return;
+    /* آیکن‌های نوار حالا SVGاند، نه شکلک. کپیِ textContent از یک SVG
+       رشتهٔ خالی می‌دهد، پس دکمهٔ منو بی‌نشانه می‌ماند — خودِ گره
+       کپی می‌شود. */
     var ic = on && on.querySelector(".ic");
-    b.querySelector(".ic").textContent = ic ? ic.textContent.trim() : "☰";
+    var slot = b.querySelector(".ic");
+    slot.textContent = "";
+    if (ic && ic.tagName && ic.tagName.toLowerCase() === "svg")
+      slot.appendChild(ic.cloneNode(true));
+    else slot.textContent = ic ? ic.textContent.trim() : "☰";
     /* نامِ دکمه از خودِ دکمهٔ بخش درمی‌آید، منهای نشانه‌اش — تا اگر
        فردا بخشی اضافه شد، این‌جا چیزی لازم نباشد. */
     var t = on ? on.textContent.replace(ic ? ic.textContent : "", "").trim() : "بخش‌ها";

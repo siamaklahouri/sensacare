@@ -83,6 +83,9 @@ import p_studycss from '../public/_t/p/studycss.tpl';
 import p_studyview from '../public/_t/p/studyview.tpl';
 import p_timepick from '../public/_t/p/timepick.tpl';
 import p_timepickcss from '../public/_t/p/timepickcss.tpl';
+import p_navicons from '../public/_t/p/navicons.tpl';
+import p_navgrp from '../public/_t/p/navgrp.tpl';
+import p_navgrpcss from '../public/_t/p/navgrpcss.tpl';
 import p_subnet from '../public/_t/p/subnet.tpl';
 import p_subnetcss from '../public/_t/p/subnetcss.tpl';
 import p_health from '../public/_t/p/health.tpl';
@@ -238,6 +241,9 @@ export const PARTS = new Map([
   ['studyview', p_studyview],
   ['timepick', p_timepick],
   ['timepickcss', p_timepickcss],
+  ['navicons', p_navicons],
+  ['navgrp', p_navgrp],
+  ['navgrpcss', p_navgrpcss],
   ['subnet', p_subnet],
   ['subnetcss', p_subnetcss],
   ['health', p_health],

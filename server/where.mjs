@@ -72,3 +72,19 @@ export async function signIn(page, url, api, pass) {
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForTimeout(2200);
 }
+
+/* نوارِ کنار گروه دارد و پیش‌فرض بیشترشان بسته‌اند. آزمونی که
+   «دیده می‌شود یا نه» را می‌سنجد، یا می‌خواهد روی دکمه‌ای واقعاً
+   کلیک کند، اول باید همه را باز کند — وگرنه دارد بسته بودنِ گروه را
+   می‌سنجد، نه چیزی که دنبالش است. */
+export async function openNavGroups(page) {
+  await page.evaluate(() => {
+    document.querySelectorAll('.nav-grp').forEach(g => {
+      if (!g.classList.contains('is-open')) {
+        const h = g.querySelector('.nav-ghead');
+        if (h) h.click();
+      }
+    });
+  });
+  await page.waitForTimeout(250);
+}

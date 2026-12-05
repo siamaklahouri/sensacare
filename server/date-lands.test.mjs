@@ -10,7 +10,7 @@
    از تقویم انتخاب، و بعد دیدن اینکه تاریخ هم روی صفحه مانده هم در
    ردیفِ ساخته‌شده نشسته. */
 import { launch } from './pw.mjs';
-import { FIN } from './where.mjs';
+import { FIN, openNavGroups } from './where.mjs';
 let ok = 0, bad = 0;
 const t = (c, m, d) => { console.log((c ? '   ok  ' : '   BAD ') + ' ' + m + (d !== undefined ? '  — ' + d : '')); c ? ok++ : bad++; };
 const b = await launch();
@@ -22,6 +22,9 @@ await p.waitForTimeout(1600);
 await p.evaluate(() => { const g = document.getElementById('gateScreen'); if (g) { g.hidden = true; g.innerHTML = ''; } });
 await p.waitForTimeout(400);
 
+/* نوارِ کنار گروه دارد و بیشترشان بسته‌اند؛ بی این، جارو فقط پنج
+   بخشِ «هر روز» را می‌بیند و آزمون می‌گوید «۰ جدولِ تاریخ‌دار». */
+await openNavGroups(p);
 const views = await p.evaluate(() => [...document.querySelectorAll('.navbtn')]
   .filter(x => x.offsetParent !== null).map(x => ({ v: x.getAttribute('data-view'), label: x.textContent.trim() })));
 

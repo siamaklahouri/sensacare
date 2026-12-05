@@ -15,7 +15,7 @@
    راست باشد، و روی هیچ‌کدام از چیزهای کفِ صفحه نیفتد: تهِ ستونِ
    بخش‌ها، دکمهٔ گفتگو، نوارِ پایینیِ حالتِ برنامه، نوارِ دمو. */
 import { launch } from './pw.mjs';
-import { IT, FIN, ADMIN, IT_API, IT_PASS, FIN_API, FIN_PASS, signIn } from './where.mjs';
+import { IT, FIN, ADMIN, IT_API, IT_PASS, FIN_API, FIN_PASS, signIn, openNavGroups } from './where.mjs';
 
 let ok = 0, bad = 0;
 const t = (c, m, d) => { console.log((c ? '   ok  ' : '   BAD ') + ' ' + m + (d !== undefined ? '  — ' + d : '')); c ? ok++ : bad++; };
@@ -144,6 +144,10 @@ console.log('— هست اگر و فقط اگر اسکرول باشد —');
 {
   let hid = 0, seen = 0, wrong = [];
   const views = ['dashboard', 'checklist', 'guide', 'datetools', 'settings'];
+  /* «راهنما»، «تبدیل» و «تنظیمات» زیرِ گروه‌های بستهٔ نوارند و
+     offsetParentشان null است؛ بی باز کردنِ گروه‌ها فقط دو تب سنجیده
+     می‌شد و آزمون خودش بی‌معنی می‌شد. */
+  await openNavGroups(p);
   for (const h of [950, 2600]) {
     await p.setViewportSize({ width: 1400, height: h });
     for (const v of views) {

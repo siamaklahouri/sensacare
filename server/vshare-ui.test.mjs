@@ -78,10 +78,17 @@ const firstVs = nav.findIndex(x => x.kind === 'btn' && String(x.view).indexOf('v
 t(orgIx >= 0 && orgIx < firstVs, 'سرفصلِ گروه بالای آن‌هاست',
   orgIx >= 0 ? nav[orgIx].text : 'سرفصلی نیامد');
 
-const ownIx = nav.map((x, i) => (x.kind === 'btn' && String(x.view).indexOf('vshare-') !== 0 ? i : -1))
-                 .filter(i => i >= 0);
-t(ownIx.length && Math.max(...ownIx.filter(i => i < firstVs)) < firstVs,
-  'و بخش‌های خودِ کاربر بالاترند');
+/* «بالاتر» یعنی روی صفحه بالاتر، نه همسایهٔ قبلی در DOM. بخش‌های
+   خودِ کاربر حالا داخلِ گروه‌های نوارند و فرزندِ مستقیمِ آن نیستند؛
+   آن‌چه مهم است جای دیده‌شدنشان است. */
+const ord = await p.evaluate(v => {
+  const own = document.querySelector('.navbtn[data-view="dashboard"]');
+  const vs = document.querySelector('.navbtn[data-view="' + v + '"]');
+  if (!own || !vs) return null;
+  return { own: Math.round(own.getBoundingClientRect().top),
+           vs: Math.round(vs.getBoundingClientRect().top) };
+}, (vsBtns[0] || {}).view);
+t(ord && ord.own < ord.vs, 'و بخش‌های خودِ کاربر بالاترند', JSON.stringify(ord));
 t(vsBtns.some(x => x.text.indexOf('سیامک') >= 0), 'نامِ صاحبِ بخش روی دکمه هست', vsBtns[0] && vsBtns[0].text);
 
 console.log('\n===== جدول =====');
@@ -224,7 +231,11 @@ console.log('\n===== نوارِ ابزارِ بخشِ اشتراکی =====');
 
   /* و یادش می‌ماند */
   await p.reload({ waitUntil: 'load' });
-  await p.waitForTimeout(3500);
+  /* بخشِ اشتراکی بعد از رسیدنِ پاسخِ سرور ساخته می‌شود، نه سرِ بارِ
+     صفحه. انتظارِ ثابت گاهی کوتاه می‌افتاد و آزمون روی «null.click»
+     می‌مرد — که ایرادِ آزمون بود، نه ایرادِ صفحه. */
+  await p.waitForSelector('[data-view="vshare-' + id + '"]', { timeout: 20000 });
+  await p.waitForTimeout(600);
   await p.evaluate(v => document.querySelector('[data-view="' + v + '"]').click(), 'vshare-' + id);
   await p.waitForTimeout(1500);
   const cols2 = await head();

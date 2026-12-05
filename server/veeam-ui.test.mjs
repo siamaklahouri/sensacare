@@ -105,11 +105,30 @@ await p.goto(BASE + PAGE, { waitUntil: 'networkidle' });
 await p.waitForTimeout(3000);
 
 console.log('===== نوار کنار =====');
+/* نوارِ کنار گروه دارد و «VeeamBackup» زیرِ «زیرساخت» است — پیش‌فرض
+   بسته. پس اول گروهش باز می‌شود؛ آن‌چه این آزمون می‌خواهد بداند این
+   است که دکمه هست و با باز شدنِ گروهش دیده می‌شود، نه این‌که همان
+   اولِ کار جلوِ چشم باشد. */
+const grpOpen = await p.evaluate(() => {
+  const x = document.querySelector('.navbtn[data-view="veeam"]');
+  if (!x) return false;
+  const g = x.closest('.nav-grp');
+  if (g && !g.classList.contains('is-open')) {
+    const h = g.querySelector('.nav-ghead');
+    if (h) h.click();
+  }
+  return true;
+});
+t(grpOpen, 'دکمهٔ VeeamBackup در نوار هست');
+await p.waitForTimeout(350);
 const btn = await p.evaluate(() => {
   const x = document.querySelector('.navbtn[data-view="veeam"]');
-  return x ? { text: x.textContent.trim(), shown: !!x.offsetParent } : null;
+  return x ? { text: x.textContent.trim(), shown: !!x.offsetParent,
+               grp: (x.closest('.nav-grp') || {}).getAttribute
+                 ? x.closest('.nav-grp').getAttribute('data-grp') : '' } : null;
 });
-t(btn && btn.shown, 'دکمهٔ VeeamBackup در نوار هست و دیده می‌شود', btn && btn.text);
+t(btn && btn.shown, 'و با باز شدنِ گروهش دیده می‌شود',
+  btn ? btn.text + ' — گروهِ ' + btn.grp : 'نیست');
 
 await p.evaluate(() => document.querySelector('.navbtn[data-view="veeam"]').click());
 await p.waitForTimeout(1500);

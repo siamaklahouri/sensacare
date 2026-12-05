@@ -126,10 +126,16 @@
     return v.indexOf("vshare-") === 0 || v.indexOf("shared-") === 0;
   }
 
+  /* دکمه‌های نوار حالا داخلِ گروه‌اند («.nav-grp > .nav-gbody»)، پس
+     خودِ دکمه فرزندِ مستقیمِ نوار نیست و insertBefore رویش خطا می‌دهد
+     — یک بار همین شد و بخش‌های اشتراکی اصلاً در نوار نیامدند.
+     این‌جا گروهِ همان دکمه برگردانده می‌شود، که فرزندِ مستقیم است.
+     بخش‌های تزریقی سرفصلِ خودشان را دارند و پیش از گروهِ «ابزار»
+     می‌نشینند. */
   function navAnchor(nav) {
     for (var i = 0; i < TOOL_VIEWS.length; i++) {
       var b = nav.querySelector('.navbtn[data-view="' + TOOL_VIEWS[i] + '"]');
-      if (b) return b;
+      if (b) return (b.closest && b.closest('.nav-grp')) || b;
     }
     return null;
   }

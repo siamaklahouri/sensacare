@@ -12,7 +12,7 @@
    می‌دهد که خودش گفته» — و این هیچ نیست. عددهای کارت‌ها هم همین‌جا
    جدا حساب می‌شوند. */
 import { launch, calm } from './pw.mjs';
-import { IT, FIN, IT_API, IT_PASS, FIN_API, FIN_PASS, signIn } from './where.mjs';
+import { IT, FIN, IT_API, IT_PASS, FIN_API, FIN_PASS, signIn, openNavGroups } from './where.mjs';
 
 const BASE = process.env.VS_BASE || 'http://127.0.0.1:8911';
 const AUSER = process.env.VS_ADMIN || 'admin';
@@ -345,6 +345,7 @@ console.log('\n===== ادمین می‌تواند بدهد یا پس بگیرد 
 
   await p.goto(IT, { waitUntil: 'networkidle' });
   await p.waitForTimeout(2000);
+  await openNavGroups(p);
   const gone = await p.evaluate(() => {
     const nav = document.querySelector('.nav-list .navbtn[data-view="contracts"]');
     const sec = document.getElementById('view-contracts');
@@ -359,6 +360,7 @@ console.log('\n===== ادمین می‌تواند بدهد یا پس بگیرد 
   t(r2.status === 200, 'و دوباره دادنش هم کار می‌کند', 'HTTP ' + r2.status);
   await p.goto(IT, { waitUntil: 'networkidle' });
   await p.waitForTimeout(2000);
+  await openNavGroups(p);
   t(await p.evaluate(() => {
     const el = document.querySelector('.nav-list .navbtn[data-view="contracts"]');
     return !!(el && el.offsetParent !== null);

@@ -823,6 +823,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 {{PART:convertcss}}
 
 {{PART:navcss}}
+{{PART:navgrpcss}}
 {{PART:bellcss}}
 {{PART:colorcss}}
 {{PART:veeamcss}}
@@ -877,6 +878,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 </style>
 </head>
 <body>
+{{PART:navicons}}
 
 <div id="gateScreen">
   <form class="gate-card" id="gateForm" autocomplete="off">
@@ -947,37 +949,62 @@ window.KARTABL_IDB      = "{{IDB}}";
   <div class="sidebar">
     <div class="nav-label">بخش‌ها</div>
     <nav class="nav-list">
-      <button class="navbtn active" data-view="dashboard"><span class="ic">📊</span> داشبورد</button>
-      <button class="navbtn" data-view="checklist"><span class="ic">✅</span> چک‌لیست ماهانه</button>
-      <button class="navbtn" data-view="daily"><span class="ic">🗓️</span> برنامه روزانه</button>
-    <button class="navbtn" data-view="cal"><span class="ic">📆</span> تقویم</button>
-      <button class="navbtn" data-view="study" data-feat="view:study"><span class="ic">📚</span> برنامهٔ درسی</button>
-      <button class="navbtn" data-view="servers" data-feat="view:servers"><span class="ic">🖥️</span> سرورها و بکاپ</button>
-      <button class="navbtn" data-view="companies" data-feat="view:companies"><span class="ic">🏢</span> شرکت‌ها</button>
-      <button class="navbtn" data-view="mvpn" data-feat="view:mvpn"><span class="ic">📱</span> سرویس MVPN</button>
-      <button class="navbtn" data-view="systems" data-feat="view:systems"><span class="ic">💻</span> سیستم‌ها</button>
-      <button class="navbtn" data-view="health" data-feat="view:health"><span class="ic">🩺</span> گزارش سلامت</button>
-      <button class="navbtn" data-view="runbook" data-feat="view:runbook"><span class="ic">📗</span> رانبوک‌ها</button>
-      <button class="navbtn" data-view="snip" data-feat="view:snip"><span class="ic">📜</span> اسکریپت‌خانه</button>
-      <button class="navbtn" data-view="restore" data-feat="view:restore"><span class="ic">♻️</span> تست ری‌استور</button>
-      <button class="navbtn" data-view="ping" data-feat="view:ping"><span class="ic">📡</span> پینگ دستگاه‌ها</button>
-      <button class="navbtn" data-view="portcheck" data-feat="view:portcheck"><span class="ic">🔌</span> پورت‌چکر</button>
-      <button class="navbtn navbtn-lock" data-view="personal" data-feat="vault"><span class="ic">🔒</span> دیتای شخصی</button>
-      <button class="navbtn" data-view="zip" data-feat="view:zip"><span class="ic">🗜️</span> فشرده‌ساز فایل</button>
-      <button class="navbtn" data-view="iban" data-feat="view:iban"><span class="ic">🏦</span> شبا و بانک</button>
-      <button class="navbtn" data-view="vpn" data-feat="view:vpn"><span class="ic">🔐</span> وی‌پی‌ان‌های سازمان</button>
-      <button class="navbtn" data-view="contracts" data-feat="view:contracts"><span class="ic">📑</span> قراردادها</button>
-      <button class="navbtn" data-view="vendors" data-feat="view:vendors"><span class="ic">🤝</span> تأمین‌کننده‌ها</button>
-      <button class="navbtn" data-view="assets" data-feat="view:assets"><span class="ic">🧰</span> دارایی‌ها و امانت</button>
-      <button class="navbtn" data-view="meetings" data-feat="view:meetings"><span class="ic">🗣</span> جلسات و صورت‌جلسه</button>
-      <button class="navbtn" data-view="training" data-feat="view:training"><span class="ic">🎓</span> آموزش</button>
-      <button class="navbtn" data-view="feedback" data-feat="view:feedback"><span class="ic">💬</span> بازخوردها</button>
-      <button class="navbtn" data-view="datetools" data-feat="view:datetools"><span class="ic">🧮</span> تبدیل</button>
-      <button class="navbtn" data-view="report" data-feat="view:report"><span class="ic">📊</span> گزارش‌ساز</button>
-      <button class="navbtn" data-view="veeam" data-feat="view:veeam"><span class="ic">🛡️</span> VeeamBackup</button>
-      <button class="navbtn" data-view="assistant" data-feat="ai"><span class="ic">🤖</span> دستیار هوشمند</button>
-      <button class="navbtn" data-view="guide"><span class="ic">📘</span> راهنما</button>
-      <button class="navbtn" data-view="settings"><span class="ic">⚙️</span> تنظیمات</button>
+      <div class="nav-grp" data-grp="day">
+        <button type="button" class="nav-ghead" data-ghead="day" aria-expanded="true"><span class="ngh-t">هر روز</span><span class="ngh-n"></span><svg class="ngh-c" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="nav-gbody">
+          <button class="navbtn active" data-view="dashboard"><svg class="ic" aria-hidden="true"><use href="#i-dash"></use></svg> داشبورد</button>
+          <button class="navbtn" data-view="checklist"><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg> چک‌لیست ماهانه</button>
+          <button class="navbtn" data-view="daily"><svg class="ic" aria-hidden="true"><use href="#i-daily"></use></svg> برنامه روزانه</button>
+          <button class="navbtn" data-view="cal"><svg class="ic" aria-hidden="true"><use href="#i-cal"></use></svg> تقویم</button>
+          <button class="navbtn" data-view="study" data-feat="view:study"><svg class="ic" aria-hidden="true"><use href="#i-study"></use></svg> برنامهٔ درسی</button>
+        </div>
+      </div>
+      <div class="nav-grp" data-grp="infra">
+        <button type="button" class="nav-ghead" data-ghead="infra" aria-expanded="true"><span class="ngh-t">زیرساخت</span><span class="ngh-n"></span><svg class="ngh-c" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="nav-gbody">
+          <button class="navbtn" data-view="servers" data-feat="view:servers"><svg class="ic" aria-hidden="true"><use href="#i-server"></use></svg> سرورها و بکاپ</button>
+          <button class="navbtn" data-view="companies" data-feat="view:companies"><svg class="ic" aria-hidden="true"><use href="#i-building"></use></svg> شرکت‌ها</button>
+          <button class="navbtn" data-view="mvpn" data-feat="view:mvpn"><svg class="ic" aria-hidden="true"><use href="#i-phone"></use></svg> سرویس MVPN</button>
+          <button class="navbtn" data-view="systems" data-feat="view:systems"><svg class="ic" aria-hidden="true"><use href="#i-monitor"></use></svg> سیستم‌ها</button>
+          <button class="navbtn" data-view="health" data-feat="view:health"><svg class="ic" aria-hidden="true"><use href="#i-pulse"></use></svg> گزارش سلامت</button>
+          <button class="navbtn" data-view="runbook" data-feat="view:runbook"><svg class="ic" aria-hidden="true"><use href="#i-book"></use></svg> رانبوک‌ها</button>
+          <button class="navbtn" data-view="snip" data-feat="view:snip"><svg class="ic" aria-hidden="true"><use href="#i-term"></use></svg> اسکریپت‌خانه</button>
+          <button class="navbtn" data-view="restore" data-feat="view:restore"><svg class="ic" aria-hidden="true"><use href="#i-restore"></use></svg> تست ری‌استور</button>
+          <button class="navbtn" data-view="ping" data-feat="view:ping"><svg class="ic" aria-hidden="true"><use href="#i-wifi"></use></svg> پینگ دستگاه‌ها</button>
+          <button class="navbtn" data-view="portcheck" data-feat="view:portcheck"><svg class="ic" aria-hidden="true"><use href="#i-plug"></use></svg> پورت‌چکر</button>
+          <button class="navbtn" data-view="veeam" data-feat="view:veeam"><svg class="ic" aria-hidden="true"><use href="#i-shield"></use></svg> VeeamBackup</button>
+          <button class="navbtn" data-view="vpn" data-feat="view:vpn"><svg class="ic" aria-hidden="true"><use href="#i-vpn"></use></svg> وی‌پی‌ان‌های سازمان</button>
+        </div>
+      </div>
+      <div class="nav-grp" data-grp="ledg">
+        <button type="button" class="nav-ghead" data-ghead="ledg" aria-expanded="true"><span class="ngh-t">دفترها</span><span class="ngh-n"></span><svg class="ngh-c" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="nav-gbody">
+          <button class="navbtn" data-view="contracts" data-feat="view:contracts"><svg class="ic" aria-hidden="true"><use href="#i-file"></use></svg> قراردادها</button>
+          <button class="navbtn" data-view="vendors" data-feat="view:vendors"><svg class="ic" aria-hidden="true"><use href="#i-users"></use></svg> تأمین‌کننده‌ها</button>
+          <button class="navbtn" data-view="assets" data-feat="view:assets"><svg class="ic" aria-hidden="true"><use href="#i-box"></use></svg> دارایی‌ها و امانت</button>
+          <button class="navbtn" data-view="meetings" data-feat="view:meetings"><svg class="ic" aria-hidden="true"><use href="#i-talk"></use></svg> جلسات و صورت‌جلسه</button>
+          <button class="navbtn" data-view="training" data-feat="view:training"><svg class="ic" aria-hidden="true"><use href="#i-cap"></use></svg> آموزش</button>
+          <button class="navbtn" data-view="feedback" data-feat="view:feedback"><svg class="ic" aria-hidden="true"><use href="#i-chat"></use></svg> بازخوردها</button>
+        </div>
+      </div>
+      <div class="nav-grp" data-grp="tool">
+        <button type="button" class="nav-ghead" data-ghead="tool" aria-expanded="true"><span class="ngh-t">ابزار</span><span class="ngh-n"></span><svg class="ngh-c" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="nav-gbody">
+          <button class="navbtn" data-view="datetools" data-feat="view:datetools"><svg class="ic" aria-hidden="true"><use href="#i-calc"></use></svg> تبدیل</button>
+          <button class="navbtn" data-view="report" data-feat="view:report"><svg class="ic" aria-hidden="true"><use href="#i-report"></use></svg> گزارش‌ساز</button>
+          <button class="navbtn" data-view="zip" data-feat="view:zip"><svg class="ic" aria-hidden="true"><use href="#i-zip"></use></svg> فشرده‌ساز فایل</button>
+          <button class="navbtn" data-view="iban" data-feat="view:iban"><svg class="ic" aria-hidden="true"><use href="#i-bank"></use></svg> شبا و بانک</button>
+          <button class="navbtn navbtn-lock" data-view="personal" data-feat="vault"><svg class="ic" aria-hidden="true"><use href="#i-lock"></use></svg> دیتای شخصی</button>
+          <button class="navbtn" data-view="assistant" data-feat="ai"><svg class="ic" aria-hidden="true"><use href="#i-ai"></use></svg> دستیار هوشمند</button>
+        </div>
+      </div>
+      <div class="nav-grp" data-grp="set">
+        <button type="button" class="nav-ghead" data-ghead="set" aria-expanded="true"><span class="ngh-t">راهنما و تنظیمات</span><span class="ngh-n"></span><svg class="ngh-c" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="nav-gbody">
+          <button class="navbtn" data-view="guide"><svg class="ic" aria-hidden="true"><use href="#i-help"></use></svg> راهنما</button>
+          <button class="navbtn" data-view="settings"><svg class="ic" aria-hidden="true"><use href="#i-gear"></use></svg> تنظیمات</button>
+        </div>
+      </div>
     </nav>
     <div class="sidebar-foot">
       <div class="save-hint" id="saveHint"></div>
@@ -5164,6 +5191,7 @@ window.SEARCH_MAP = [
 {{PART:remind}}
 {{PART:bkfile}}
 {{PART:navmore}}
+{{PART:navgrp}}
 {{PART:selchip}}
 {{PART:undo}}
 {{PART:overdue}}

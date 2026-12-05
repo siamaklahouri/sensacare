@@ -573,6 +573,7 @@ window.KARTABL_IDB      = "{{IDB}}";
   @media (min-width:640px){ #statCards{ grid-template-columns:repeat(3,1fr); } }
   @media (min-width:1380px){ #statCards{ grid-template-columns:repeat(6,1fr); } }
 {{PART:navcss}}
+{{PART:navgrpcss}}
 {{PART:bellcss}}
 {{PART:colorcss}}
   .theme-btn:hover{ border-color:var(--brass); background:var(--brass-bg); }
@@ -607,6 +608,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 </style>
 </head>
 <body>
+{{PART:navicons}}
 
 <div id="gateScreen">
   <form class="gate-card" id="gateForm" autocomplete="off">
@@ -677,34 +679,59 @@ window.KARTABL_IDB      = "{{IDB}}";
   <div class="sidebar">
     <div class="nav-label">بخش‌ها</div>
     <nav class="nav-list">
-    <button class="navbtn active" data-view="dashboard"><span class="ic">📊</span> داشبورد</button>
-    <button class="navbtn" data-view="checklist"><span class="ic">✅</span> چک‌لیست ماهانه</button>
-    <button class="navbtn" data-view="daily"><span class="ic">🗓️</span> برنامه روزانه</button>
-    <button class="navbtn" data-view="cal"><span class="ic">📆</span> تقویم</button>
-    <button class="navbtn" data-view="study" data-feat="view:study"><span class="ic">📚</span> برنامهٔ درسی</button>
-    <button class="navbtn" data-view="invoices" data-feat="view:invoices"><span class="ic">🧾</span> سررسید اسناد دریافتنی از مشتری</button>
-    <button class="navbtn" data-view="payables" data-feat="view:payables"><span class="ic">💳</span> بدهی‌ها و پرداخت‌ها</button>
-    <button class="navbtn" data-view="payablenotes" data-feat="view:payablenotes"><span class="ic">📄</span> اسناد پرداختنی نزد دیگران</button>
-    <button class="navbtn" data-view="receivablenotes" data-feat="view:receivablenotes"><span class="ic">📃</span> اسناد دریافتنی به نفع شرکت</button>
-    <button class="navbtn" data-view="expenses" data-feat="view:expenses"><span class="ic">🧮</span> منابع و مصارف</button>
-    <button class="navbtn" data-view="bank" data-feat="view:bank"><span class="ic">🏦</span> حساب‌های بانکی</button>
-    <button class="navbtn" data-view="budget" data-feat="view:budget"><span class="ic">📐</span> بودجه‌بندی ماهانه</button>
-    <button class="navbtn" data-view="parties" data-feat="view:parties"><span class="ic">👥</span> طرف‌حساب‌ها</button>
-    <button class="navbtn" data-view="ping" data-feat="view:ping"><span class="ic">📡</span> پینگ دستگاه‌ها</button>
-    <button class="navbtn navbtn-lock" data-view="personal" data-feat="vault"><span class="ic">🔒</span> دیتای شخصی</button>
-    <button class="navbtn" data-view="zip" data-feat="view:zip"><span class="ic">🗜️</span> فشرده‌ساز فایل</button>
-    <button class="navbtn" data-view="iban" data-feat="view:iban"><span class="ic">🏦</span> شبا و بانک</button>
-    <button class="navbtn" data-view="contracts" data-feat="view:contracts"><span class="ic">📑</span> قراردادها</button>
-    <button class="navbtn" data-view="vendors" data-feat="view:vendors"><span class="ic">🤝</span> تأمین‌کننده‌ها</button>
-    <button class="navbtn" data-view="assets" data-feat="view:assets"><span class="ic">🧰</span> دارایی‌ها و امانت</button>
-    <button class="navbtn" data-view="meetings" data-feat="view:meetings"><span class="ic">🗣</span> جلسات و صورت‌جلسه</button>
-    <button class="navbtn" data-view="training" data-feat="view:training"><span class="ic">🎓</span> آموزش</button>
-    <button class="navbtn" data-view="feedback" data-feat="view:feedback"><span class="ic">💬</span> بازخوردها</button>
-    <button class="navbtn" data-view="datetools" data-feat="view:datetools"><span class="ic">🧮</span> تبدیل</button>
-      <button class="navbtn" data-view="report" data-feat="view:report"><span class="ic">📊</span> گزارش‌ساز</button>
-      <button class="navbtn" data-view="assistant" data-feat="ai"><span class="ic">🤖</span> دستیار هوشمند</button>
-      <button class="navbtn" data-view="guide"><span class="ic">📘</span> راهنما</button>
-      <button class="navbtn" data-view="settings"><span class="ic">⚙️</span> تنظیمات</button>
+      <div class="nav-grp" data-grp="day">
+        <button type="button" class="nav-ghead" data-ghead="day" aria-expanded="true"><span class="ngh-t">هر روز</span><span class="ngh-n"></span><svg class="ngh-c" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="nav-gbody">
+          <button class="navbtn active" data-view="dashboard"><svg class="ic" aria-hidden="true"><use href="#i-dash"></use></svg> داشبورد</button>
+          <button class="navbtn" data-view="checklist"><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg> چک‌لیست ماهانه</button>
+          <button class="navbtn" data-view="daily"><svg class="ic" aria-hidden="true"><use href="#i-daily"></use></svg> برنامه روزانه</button>
+          <button class="navbtn" data-view="cal"><svg class="ic" aria-hidden="true"><use href="#i-cal"></use></svg> تقویم</button>
+          <button class="navbtn" data-view="study" data-feat="view:study"><svg class="ic" aria-hidden="true"><use href="#i-study"></use></svg> برنامهٔ درسی</button>
+        </div>
+      </div>
+      <div class="nav-grp" data-grp="money">
+        <button type="button" class="nav-ghead" data-ghead="money" aria-expanded="true"><span class="ngh-t">مالی</span><span class="ngh-n"></span><svg class="ngh-c" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="nav-gbody">
+          <button class="navbtn" data-view="invoices" data-feat="view:invoices"><svg class="ic" aria-hidden="true"><use href="#i-receipt"></use></svg> سررسید اسناد دریافتنی از مشتری</button>
+          <button class="navbtn" data-view="payables" data-feat="view:payables"><svg class="ic" aria-hidden="true"><use href="#i-card"></use></svg> بدهی‌ها و پرداخت‌ها</button>
+          <button class="navbtn" data-view="payablenotes" data-feat="view:payablenotes"><svg class="ic" aria-hidden="true"><use href="#i-file"></use></svg> اسناد پرداختنی نزد دیگران</button>
+          <button class="navbtn" data-view="receivablenotes" data-feat="view:receivablenotes"><svg class="ic" aria-hidden="true"><use href="#i-file"></use></svg> اسناد دریافتنی به نفع شرکت</button>
+          <button class="navbtn" data-view="expenses" data-feat="view:expenses"><svg class="ic" aria-hidden="true"><use href="#i-scale"></use></svg> منابع و مصارف</button>
+          <button class="navbtn" data-view="bank" data-feat="view:bank"><svg class="ic" aria-hidden="true"><use href="#i-bank"></use></svg> حساب‌های بانکی</button>
+          <button class="navbtn" data-view="budget" data-feat="view:budget"><svg class="ic" aria-hidden="true"><use href="#i-pie"></use></svg> بودجه‌بندی ماهانه</button>
+          <button class="navbtn" data-view="parties" data-feat="view:parties"><svg class="ic" aria-hidden="true"><use href="#i-users"></use></svg> طرف‌حساب‌ها</button>
+        </div>
+      </div>
+      <div class="nav-grp" data-grp="ledg">
+        <button type="button" class="nav-ghead" data-ghead="ledg" aria-expanded="true"><span class="ngh-t">دفترها</span><span class="ngh-n"></span><svg class="ngh-c" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="nav-gbody">
+          <button class="navbtn" data-view="contracts" data-feat="view:contracts"><svg class="ic" aria-hidden="true"><use href="#i-file"></use></svg> قراردادها</button>
+          <button class="navbtn" data-view="vendors" data-feat="view:vendors"><svg class="ic" aria-hidden="true"><use href="#i-users"></use></svg> تأمین‌کننده‌ها</button>
+          <button class="navbtn" data-view="assets" data-feat="view:assets"><svg class="ic" aria-hidden="true"><use href="#i-box"></use></svg> دارایی‌ها و امانت</button>
+          <button class="navbtn" data-view="meetings" data-feat="view:meetings"><svg class="ic" aria-hidden="true"><use href="#i-talk"></use></svg> جلسات و صورت‌جلسه</button>
+          <button class="navbtn" data-view="training" data-feat="view:training"><svg class="ic" aria-hidden="true"><use href="#i-cap"></use></svg> آموزش</button>
+          <button class="navbtn" data-view="feedback" data-feat="view:feedback"><svg class="ic" aria-hidden="true"><use href="#i-chat"></use></svg> بازخوردها</button>
+        </div>
+      </div>
+      <div class="nav-grp" data-grp="tool">
+        <button type="button" class="nav-ghead" data-ghead="tool" aria-expanded="true"><span class="ngh-t">ابزار</span><span class="ngh-n"></span><svg class="ngh-c" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="nav-gbody">
+          <button class="navbtn" data-view="ping" data-feat="view:ping"><svg class="ic" aria-hidden="true"><use href="#i-wifi"></use></svg> پینگ دستگاه‌ها</button>
+          <button class="navbtn" data-view="datetools" data-feat="view:datetools"><svg class="ic" aria-hidden="true"><use href="#i-calc"></use></svg> تبدیل</button>
+          <button class="navbtn" data-view="report" data-feat="view:report"><svg class="ic" aria-hidden="true"><use href="#i-report"></use></svg> گزارش‌ساز</button>
+          <button class="navbtn" data-view="zip" data-feat="view:zip"><svg class="ic" aria-hidden="true"><use href="#i-zip"></use></svg> فشرده‌ساز فایل</button>
+          <button class="navbtn" data-view="iban" data-feat="view:iban"><svg class="ic" aria-hidden="true"><use href="#i-bank"></use></svg> شبا و بانک</button>
+          <button class="navbtn navbtn-lock" data-view="personal" data-feat="vault"><svg class="ic" aria-hidden="true"><use href="#i-lock"></use></svg> دیتای شخصی</button>
+          <button class="navbtn" data-view="assistant" data-feat="ai"><svg class="ic" aria-hidden="true"><use href="#i-ai"></use></svg> دستیار هوشمند</button>
+        </div>
+      </div>
+      <div class="nav-grp" data-grp="set">
+        <button type="button" class="nav-ghead" data-ghead="set" aria-expanded="true"><span class="ngh-t">راهنما و تنظیمات</span><span class="ngh-n"></span><svg class="ngh-c" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="nav-gbody">
+          <button class="navbtn" data-view="guide"><svg class="ic" aria-hidden="true"><use href="#i-help"></use></svg> راهنما</button>
+          <button class="navbtn" data-view="settings"><svg class="ic" aria-hidden="true"><use href="#i-gear"></use></svg> تنظیمات</button>
+        </div>
+      </div>
     </nav>
     <div class="sidebar-foot">
       <div class="save-hint" id="saveHint"></div>
@@ -4488,6 +4515,7 @@ window.SEARCH_MAP = [
 {{PART:remind}}
 {{PART:bkfile}}
 {{PART:navmore}}
+{{PART:navgrp}}
 {{PART:selchip}}
 {{PART:undo}}
 {{PART:overdue}}

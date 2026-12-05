@@ -171,29 +171,46 @@ console.log('===== نشانهٔ برنامه =====');
 console.log('===== نشانهٔ «پایین‌تر هم چیزی هست» =====');
 {
   const cookies = await cookiesFor('kartabl', { password: process.env.VS_IT_PASS || 'siamaksiamak' });
-  /* ارتفاعِ «همه‌چیز جا می‌شود» با هر بخشِ تازه بالا می‌رود: فهرستِ
-     بخش‌ها حالا بیست‌ودو دکمه دارد و با آمدنِ فشرده‌ساز در ۱۳۰۰ پیکسل
-     ۱۲ پیکسل سرریز کرد — یعنی محوشدگی درست کار می‌کرد و خودِ عدد کهنه
-     شده بود. سه‌بار این‌طور شده؛ هر بار که بخشی اضافه شود باز هم
-     می‌شود. با آمدنِ هشت بخشِ تازه فهرست به سی‌ویک دکمه رسید و ۱۴۰۰
-     هم کم آمد. */
-  for (const [h, want] of [[1850, false], [820, true]]) {
+  /* این سنجه سه بار با عددِ ثابت کهنه شد — هر بار که بخشی اضافه
+     می‌شد، ارتفاعِ «همه‌چیز جا می‌شود» عوض می‌شد و آزمون می‌افتاد
+     بی‌آنکه چیزی خراب شده باشد. حالا فهرست گروه هم دارد و طولش به
+     این بستگی دارد که کدام گروه باز است، یعنی عددِ ثابت از این هم
+     بی‌معناتر است.
+
+     پس به‌جای عدد، خودِ قاعده سنجیده می‌شود: محوشدگی باید دقیقاً
+     وقتی باشد که چیزی زیرِ خط مانده. در ارتفاعِ کوتاه گروه‌ها باز
+     می‌شوند تا سرریز قطعی باشد — وگرنه آزمونی که هر دو حالتش یکی
+     است هیچ ثابت نمی‌کند. */
+  const seenOver = [];
+  for (const [h, openAll] of [[1850, false], [420, true]]) {
     const ctx = await b.newContext({ viewport: { width: 1400, height: h } });
     await ctx.addCookies(cookies);
     const p = await ctx.newPage();
     await p.goto('http://' + HOST + ':' + PORT + '/siamak/', { waitUntil: 'load' });
     await p.waitForTimeout(3200);
+    if (openAll) {
+      await p.evaluate(() => {
+        document.querySelectorAll('.nav-grp:not(.is-open) .nav-ghead').forEach(x => x.click());
+      });
+      await p.waitForTimeout(600);
+    }
     const st = await p.evaluate(() => {
       const l = document.querySelector('.nav-list');
       return { fade: l.classList.contains('more-bottom'),
                over: l.scrollHeight - l.clientHeight,
                masked: getComputedStyle(l).maskImage !== 'none' };
     });
+    const want = st.over > 2;
     t(st.fade === want && st.masked === want,
-      'ارتفاع ' + h + ': محوشدگی ' + (want ? 'هست' : 'نیست') + ' — همان‌طور که باید',
+      'ارتفاع ' + h + ': محوشدگی ' + (want ? 'هست' : 'نیست') + ' — همان‌طور که سرریز می‌گوید',
       'سرریز ' + st.over + 'px، کلاس ' + st.fade + '، ماسک ' + st.masked);
+    /* و خودِ دو حالت واقعاً فرق دارند: یکی سرریز دارد، یکی نه. */
+    seenOver.push(st.over > 2);
     await ctx.close();
   }
+  t(seenOver.includes(true) && seenOver.includes(false),
+    'و دو حالتِ سنجیده‌شده واقعاً فرق داشتند — یکی سرریز داشت، یکی نه',
+    JSON.stringify(seenOver));
 }
 
 await b.close();

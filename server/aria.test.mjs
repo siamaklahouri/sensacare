@@ -10,7 +10,7 @@
    هیچ تبی نباید بی‌نام بماند. پس کنترلِ بی‌نامِ بعدی هم همین‌جا گیر
    می‌افتد، نه شش ماه بعد. */
 import { launch } from './pw.mjs';
-import { IT, FIN, ADMIN, IT_API, IT_PASS, FIN_API, FIN_PASS, signIn } from './where.mjs';
+import { IT, FIN, ADMIN, IT_API, IT_PASS, FIN_API, FIN_PASS, signIn, openNavGroups } from './where.mjs';
 
 let ok = 0, bad = 0;
 const t = (c, m, d) => { console.log((c ? '   ok  ' : '   BAD ') + ' ' + m + (d !== undefined ? '  — ' + d : '')); c ? ok++ : bad++; };
@@ -47,6 +47,9 @@ const scan = () => scanOn(p);
 
 /* همهٔ تب‌های یک صفحه را باز می‌کند و هر کنترلِ بی‌نامی را جمع. */
 async function sweep(pg) {
+  /* گروه‌های نوارِ کنار باز شوند، وگرنه فقط پنج بخشِ «هر روز» جارو
+     می‌شود و بقیه بی‌آنکه معلوم شود از زیرِ دست در می‌روند. */
+  await openNavGroups(pg);
   const views = await pg.evaluate(() =>
     [...document.querySelectorAll('.navbtn')].map(x => x.getAttribute('data-view')));
   const bagB = new Map(), bagF = new Map();

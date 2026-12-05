@@ -71,7 +71,9 @@ const shut = await ph.evaluate(() => {
   const r = tg.getBoundingClientRect(), nr = nav.getBoundingClientRect();
   return {
     tgShown: !!tg.offsetParent, tgText: tg.querySelector('.t').textContent.trim(),
-    tgIc: tg.querySelector('.ic').textContent.trim(),
+    /* نشانه یا متن است (شکلک) یا یک SVG — هر دو یعنی «نشانه دارد». */
+    tgIc: (tg.querySelector('.ic').textContent.trim() ||
+           (tg.querySelector('.ic svg') ? 'svg' : '')),
     navShown: getComputedStyle(nav).display !== 'none',
     barH: Math.round(bar.getBoundingClientRect().height),
     tgW: Math.round(r.width), navH: Math.round(nr.height),
