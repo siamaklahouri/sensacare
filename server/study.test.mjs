@@ -32,7 +32,22 @@ const go = async tab => {
   await p.waitForTimeout(350);
 };
 
-console.log('===== هفتگی: قالبِ هفته =====');
+console.log('===== زبانه‌ها: ترتیب، و آن‌که باز می‌شود =====');
+await p.evaluate(() => document.querySelector('.nav-list .navbtn[data-view="study"]').click());
+await p.waitForTimeout(500);
+t((await p.evaluate(() =>
+  [].slice.call(document.querySelectorAll('#stTabs [data-st-tab]')).map(b => b.getAttribute('data-st-tab'))))
+  .join('|') === 'day|week|month',
+  'ترتیبِ زبانه‌ها: روزانه، هفتگی، ماهانه',
+  await p.evaluate(() => [].slice.call(document.querySelectorAll('#stTabs [data-st-tab]'))
+    .map(b => b.textContent.trim()).join(' | ')));
+t(await p.evaluate(() =>
+  (document.querySelector('#stTabs [data-st-tab].on') || {}).getAttribute('data-st-tab')) === 'day',
+  'و آن‌که باز می‌شود همان اولی است — روزانه');
+t(await p.evaluate(() => !!document.getElementById('stDate')),
+  'پس خانهٔ تاریخِ روزانه همان اول روی صفحه است');
+
+console.log('\n===== هفتگی: قالبِ هفته =====');
 await go('week');
 t(await p.evaluate(() => !!document.getElementById('stBody')), 'بخش روی صفحه هست');
 const heads = await p.evaluate(() =>
@@ -373,6 +388,9 @@ console.log('\n===== مالی هم همین بخش را دارد =====');
   await p2.waitForTimeout(500);
   await p2.evaluate(() => { state.study = { slots: [], log: {}, extra: {} }; STUDY.render(); });
   await p2.waitForTimeout(300);
+  /* «بازهٔ ساعتی» در زبانهٔ هفتگی است، و زبانهٔ بازْ روزانه است */
+  await p2.evaluate(() => document.querySelector('[data-st-tab="week"]').click());
+  await p2.waitForTimeout(400);
   await p2.click('#stAddSlot');
   await p2.waitForTimeout(350);
   t(await p2.evaluate(() => state.study.slots.length) === 1, 'و ساختنِ بازهٔ ساعتی در مالی هم کار می‌کند');

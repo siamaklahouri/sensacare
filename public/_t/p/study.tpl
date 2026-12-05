@@ -28,7 +28,10 @@ window.STUDY = (function () {
   var JM = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
             'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
 
-  var tab = 'week', dayKey = '', wkRef = '', mv = null, wired = false;
+  /* زبانهٔ باز، همان اولی: روزانه. کارِ هر روزِ آدم همین است —
+     هفتگی جایی است که برنامه را می‌چیند، نه جایی که هر روز سر
+     می‌زند. */
+  var tab = 'day', dayKey = '', wkRef = '', mv = null, wired = false;
 
   function $(id) { return document.getElementById(id); }
   function T(v) { return String(v == null ? '' : v).trim(); }
