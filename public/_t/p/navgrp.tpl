@@ -59,9 +59,10 @@
     });
   }
 
-  /* گروهی که نمای باز در آن است، باز می‌شود — چه کاربر بسته باشدش چه
-     نه. وگرنه آدم روی بخشی کلیک می‌کند و سرستونش بسته می‌مانَد و
-     نمی‌فهمد کجاست. */
+  /* گروهی که نمای باز در آن است باز می‌شود — وقتی کاربر خودش روی
+     بخشی می‌زند، یا از جست‌وجو و اشتراک به آن پریده. ولی اگر خودش
+     آن گروه را بسته باشد، سرِ بارگذاری بازش نمی‌کنیم: آن یک تصمیم
+     است، نه فراموشی. */
   function reveal(view) {
     var b = document.querySelector('.nav-grp .navbtn[data-view="' + view + '"]');
     if (!b) return;
@@ -80,7 +81,13 @@
     }
     paint();
     var act = document.querySelector('.navbtn.active');
-    if (act) reveal(act.getAttribute('data-view'));
+    if (act) {
+      var ag = act.closest('.nav-grp');
+      var aid = ag && ag.getAttribute('data-grp');
+      /* فقط وقتی کاربر دربارهٔ این گروه نظری نداده. «false»ِ ذخیره‌شده
+         یعنی خودش بسته‌اش کرده و نباید هر بار باز شود. */
+      if (!aid || first[aid] === undefined) reveal(act.getAttribute('data-view'));
+    }
 
     document.addEventListener('click', function (e) {
       var h = e.target.closest ? e.target.closest('[data-ghead]') : null;

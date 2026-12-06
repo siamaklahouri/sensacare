@@ -105,14 +105,59 @@ body{
    برای گرفتنش نوشته شده. */
 .stat.plain{ --tone:var(--card-border); --accent:var(--card-border); }
 .stat.plain .val, .stat.plain .stat-val{ color:var(--ink); }
+/* ---------- رنگِ کارتِ خلاصه ----------
+   نوارِ سه‌پیکسلیِ بالای کارت یک چسبِ تخت بود: روی کارتِ خنثا یک خطِ
+   خاکستریِ بی‌معنا، و روی کارتِ سبز و قرمز یک تکه رنگِ سیر که از
+   بقیهٔ صفحه جدا می‌افتاد. سه تغییر، بی‌آن‌که هندسه عوض شود (دو
+   کارتابل باید مو‌به‌مو یکی بمانند):
+     یک) نوار گرادیان می‌شود و در انتها محو — از لبه شروع می‌کند و
+         می‌رود، نه این‌که مثل برچسب بچسبد.
+     دو) کارتِ خنثا نوارش تا حدِ یک خطِ کاغذی کم‌رنگ می‌شود.
+     سه) رنگ می‌رود روی لوحِ آیکن، همان‌جا که چشم شروع می‌کند —
+         همان زبانِ چیپِ نوارِ کنار. */
+.stat{ --pl:var(--ink-faint); }
+.stat.green, .stat.is-clear{ --pl:#1E7A4A; }
+.stat.red,   .stat.is-alert{ --pl:#A6222B; }
+.stat.amber{ --pl:#B5791B; }
+.stat.teal{  --pl:#0A8F88; }
+:root[data-theme="dark"] .stat.green, :root[data-theme="dark"] .stat.is-clear{ --pl:#5FB07E; }
+:root[data-theme="dark"] .stat.red,   :root[data-theme="dark"] .stat.is-alert{ --pl:#E8737C; }
+:root[data-theme="dark"] .stat.amber{ --pl:#DFA94F; }
+:root[data-theme="dark"] .stat.teal{  --pl:#1FA298; }
+/* کارتِ «آسوده»/«هشدار» تا حالا --tone نداشت، پس نوارِ بالایش
+   رنگِ برند می‌گرفت: لوحِ آیکن سبز بود و نوار آبی — دو حرفِ مختلف
+   روی یک کارت. حالا هر دو از یک متغیر می‌آیند. */
+.stat.is-clear, .stat.is-alert{ --tone:var(--pl); }
+
+.stat::before{
+  /* «to left» و نه 90deg: صفحه راست‌به‌چپ است و نوار باید از لبهٔ
+     شروعِ کارت — سمتِ راست — بیاید و برود، نه برعکس. */
+  background:linear-gradient(to left,
+    var(--tone, var(--brass)),
+    color-mix(in srgb, var(--tone, var(--brass)) 30%, transparent) 78%,
+    transparent);
+}
+.stat.plain::before{
+  background:linear-gradient(to left,
+    color-mix(in srgb, var(--ink-faint) 30%, transparent),
+    transparent 70%);
+}
+
 /* آیکنِ برداریِ روی کارت‌ها، هم‌اندازه در هر دو قالب */
-.stat .lbl svg.st-ic, .stat-head svg.st-ic{
-  width:15px; height:15px; flex:0 0 15px; opacity:.72;
+.stat .lbl svg.st-ic, .stat-head svg.st-ic, .stat-ic svg.st-ic{
+  /* دقیقاً ۲۴، نه ۲۵: بخش‌های دیگر آیکن را داخلِ «.stat-ic»ِ
+     ۲۴پیکسلی دارند و این‌جا داخلِ خودِ برچسب است. یک پیکسل اختلاف،
+     کارتِ داشبورد را ۱۲۳ می‌کرد و بقیه ۱۲۲ — و ردیفِ کارت‌ها با
+     رفتن از بخشی به بخشِ دیگر یک پله بالا و پایین می‌پرید. */
+  width:24px; height:24px; flex:0 0 24px;
+  box-sizing:border-box; padding:4.5px; border-radius:8px;
+  opacity:1; color:var(--pl);
+  background:color-mix(in srgb, var(--pl) 12%, var(--white));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--pl) 26%, transparent);
 }
 /* اندازهٔ پیش‌فرضِ هر آیکنِ اسپرایت، هرجا که باشد: svg بی‌قاعده
    سیصد در صد و پنجاه رندر می‌شود. */
 svg.st-ic{ width:15px; height:15px; flex:0 0 auto; vertical-align:-2px; }
-.stat-ic svg.st-ic{ opacity:.85; }
 
 /* آیکنِ عنوانِ نمودار و برچسبِ گروهِ داشبورد — همان اسپرایتِ نوار،
    تا در یک صفحه دو زبانِ تصویری کنار هم ننشیند. */

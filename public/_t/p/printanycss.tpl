@@ -380,6 +380,10 @@
     }
     html.kb-printing .kb-print .cards .stat .stat-head{ margin:0 !important; }
     html.kb-printing .kb-print .cards .stat .stat-ic{ display:none !important; }
+    /* کارت‌های قالبِ فنی آیکن را داخلِ خودِ برچسب دارند، نه در
+       «.stat-ic». روی کاغذ هم باید بروند — لوحِ رنگی روی کاغذِ
+       سیاه‌وسفید فقط یک مربعِ خاکستری می‌شود. */
+    html.kb-printing .kb-print .cards .stat .lbl svg.st-ic{ display:none !important; }
     html.kb-printing .kb-print .cards .stat-val,
     html.kb-printing .kb-print .cards .stat .val{
       font-size:15px !important; line-height:1.25 !important; margin:0 !important;
