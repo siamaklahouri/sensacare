@@ -894,7 +894,7 @@ html.anim details[open] summary::after{
       </p>
     </div>
     <figure class="hero-shot">
-      <img src="/shot-kartabl.1.webp" width="1280" height="853" decoding="async"
+      <img src="/shot-kartabl.2.webp" width="1280" height="853" decoding="async"
            alt="داشبوردِ کارتابل ماهانه: کارت‌های خلاصهٔ ماه، نمودارها و فهرستِ مهلت‌های نزدیک">
     </figure>
   </header>
