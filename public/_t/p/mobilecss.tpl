@@ -138,8 +138,21 @@
     }
     .foot-lock{ width:auto; flex:0 0 auto; order:2; margin:0; }
 
-    .content{ padding:16px 14px 48px; width:100%; max-width:100%; }
+    /* ۸۴ پیکسل ته صفحه، نه ۴۸: دکمهٔ گردِ «بالا/پایین» شناور است و
+       روی آخرین کارت می‌نشست. روی لپ‌تاپ کنارِ حاشیه می‌افتد، روی
+       گوشی وسطِ محتوا. */
+    .content{ padding:16px 14px 84px; width:100%; max-width:100%; }
     .section-title{ font-size:16px; }
+
+    /* کارت‌های خلاصه روی گوشی: همان حرف، کوتاه‌تر. داشبورد با شش
+       کارتِ بلند یک اسکرولِ طولانی می‌شد پیش از آن‌که به خودِ جدول‌ها
+       برسی. */
+    .cards{ gap:10px; }
+    .stat{ padding:11px 12px 12px; }
+    .stat .lbl{ font-size:11px; }
+    .stat .val{ font-size:23px; margin-top:4px; }
+    .stat .sub{ font-size:10.5px; }
+    .stat-val{ font-size:23px; }
     /* جدول‌ها از قبل ظرفِ اسکرول‌دار داشتند؛ پنل‌های دیگر هم نباید
        صفحه را پهن کنند. */
     .panel{ padding:14px 13px; }
@@ -169,5 +182,5 @@
   @media (max-width:420px){
     .brand h1{ font-size:13.5px; }
     .navbtn{ padding:7px 10px; font-size:12px; }
-    .content{ padding:14px 11px 44px; }
+    .content{ padding:14px 11px 80px; }
   }

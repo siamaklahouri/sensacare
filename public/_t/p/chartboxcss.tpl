@@ -26,6 +26,12 @@
      روی گوشی کوتاه‌تر می‌شود تا کارت از صفحه نزند بیرون. */
   .chart-box{ position:relative; width:100%; height:312px; margin-top:4px; }
   @media (max-width:760px){ .chart-box{ height:268px; } }
+  /* کارتی که داده ندارد، نباید به اندازهٔ کارتی که دارد جا بگیرد.
+     نمودارِ خالی خودش را روی بوم علامت می‌زند (data-empty)، پس قاب
+     هم نصف می‌شود — حلقهٔ خط‌چین و جمله‌اش با همان نسبت کوچک‌تر
+     می‌شوند. در داشبوردِ خالی همین یک خط، یک صفحه را برمی‌گرداند. */
+  .chart-box:has(> canvas[data-empty="1"]){ height:156px; }
+  @media (max-width:760px){ .chart-box:has(> canvas[data-empty="1"]){ height:140px; } }
   .chart-box > canvas{ position:absolute; inset:0; width:100% !important; height:100% !important; }
   /* وقتی داده‌ای نیست یا کتابخانه نیامده، جای بوم یک پیام می‌نشیند؛
      آن هم باید وسطِ همین قاب بایستد. */

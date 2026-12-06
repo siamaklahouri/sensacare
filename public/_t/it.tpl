@@ -377,10 +377,15 @@ window.KARTABL_IDB      = "{{IDB}}";
   }
 
   /* ---------- Reminders banner ---------- */
-  .reminders-banner{ display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
+  /* دو نوارِ هشدار (یادآورها و عقب‌افتاده‌ها) پشتِ هم می‌نشینند و با
+     حاشیه‌های قبلی روی هم صد و ده پیکسل می‌شدند — یعنی محتوای اصلیِ
+     داشبورد را از بالای صفحه هل می‌دادند بیرون. کوتاه‌ترشان کردم:
+     همان حرف، در دوسومِ جا. */
+  .reminders-banner{ display:flex; flex-direction:column; gap:6px; margin-bottom:10px; }
+  .reminders-banner:empty{ display:none; }
   .reminder-item{
-    display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:10px;
-    background:var(--amber-bg); border:1px solid var(--amber); font-size:12.5px; color:var(--ink);
+    display:flex; align-items:center; gap:9px; padding:7px 12px; border-radius:10px;
+    background:var(--amber-bg); border:1px solid var(--amber); font-size:12px; color:var(--ink);
   }
   .reminder-item.overdue{ background:var(--red-bg); border-color:var(--red); }
   .reminder-item .ric{ font-size:16px; flex:0 0 auto; }
@@ -491,6 +496,8 @@ window.KARTABL_IDB      = "{{IDB}}";
   .stat.amber { --tone:#B5791B; }
   .stat.red   { --tone:#A6222B; }
   .stat.purple{ --tone:var(--brass-deep); }
+  /* «.stat.plain» و اندازهٔ آیکنِ کارت در شیوه‌نامهٔ مشترک‌اند
+     (themecss)، تا قالبِ مالی هم همان را بگیرد. */
   :root[data-theme="dark"] .stat.blue  { --tone:var(--brass); }
   :root[data-theme="dark"] .stat.green { --tone:#5FB07E; }
   :root[data-theme="dark"] .stat.teal  { --tone:#1FA298; }
@@ -2329,17 +2336,44 @@ function updateLiveClocks(){
 }
 setInterval(updateLiveClocks, 1000);
 
+/* کارت‌های بالای داشبورد.
+
+   تا دیروز شش کارت بودند با شش رنگِ مختلف — آبی، سبز، فیروزه‌ای،
+   کهربایی، قرمز، بنفش — و رنگ هیچ معنایی نمی‌داد، فقط تزیین بود.
+   وقتی همه‌چیز رنگی است، چشم نمی‌داند اول کجا را ببیند.
+
+   حالا رنگ فقط دو جا می‌آید و هر دو جا معنی دارد: سبز یعنی «انجام
+   شد»، و قرمز یعنی «این‌ها معطل‌اند» — که اگر صفر باشد، خودش سبزِ
+   آسوده می‌شود. بقیه خاکستریِ خنثی‌اند، چون شمارش‌اند نه وضعیت.
+
+   و کارتِ «درصد پیشرفت» برداشته شد: همان عدد، با نوار و با جملهٔ
+   «عقب از برنامه»، دو وجب بالاتر در سربرگِ داشبورد هست. عددی که دو
+   بار در یک صفحه بیاید، بارِ دوم چیزی اضافه نمی‌کند. */
 function renderCards(){
   const s = computeStats();
   const wrap = document.getElementById("statCards");
+  const left = Math.max(0, s.total - s.done);
   wrap.innerHTML = `
-    <div class="stat blue" data-ic="📋"><div class="lbl">📋 کل وظایف ماه</div><div class="val">${fa(s.total)}</div></div>
-    <div class="stat green" data-ic="✅"><div class="lbl">✅ انجام شده</div><div class="val">${fa(s.done)}</div></div>
-    <div class="stat teal" data-ic="🔄"><div class="lbl">🔄 در حال انجام</div><div class="val">${fa(s.doing)}</div></div>
-    <div class="stat amber" data-ic="⏳"><div class="lbl">⏳ انجام نشده</div><div class="val">${fa(s.todo)}</div></div>
-    <div class="stat red" data-ic="🔴"><div class="lbl">🔴 اولویت بالا (باز)</div><div class="val">${fa(s.critical)}</div></div>
-    <div class="stat purple" data-ic="🎯"><div class="lbl">🎯 درصد پیشرفت</div><div class="val">${fa(s.pct)}٪</div></div>
+    <div class="stat plain"><div class="lbl">${navIcon('i-check')} کل وظایف ماه</div>
+      <div class="val">${fa(s.total)}</div></div>
+    <div class="stat green"><div class="lbl">${navIcon('i-done')} انجام شده</div>
+      <div class="val">${fa(s.done)}</div>
+      <div class="sub">${s.total ? 'از ' + fa(s.total) : ''}</div></div>
+    <div class="stat plain"><div class="lbl">${navIcon('i-restore')} در حال انجام</div>
+      <div class="val">${fa(s.doing)}</div></div>
+    <div class="stat plain"><div class="lbl">${navIcon('i-clock')} انجام نشده</div>
+      <div class="val">${fa(s.todo)}</div>
+      <div class="sub">${left ? fa(left) + ' کار تا پایانِ ماه' : 'چیزی نمانده'}</div></div>
+    <div class="stat ${s.critical ? 'red' : 'green'}"><div class="lbl">${navIcon('i-flag')} اولویت بالا (باز)</div>
+      <div class="val">${fa(s.critical)}</div>
+      <div class="sub">${s.critical ? 'اول این‌ها' : 'چیزی معطل نمانده'}</div></div>
   `;
+}
+
+/* آیکنِ برداری از همان اسپرایتِ نوارِ کنار — تا کارت‌ها و نوار یک
+   زبان داشته باشند و شکلکِ سیستمی در کار نباشد. */
+function navIcon(id){
+  return '<svg class="st-ic" aria-hidden="true"><use href="#' + id + '"></use></svg>';
 }
 
 function renderDeadlines(){

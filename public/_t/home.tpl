@@ -181,12 +181,22 @@ html:not(.hasdot) .topnav a.on{ background:var(--brand-soft); }
 .btn-main{ background:linear-gradient(145deg, var(--brand), var(--brand-deep));
   color:#fff; border-color:transparent; box-shadow:0 3px 12px rgba(18,62,128,.28); }
 .btn-main:hover{ box-shadow:0 6px 18px rgba(18,62,128,.34); border-color:transparent; }
+/* دکمهٔ درجه‌سه: هست، ولی وزنِ دکمهٔ اصلی را نمی‌گیرد. سه دکمهٔ
+   هم‌وزن یعنی هیچ‌کدام. */
+.btn-ghost{ background:transparent; border-color:color-mix(in srgb, var(--brand) 28%, var(--line));
+  color:var(--ink-soft); box-shadow:none; }
+.btn-ghost:hover{ color:var(--ink); border-color:var(--brand); }
 /* دکمهٔ فایلِ نصب: هم‌وزنِ بقیه، ولی با رنگِ فیروزه‌ایِ خودِ پالت تا از
    دکمه‌های راهنما جدا دیده شود. رنگ از متغیر می‌آید، پس حالتِ شب هم
    خودش درست است. */
   /* دکمهٔ دمو: مثلِ دکمهٔ اصلی خوانده شود ولی جای آن را نگیرد */
   .btn-demo{ border-color:var(--brass); color:var(--brass-ink); font-weight:700; }
   .btn-demo:hover{ background:var(--brass-bg); }
+  /* دکمهٔ «پلن‌ها» کلاسِ خودش را دارد و نه «btn-demo»: آن یکی مالِ
+     کارتابلِ نمایشی است و وقتی نمایشی برداشته شود، باید از صفحه
+     برود — نه این‌که روی دکمهٔ دیگری جا بماند. */
+  .btn-buy{ border-color:var(--brass); color:var(--brass-ink); font-weight:700; }
+  .btn-buy:hover{ background:var(--brass-bg); }
 
 .btn-apk{ border-color:var(--s-it); color:var(--s-it); }
 .btn-apk:hover{ border-color:var(--s-it); }
@@ -194,7 +204,16 @@ html:not(.hasdot) .topnav a.on{ background:var(--brand-soft); }
 /* ---------- سرصفحه ---------- */
 /* سرصفحه یک میدانِ خالیِ خاکستری بود. حالا روی یک تختهٔ نرم با
    هالهٔ رنگی می‌نشیند — همان سه رنگِ پالت، نرم‌تر. */
-.hero{ padding:68px 0 54px; text-align:center; position:relative; }
+.hero{
+  padding:56px 0 46px; position:relative;
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);
+  align-items:center; gap:34px;
+}
+@media (max-width:900px){
+  .hero{ grid-template-columns:1fr; text-align:center; gap:26px; }
+  .hero .cta{ justify-content:center; }
+  .hero .note{ justify-content:center; }
+}
 .hero::before{
   content:""; position:absolute; inset:14px -14px 22px; z-index:-1;
   border-radius:34px;
@@ -216,10 +235,31 @@ html:not(.hasdot) .topnav a.on{ background:var(--brand-soft); }
   background:linear-gradient(90deg,
     color-mix(in srgb, var(--s-it) 38%, transparent),
     color-mix(in srgb, var(--brand) 30%, transparent)); }
-.hero p.lead{ font-size:17px; color:var(--ink-soft); max-width:660px; margin:0 auto 28px; }
-.hero .cta{ display:flex; gap:11px; justify-content:center; flex-wrap:wrap; }
-.hero .note{ margin-top:16px; font-size:12.5px; color:var(--ink-faint); }
-@media (max-width:640px){ .hero{ padding:44px 0 36px; } .hero h1{ font-size:27px; } .hero p.lead{ font-size:15px; } }
+.hero p.lead{ font-size:16.5px; color:var(--ink-soft); max-width:620px; margin:0 0 26px; }
+.hero .cta{ display:flex; gap:11px; flex-wrap:wrap; }
+.hero .note{
+  margin-top:16px; font-size:12.5px; color:var(--ink-faint);
+  display:flex; flex-wrap:wrap; align-items:center; gap:7px;
+}
+.hero .note a{ color:var(--brand); font-weight:600; }
+.hero .note a:hover{ text-decoration:underline; }
+.hero .note .dot{ opacity:.5; }
+
+/* عکسِ محصول: کمی کج و با سایه، تا «تصویرِ یک صفحه» باشد نه یک
+   مستطیلِ چسبیده به متن. روی صفحهٔ باریک صاف می‌شود. */
+.hero-shot{ margin:0; }
+.hero-shot img{
+  display:block; width:100%; height:auto; border-radius:16px;
+  border:1px solid color-mix(in srgb, var(--brand) 14%, transparent);
+  box-shadow:0 2px 6px rgba(11,37,69,.06), 0 24px 60px rgba(11,37,69,.16);
+  transform:perspective(1400px) rotateY(3.2deg) rotateX(.6deg);
+  transition:transform .35s;
+}
+.hero-shot img:hover{ transform:none; }
+@media (max-width:900px){ .hero-shot img{ transform:none; } }
+@media (prefers-reduced-motion: reduce){ .hero-shot img{ transform:none; transition:none; } }
+
+@media (max-width:640px){ .hero{ padding:38px 0 30px; } .hero h1{ font-size:27px; } .hero p.lead{ font-size:15px; } }
 
 /* ---------- بخش‌ها ---------- */
 /* نوارِ بالا چسبان است، پس پرش به یک بخش عنوانش را زیرِ نوار پنهان
@@ -290,11 +330,20 @@ section{ padding:52px 0; scroll-margin-top:86px; }
 
 /* مشکل‌ها — کارت‌های کم‌رنگ‌تر، چون حرفِ خوشایندی نیستند. ولی
    بی‌رنگ هم نه: لبهٔ گرم می‌گوید این‌ها دردند، نه امکانات. */
-.pain{ background:color-mix(in srgb, #C0532B 4%, transparent);
-  border-style:dashed; box-shadow:none;
-  border-color:color-mix(in srgb, #C0532B 26%, var(--line)); }
+/* کارت‌های «چرا لازم است».
+
+   خط‌چین و زمینهٔ چهاردرصدی روی کاغذِ روشن تقریباً دیده نمی‌شد — شش
+   کارتِ خاکستریِ هم‌وزن که مثل یک دیوار خوانده می‌شدند. حالا زمینهٔ
+   سفید دارند (مثلِ بقیهٔ کارت‌های صفحه)، یک خطِ نارنجیِ باریک در لبهٔ
+   شروع که می‌گوید «این‌ها دردند، نه قابلیت»، و تیترِ پررنگ‌تر. */
+.pain{ background:var(--white); border-style:solid; box-shadow:var(--sh-1);
+  border-color:var(--line);
+  border-inline-start:3px solid color-mix(in srgb, #C0532B 70%, transparent); }
 .pain::after{ display:none; }
-.pain h3{ font-size:15.5px; color:var(--ink); }
+.pain h3{ font-size:16px; color:var(--ink); font-weight:700; }
+.pain p{ color:var(--ink-soft); }
+.pain:hover{ border-color:var(--line);
+  border-inline-start-color:#C0532B; box-shadow:var(--sh-2); }
 
 /* ---------- سه نوع ---------- */
 .kind{ position:relative; overflow:hidden; }
@@ -757,13 +806,18 @@ html.anim details[open] summary::after{
        بخش دارد و هیچ راهی به آن‌ها نبود جز اسکرول کردن تا ته. -->
   <nav class="topnav" id="topnav" aria-label="بخش‌های صفحه">
     <span class="navdot" id="navdot" aria-hidden="true"></span>
+    <!-- ترتیبِ این‌ها همان ترتیبِ بخش‌ها در صفحه است، نه سلیقه‌ای:
+         خطِ زیرِ منو با اسکرول روی بخشِ جاری می‌لغزد و اگر ترتیب
+         به هم بخورد، روی لینکِ اشتباه می‌ایستد.
+
+         «دمو» و «شروع» از این‌جا برداشته شدند — هر دو در سربرگ
+         دکمه و لینکِ خودشان را دارند، و ده لینک در یک نوار یعنی
+         هیچ‌کدام. -->
     <a href="#why">چرا؟</a>
     <a href="#kinds">انواع</a>
     <a href="#look">نمایش</a>
     <a href="#jobs">شغل‌ها</a>
-    {{DEMO}}<a href="/demo/" class="demoLink">دمو</a>{{/DEMO}}
     <a href="#buy" class="buyLink" hidden>پلن‌ها</a>
-    <a href="#how">شروع</a>
     <a href="#app">روی گوشی</a>
     <a href="#faq">پرسش‌ها</a>
     <a href="/maghale/">مقاله‌ها</a>
@@ -775,28 +829,43 @@ html.anim details[open] summary::after{
 
 <div class="wrap">
 
+  <!-- سربرگ.
+
+       تا دیروز چهار دکمهٔ هم‌وزن کنارِ هم بود — «شغل‌ها»، «دمو»،
+       «چطور شروع کنم»، «اندروید» — و وقتی فروش روشن بود، پنج‌تا.
+       چهار انتخابِ هم‌وزن یعنی هیچ انتخاب؛ آدم هیچ‌کدام را نمی‌زند.
+       حالا یک دکمهٔ اصلی است (دیدنِ خودِ کارتابل، چون دیدن از خواندن
+       بهتر است)، یکی کنارش اگر فروش روشن باشد، و بقیه لینکِ ساده.
+
+       و عکسِ خودِ محصول آمد. محصولی که تمامش «دیدنی» است، بالای
+       صفحه‌اش یک کادرِ خالی داشت و سه پاراگراف متن. -->
   <header class="hero">
-    <h1>کارِ این ماهتان <span class="hl">یک‌جا</span> جمع است — نه در ذهن، نه پخش در چند جا</h1>
-    <p class="lead">
-      کارتابل ماهانه یک صفحهٔ کاری است برای خودتان: چک‌لیستِ آمادهٔ همان شغلی که دارید،
-      برنامهٔ روزانه، داشبوردی که می‌گوید ماه چطور پیش می‌رود، و یک بخشِ رمزدار برای
-      چیزهایی که نباید جایی بنویسیدشان.
-    </p>
-    <div class="cta">
-      <a class="btn btn-main" href="#jobs">شغل‌ها را ببینم</a>
-      <!-- دیدن از خواندن بهتر است: کارتابلِ نمایشی بی‌رمز باز می‌شود و
-           هرچه در آن بنویسند روی سرور نمی‌نشیند. -->
-      {{DEMO}}<a class="btn btn-demo demoLink" href="/demo/">کارتابل را همین حالا ببینم</a>{{/DEMO}}
-      <a class="btn buyLink" href="#buy" hidden>پلن‌ها و قیمت</a>
-      <a class="btn" href="#how">چطور شروع کنم؟</a>
-      <!-- فایلِ نصبِ اندروید. «download» لازم است، وگرنه بعضی مرورگرها
-           به‌جای دانلود، سعی می‌کنند بازش کنند. -->
-      <a class="btn btn-apk" href="/sltech.apk" download>
-        <span aria-hidden="true">⬇</span> برنامهٔ اندروید
-      </a>
+    <div class="hero-txt">
+      <h1>کارِ این ماهتان <span class="hl">یک‌جا</span> جمع است — نه در ذهن، نه پخش در چند جا</h1>
+      <p class="lead">
+        کارتابل ماهانه یک صفحهٔ کاری است برای خودتان: چک‌لیستِ آمادهٔ همان شغلی که دارید،
+        برنامهٔ روزانه، داشبوردی که می‌گوید ماه چطور پیش می‌رود، و یک بخشِ رمزدار برای
+        چیزهایی که نباید جایی بنویسیدشان.
+      </p>
+      <div class="cta">
+        {{DEMO}}<a class="btn btn-main demoLink" href="/demo/">کارتابل را همین حالا ببینم</a>{{/DEMO}}
+        <a class="btn btn-buy buyLink" href="#buy" hidden>پلن‌ها و قیمت</a>
+        <a class="btn btn-ghost" href="#jobs">شغل‌ها را ببینم</a>
+      </div>
+      <p class="note">
+        <a href="#how">چطور شروع کنم؟</a>
+        <span class="dot">·</span>
+        <!-- فایلِ نصبِ اندروید. «download» لازم است، وگرنه بعضی مرورگرها
+             به‌جای دانلود، سعی می‌کنند بازش کنند. -->
+        <a href="/sltech.apk" download>برنامهٔ اندروید</a>
+        <span class="dot">·</span>
+        در مرورگر باز می‌شود، روی موبایل هم
+      </p>
     </div>
-    <p class="note">در مرورگر باز می‌شود — روی موبایل هم. روی اندروید اگر خواستید،
-      همین کارتابل مثلِ یک برنامه روی صفحهٔ خانه می‌نشیند.</p>
+    <figure class="hero-shot">
+      <img src="/shot-kartabl.1.webp" width="1280" height="853" decoding="async"
+           alt="داشبوردِ کارتابل ماهانه: کارت‌های خلاصهٔ ماه، نمودارها و فهرستِ مهلت‌های نزدیک">
+    </figure>
   </header>
 
   <section id="why">

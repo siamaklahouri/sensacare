@@ -93,6 +93,24 @@ body{
   font-size:12px; font-weight:600; color:var(--ink-soft);
   display:flex; align-items:center; gap:6px;
 }
+/* کارتِ خنثی.
+
+   رنگ روی این کارت‌ها معنایی ندارد: «کل وظایف ماه» و «کل مطالبات باز»
+   شمارش‌اند، نه وضعیت. وقتی شش کارت شش رنگِ مختلف داشته باشند، چشم
+   نمی‌داند اول کجا را ببیند و رنگ از حرف زدن می‌افتد. پس رنگ فقط
+   جایی می‌ماند که چیزی می‌گوید: سبزِ «انجام شد» و قرمزِ «معطل است».
+
+   این‌جا در شیوه‌نامهٔ مشترک است، نه در یکی از دو قالب: اگر فقط یکی
+   عوض می‌شد، دو کارتابل دو جور می‌شدند — همان چیزی که آزمونِ پوسته
+   برای گرفتنش نوشته شده. */
+.stat.plain{ --tone:var(--card-border); --accent:var(--card-border); }
+.stat.plain .val, .stat.plain .stat-val{ color:var(--ink); }
+/* آیکنِ برداریِ روی کارت‌ها، هم‌اندازه در هر دو قالب */
+.stat .lbl svg.st-ic, .stat-head svg.st-ic{
+  width:15px; height:15px; flex:0 0 15px; opacity:.72;
+}
+.stat-ic svg.st-ic{ width:15px; height:15px; opacity:.85; }
+
 .stat .val, .stat-val{
   font-family:var(--font-display); font-size:30px; font-weight:700;
   margin-top:7px; line-height:1.25;

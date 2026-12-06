@@ -3944,16 +3944,24 @@ function renderDashHero(){
   updateLiveClock();
 }
 
+/* آیکنِ برداری از همان اسپرایتِ نوارِ کنار — یک زبان در کلِ صفحه،
+   و بی‌شکلکِ سیستمی که هر جا یک شکل است. */
+function statIcon(id){
+  return '<svg class="st-ic" aria-hidden="true"><use href="#' + id + '"></use></svg>';
+}
+
 function renderCards(){
   const s = computeFinanceStats();
   const wrap = document.getElementById("statCards");
   if(!wrap) return;
-  /* ترتیب رنگ‌ها ثابت است و با اعتبارسنجِ راهنما سنجیده شده: بدترین جفتِ
-     کنار هم زیر کوررنگی ΔE ۱۴.۸ فاصله دارد. هر کارت برچسب متنی و آیکن
-     خودش را هم دارد، پس هویتش هیچ‌وقت فقط به رنگ بند نیست. */
-  const money = (ic, label, val, accent, tint) =>
-    `<div class="stat" style="--accent:${accent}; --tint:${tint}">
-       <div class="stat-head"><span class="stat-ic">${ic}</span><span class="stat-lbl">${label}</span></div>
+  /* چهار کارتِ مبلغ تا دیروز چهار رنگِ مختلف داشتند — فیروزه‌ای،
+     کهربایی، بنفش، سبز — و رنگ هیچ نمی‌گفت، فقط تزیین بود. مبلغ
+     اندازه است، نه وضعیت؛ پس خنثی‌اند. رنگ فقط برای دو کارتِ «معوق»
+     می‌مانَد که واقعاً وضعیت می‌گویند — همان قاعده‌ای که کارتابلِ فنی
+     هم دارد. */
+  const money = (ic, label, val) =>
+    `<div class="stat plain">
+       <div class="stat-head"><span class="stat-ic">${statIcon(ic)}</span><span class="stat-lbl">${label}</span></div>
        <div class="stat-val">${formatMoney(val)}</div>
        <div class="stat-sub">تومان</div>
      </div>`;
@@ -3963,17 +3971,17 @@ function renderCards(){
   const overdue = (label, count, clearText) => {
     const alert = count > 0;
     return `<div class="stat ${alert ? "is-alert" : "is-clear"}">
-       <div class="stat-head"><span class="stat-ic">${alert ? "⚠️" : "✅"}</span><span class="stat-lbl">${label}</span></div>
+       <div class="stat-head"><span class="stat-ic">${statIcon(alert ? "i-flag" : "i-done")}</span><span class="stat-lbl">${label}</span></div>
        <div class="stat-val">${fa(count)}</div>
        <div class="stat-sub">${alert ? "نیاز به پیگیری" : clearText}</div>
      </div>`;
   };
 
   wrap.innerHTML =
-    money("🧾", "کل مطالبات باز",        s.totalReceivable, "#0B9B95", "#E2F3F2") +
-    money("💳", "کل بدهی باز",            s.totalPayable,    "#B07813", "#F8F0DC") +
-    money("🧮", "جمع هزینه‌های ثبت‌شده", s.totalExpenses,   "#6A45A8", "#EDE7F5") +
-    money("🏦", "موجودی نقدی کل",         s.totalCash,       "#1E7A4A", "#E3EFE7") +
+    money("i-receipt", "کل مطالبات باز",        s.totalReceivable) +
+    money("i-card",    "کل بدهی باز",            s.totalPayable) +
+    money("i-calc",    "جمع هزینه‌های ثبت‌شده", s.totalExpenses) +
+    money("i-bank",    "موجودی نقدی کل",         s.totalCash) +
     overdue("فاکتورهای معوق", s.overdueInvoices, "همه به‌موقع") +
     overdue("بدهی‌های معوق",  s.overduePayables, "چیزی عقب نیفتاده");
 
