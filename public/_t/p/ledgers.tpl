@@ -14,10 +14,11 @@
   "use strict";
   if (!window.LEDGER) return;
   var L = window.LEDGER;
+  var I = L.icon;
 
   /* ---------- قراردادها ---------- */
   L.make({
-    id: 'contracts', key: 'contracts', ic: '📑',
+    id: 'contracts', key: 'contracts', ic: I('i-file'),
     sheet: 'Contracts', file: 'قراردادها',
     alias: {
       party:  ['طرف قرارداد', 'طرف', 'شرکت', 'پیمانکار', 'Party', 'Vendor', 'Counterparty'],
@@ -46,11 +47,11 @@
       var n = H.count(live);
       var pend = H.count(function (r) { return H.T(r.st) === 'در دستِ امضا'; });
       return [
-        { ic: '📑', lbl: 'همهٔ قراردادها', val: H.fa(rows.length), tone: 1 },
-        { ic: '✅', lbl: 'جاری', val: H.fa(n), tone: 2 },
-        { ic: '💰', lbl: 'مبلغِ قراردادهای جاری', val: H.money(H.sum('amount', live)),
+        { ic: I('i-file'), lbl: 'همهٔ قراردادها', val: H.fa(rows.length), tone: 1 },
+        { ic: I('i-done'), lbl: 'جاری', val: H.fa(n), tone: 2 },
+        { ic: I('i-bank'), lbl: 'مبلغِ قراردادهای جاری', val: H.money(H.sum('amount', live)),
           sub: 'تومان', tone: 3 },
-        { ic: pend ? '✍️' : '✅', lbl: 'در دستِ امضا', val: H.fa(pend),
+        { ic: pend ? I('i-file') : I('i-done'), lbl: 'در دستِ امضا', val: H.fa(pend),
           tone: pend ? 'alert' : 'clear',
           sub: pend ? 'هنوز امضا نشده‌اند' : 'چیزی منتظرِ امضا نیست' }
       ];
@@ -59,7 +60,7 @@
 
   /* ---------- تأمین‌کننده‌ها ---------- */
   L.make({
-    id: 'vendors', key: 'vendors', ic: '🤝',
+    id: 'vendors', key: 'vendors', ic: I('i-users'),
     sheet: 'Vendors', file: 'تأمین‌کننده‌ها',
     alias: {
       name:    ['نام', 'نام تأمین‌کننده', 'شرکت', 'Name', 'Supplier', 'Vendor'],
@@ -91,10 +92,10 @@
       var act = H.count(function (r) { return H.T(r.st) === 'فعال'; });
       var a = H.count(function (r) { return H.T(r.grade) === 'الف'; });
       return [
-        { ic: '🤝', lbl: 'تأمین‌کننده‌ها', val: H.fa(rows.length), tone: 1 },
-        { ic: '✅', lbl: 'فعال', val: H.fa(act), tone: 2 },
-        { ic: '🏷', lbl: 'زمینه‌های کاری', val: H.fa(H.uniq('field')), tone: 3 },
-        { ic: '⭐', lbl: 'درجهٔ الف', val: H.fa(a), tone: 4,
+        { ic: I('i-users'), lbl: 'تأمین‌کننده‌ها', val: H.fa(rows.length), tone: 1 },
+        { ic: I('i-done'), lbl: 'فعال', val: H.fa(act), tone: 2 },
+        { ic: I('i-box'), lbl: 'زمینه‌های کاری', val: H.fa(H.uniq('field')), tone: 3 },
+        { ic: I('i-flag'), lbl: 'درجهٔ الف', val: H.fa(a), tone: 4,
           sub: a ? 'اول سراغِ این‌ها بروید' : 'هنوز کسی درجهٔ الف نگرفته' }
       ];
     }
@@ -102,7 +103,7 @@
 
   /* ---------- دارایی‌ها و امانت ---------- */
   L.make({
-    id: 'assets', key: 'assets', ic: '🧰',
+    id: 'assets', key: 'assets', ic: I('i-box'),
     sheet: 'Assets', file: 'دارایی‌ها',
     alias: {
       item:   ['دارایی', 'کالا', 'تجهیزات', 'Item', 'Asset', 'Device'],
@@ -133,10 +134,10 @@
       var fix = H.count(function (r) { return H.T(r.st) === 'در تعمیر'; });
       var nosn = H.count(function (r) { return !H.T(r.sn); });
       return [
-        { ic: '🧰', lbl: 'همهٔ دارایی‌ها', val: H.fa(rows.length), tone: 1 },
-        { ic: '🙋', lbl: 'دستِ کاربران', val: H.fa(out), tone: 2 },
-        { ic: '🔧', lbl: 'در تعمیر', val: H.fa(fix), tone: 3 },
-        { ic: nosn ? '⚠️' : '✅', lbl: 'بدونِ سریال', val: H.fa(nosn),
+        { ic: I('i-box'), lbl: 'همهٔ دارایی‌ها', val: H.fa(rows.length), tone: 1 },
+        { ic: I('i-users'), lbl: 'دستِ کاربران', val: H.fa(out), tone: 2 },
+        { ic: I('i-gear'), lbl: 'در تعمیر', val: H.fa(fix), tone: 3 },
+        { ic: nosn ? I('i-flag') : I('i-done'), lbl: 'بدونِ سریال', val: H.fa(nosn),
           tone: nosn ? 'alert' : 'clear',
           sub: nosn ? 'بی‌سریال، اثباتِ تحویل سخت است' : 'همه سریال دارند' }
       ];
@@ -145,7 +146,7 @@
 
   /* ---------- جلسات و صورت‌جلسه ---------- */
   L.make({
-    id: 'meetings', key: 'meetings', ic: '🗣',
+    id: 'meetings', key: 'meetings', ic: I('i-talk'),
     sheet: 'Meetings', file: 'جلسات',
     alias: {
       subj:  ['موضوع', 'عنوان', 'Subject', 'Topic', 'Title'],
@@ -177,10 +178,10 @@
       var next = H.count(function (r) { return H.T(r.st) === 'در پیش'; });
       var blank = H.count(function (r) { return held(r) && !H.T(r.note); });
       return [
-        { ic: '🗣', lbl: 'همهٔ جلسات', val: H.fa(rows.length), tone: 1 },
-        { ic: '✅', lbl: 'برگزارشده', val: H.fa(done), tone: 2 },
-        { ic: '🗓', lbl: 'در پیش', val: H.fa(next), tone: 3 },
-        { ic: blank ? '⚠️' : '📝', lbl: 'بی‌صورت‌جلسه', val: H.fa(blank),
+        { ic: I('i-talk'), lbl: 'همهٔ جلسات', val: H.fa(rows.length), tone: 1 },
+        { ic: I('i-done'), lbl: 'برگزارشده', val: H.fa(done), tone: 2 },
+        { ic: I('i-cal'), lbl: 'در پیش', val: H.fa(next), tone: 3 },
+        { ic: blank ? I('i-flag') : I('i-file'), lbl: 'بی‌صورت‌جلسه', val: H.fa(blank),
           tone: blank ? 'alert' : 'clear',
           sub: blank ? 'جلسه‌ای که مصوبه‌اش نوشته نشده، برگزار نشده' : 'همه صورت‌جلسه دارند' }
       ];
@@ -189,7 +190,7 @@
 
   /* ---------- آموزش ---------- */
   L.make({
-    id: 'training', key: 'training', ic: '🎓',
+    id: 'training', key: 'training', ic: I('i-cap'),
     sheet: 'Training', file: 'آموزش',
     alias: {
       title: ['دوره', 'عنوان دوره', 'Course', 'Title'],
@@ -220,18 +221,18 @@
       var done = H.count(held);
       var plan = H.count(function (r) { return H.T(r.st) === 'برنامه‌ریزی‌شده'; });
       return [
-        { ic: '🎓', lbl: 'همهٔ دوره‌ها', val: H.fa(rows.length), tone: 1 },
-        { ic: '✅', lbl: 'برگزارشده', val: H.fa(done), tone: 2 },
-        { ic: '⏱', lbl: 'مجموعِ ساعتِ برگزارشده', val: H.fa(Math.round(H.sum('hrs', held))),
+        { ic: I('i-cap'), lbl: 'همهٔ دوره‌ها', val: H.fa(rows.length), tone: 1 },
+        { ic: I('i-done'), lbl: 'برگزارشده', val: H.fa(done), tone: 2 },
+        { ic: I('i-clock'), lbl: 'مجموعِ ساعتِ برگزارشده', val: H.fa(Math.round(H.sum('hrs', held))),
           sub: 'ساعت', tone: 3 },
-        { ic: '🗓', lbl: 'در برنامه', val: H.fa(plan), tone: 4 }
+        { ic: I('i-cal'), lbl: 'در برنامه', val: H.fa(plan), tone: 4 }
       ];
     }
   });
 
   /* ---------- بازخوردها ---------- */
   L.make({
-    id: 'feedback', key: 'feedback', ic: '💬',
+    id: 'feedback', key: 'feedback', ic: I('i-chat'),
     sheet: 'Feedback', file: 'بازخوردها',
     alias: {
       from:  ['از طرف', 'نام', 'مشتری', 'From', 'Customer', 'Name'],
@@ -263,10 +264,10 @@
       var shut = H.count(function (r) { return H.T(r.st) === 'بسته'; });
       var bad = H.count(function (r) { return open(r) && H.T(r.cat) === 'شکایت'; });
       return [
-        { ic: '💬', lbl: 'همهٔ بازخوردها', val: H.fa(rows.length), tone: 1 },
-        { ic: '📬', lbl: 'باز یا در بررسی', val: H.fa(o), tone: 2 },
-        { ic: '✅', lbl: 'بسته‌شده', val: H.fa(shut), tone: 3 },
-        { ic: bad ? '⚠️' : '✅', lbl: 'شکایتِ باز', val: H.fa(bad),
+        { ic: I('i-chat'), lbl: 'همهٔ بازخوردها', val: H.fa(rows.length), tone: 1 },
+        { ic: I('i-clock'), lbl: 'باز یا در بررسی', val: H.fa(o), tone: 2 },
+        { ic: I('i-done'), lbl: 'بسته‌شده', val: H.fa(shut), tone: 3 },
+        { ic: bad ? I('i-flag') : I('i-done'), lbl: 'شکایتِ باز', val: H.fa(bad),
           tone: bad ? 'alert' : 'clear',
           sub: bad ? 'این‌ها اول' : 'شکایتِ بازی نمانده' }
       ];
@@ -275,7 +276,7 @@
 
   /* ---------- وی‌پی‌ان‌های سازمان ---------- */
   L.make({
-    id: 'vpn', key: 'vpns', ic: '🔐',
+    id: 'vpn', key: 'vpns', ic: I('i-vpn'),
     sheet: 'VPN', file: 'وی‌پی‌ان‌ها',
     alias: {
       name: ['نام', 'کاربرد', 'عنوان', 'Name', 'Title', 'Purpose'],
@@ -317,10 +318,10 @@
       var soon = H.within('to', 30, function (r) { return H.T(r.st) !== 'غیرفعال'; });
       var s = H.soonest('to');
       return [
-        { ic: '🔐', lbl: 'همهٔ وی‌پی‌ان‌ها', val: H.fa(rows.length), tone: 1 },
-        { ic: '✅', lbl: 'فعال', val: H.fa(on), tone: 2 },
-        { ic: '🧩', lbl: 'نوع‌های در کار', val: H.fa(H.uniq('kind')), tone: 3 },
-        { ic: soon ? '⚠️' : '🗓', lbl: 'انقضای نزدیک', val: H.fa(soon),
+        { ic: I('i-vpn'), lbl: 'همهٔ وی‌پی‌ان‌ها', val: H.fa(rows.length), tone: 1 },
+        { ic: I('i-done'), lbl: 'فعال', val: H.fa(on), tone: 2 },
+        { ic: I('i-box'), lbl: 'نوع‌های در کار', val: H.fa(H.uniq('kind')), tone: 3 },
+        { ic: soon ? I('i-flag') : I('i-cal'), lbl: 'انقضای نزدیک', val: H.fa(soon),
           tone: soon ? 'alert' : 'clear',
           sub: soon ? 'تا یک ماهِ آینده' : (s == null ? 'تاریخِ انقضایی ثبت نشده'
             : 'نزدیک‌ترین انقضا: ' + H.fa(s) + ' روز دیگر') }

@@ -119,6 +119,17 @@
       border:none; font-size:10.5px;
     }
 
+    /* پشتیبان و بازیابی و خروج یک نوارِ کاملِ دیگر بالای هر صفحه
+       بودند: پیش از اولین کلمهٔ محتوا چهار نوار چیده شده بود. این سه
+       کارِ هر روز نیستند، پس می‌روند داخلِ همان منویی که باز می‌شود؛
+       یک زدن فاصله دارند و یک نوار از هر صفحه کم می‌شود.
+       «✓ ذخیره شد» می‌ماند — بازخوردِ ذخیره نباید پشتِ منو برود. */
+    .sidebar.nav-js .foot-actions,
+    .sidebar.nav-js .foot-lock{ display:none; }
+    .sidebar.nav-js.nav-open .foot-actions{ display:flex; }
+    .sidebar.nav-js.nav-open .foot-lock{ display:inline-flex; }
+    .sidebar.nav-js .sidebar-foot:not(:has(.save-hint:not(:empty))){ padding-bottom:0; }
+
     .sidebar-foot{
       margin-top:0; padding:0 12px 8px;
       border-top:none;
@@ -143,6 +154,11 @@
        گوشی وسطِ محتوا. */
     .content{ padding:16px 14px 84px; width:100%; max-width:100%; }
     .section-title{ font-size:16px; }
+
+    /* ساعت و تاریخ هر دو در نوارِ بالا هستند و همیشه دیده می‌شوند؛
+       تکرارشان در کارتِ خوش‌آمد، صد پیکسل از نخستین نمای گوشی را
+       برای چیزی می‌گرفت که دو سانت بالاتر نوشته شده بود. */
+    .dash-hero .dh-date, .dash-hero .dh-clock{ display:none; }
 
     /* کارت‌های خلاصه روی گوشی: همان حرف، کوتاه‌تر. داشبورد با شش
        کارتِ بلند یک اسکرولِ طولانی می‌شد پیش از آن‌که به خودِ جدول‌ها

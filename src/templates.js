@@ -84,6 +84,8 @@ import p_studyview from '../public/_t/p/studyview.tpl';
 import p_timepick from '../public/_t/p/timepick.tpl';
 import p_timepickcss from '../public/_t/p/timepickcss.tpl';
 import p_navicons from '../public/_t/p/navicons.tpl';
+import p_scrollhint from '../public/_t/p/scrollhint.tpl';
+import p_scrollhintcss from '../public/_t/p/scrollhintcss.tpl';
 import p_navgrp from '../public/_t/p/navgrp.tpl';
 import p_navgrpcss from '../public/_t/p/navgrpcss.tpl';
 import p_subnet from '../public/_t/p/subnet.tpl';
@@ -242,6 +244,8 @@ export const PARTS = new Map([
   ['timepick', p_timepick],
   ['timepickcss', p_timepickcss],
   ['navicons', p_navicons],
+  ['scrollhint', p_scrollhint],
+  ['scrollhintcss', p_scrollhintcss],
   ['navgrp', p_navgrp],
   ['navgrpcss', p_navgrpcss],
   ['subnet', p_subnet],

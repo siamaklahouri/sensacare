@@ -598,6 +598,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 {{PART:attachcss}} {{PART:calcss}} {{PART:newscss}} {{PART:tourcss}} {{PART:democss}} {{PART:daypickcss}}
 {{PART:selchipcss}}
 {{PART:tidycss}}
+{{PART:scrollhintcss}}
 {{PART:polishcss}}
 {{PART:undocss}}
 {{PART:overduecss}}
@@ -640,13 +641,13 @@ window.KARTABL_IDB      = "{{IDB}}";
        نوارِ بالا جای تصمیم گرفتن نیست، جای دیدن است. -->
   <div class="period">
     <!-- جست‌وجوی سراسری: بینِ همهٔ ماه‌ها و جدول‌ها. Ctrl+K هم همین را باز می‌کند. -->
-    <button type="button" class="find-btn" id="findBtn" title="جست‌وجو (Ctrl+K)" aria-label="جست‌وجو"><span class="fb-ic">🔍</span><span class="fb-t">جست‌وجو در همهٔ ماه‌ها و جدول‌ها…</span><span class="fb-k">Ctrl K</span></button>
+    <button type="button" class="find-btn" id="findBtn" title="جست‌وجو (Ctrl+K)" aria-label="جست‌وجو"><span class="fb-ic"><svg class="st-ic" aria-hidden="true"><use href="#i-search"></use></svg></span><span class="fb-t">جست‌وجو در همهٔ ماه‌ها و جدول‌ها…</span><span class="fb-k">Ctrl K</span></button>
     <button type="button" class="month-btn" id="monthBtn" title="ماه‌ها">
       <span class="ic">🗓</span><span id="monthBtnLabel">—</span><span class="caret">▾</span>
     </button>
     <span class="topbar-date" id="topbarDate">—</span>
     <span class="topbar-clock" id="topbarClock">--:--:--</span>
-    <button type="button" class="theme-btn" id="themeBtn" title="تم شب">🌙</button>
+    <button type="button" class="theme-btn" id="themeBtn" title="تم شب"><svg class="st-ic" aria-hidden="true"><use href="#i-moon"></use></svg></button>
   </div>
 </div>
 
@@ -756,55 +757,55 @@ window.KARTABL_IDB      = "{{IDB}}";
       <div class="od-bar" id="odBar" hidden></div>
       <div class="cards" id="statCards"></div>
 
-      <div class="dash-group-label g-blue"><span class="dgl-ic">📋</span> وظایف و برنامه‌ی این ماه</div>
+      <div class="dash-group-label g-blue"><span class="dgl-ic"><svg class="h-ic" aria-hidden="true"><use href="#i-check"></use></svg></span> وظایف و برنامه‌ی این ماه</div>
       <div class="grid2">
         <div class="panel accent-green">
-          <h3>🥧 وضعیت وظایف چک‌لیست ماهانه</h3>
+          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-pie"></use></svg> وضعیت وظایف چک‌لیست ماهانه</h3>
           <div class="chart-box"><canvas id="chartChecklistStatus"></canvas></div>
         </div>
         <div class="panel accent-green">
-          <h3>🗓️ وضعیت برنامه روزانه</h3>
+          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-cal"></use></svg> وضعیت برنامه روزانه</h3>
           <div class="chart-box"><canvas id="chartDailyStatus"></canvas></div>
         </div>
       </div>
 
-      <div class="dash-group-label g-blue"><span class="dgl-ic">🧾</span> سررسید اسناد پرداختنی و دریافتنی شرکت</div>
+      <div class="dash-group-label g-blue"><span class="dgl-ic"><svg class="h-ic" aria-hidden="true"><use href="#i-receipt"></use></svg></span> سررسید اسناد پرداختنی و دریافتنی شرکت</div>
       <div class="grid2">
         <div class="panel accent-blue">
-          <h3>🥧 وضعیت فاکتورها (مطالبات از مشتری)</h3>
+          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-pie"></use></svg> وضعیت فاکتورها (مطالبات از مشتری)</h3>
           <div class="chart-box"><canvas id="chartInvoiceStatus"></canvas></div>
         </div>
         <div class="panel accent-blue">
-          <h3>🥧 وضعیت بدهی به تامین‌کنندگان</h3>
+          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-pie"></use></svg> وضعیت بدهی به تامین‌کنندگان</h3>
           <div class="chart-box"><canvas id="chartPayableStatus"></canvas></div>
         </div>
       </div>
 
-      <div class="dash-group-label g-amber"><span class="dgl-ic">🧮</span> هزینه‌ها و بودجه</div>
+      <div class="dash-group-label g-amber"><span class="dgl-ic"><svg class="h-ic" aria-hidden="true"><use href="#i-calc"></use></svg></span> هزینه‌ها و بودجه</div>
       <div class="grid2">
         <div class="panel accent-amber">
-          <h3>📊 هزینه‌ها بر اساس دسته‌بندی</h3>
+          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-report"></use></svg> هزینه‌ها بر اساس دسته‌بندی</h3>
           <div class="chart-box"><canvas id="chartExpenseCategory"></canvas></div>
         </div>
         <div class="panel accent-amber">
-          <h3>📐 بودجه در مقابل هزینه‌ی واقعی</h3>
+          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-scale"></use></svg> بودجه در مقابل هزینه‌ی واقعی</h3>
           <div class="chart-box"><canvas id="chartBudgetVsActual"></canvas></div>
         </div>
       </div>
 
-      <div class="dash-group-label g-teal"><span class="dgl-ic">🏦</span> نقدینگی و طرف‌حساب‌ها</div>
+      <div class="dash-group-label g-teal"><span class="dgl-ic"><svg class="h-ic" aria-hidden="true"><use href="#i-bank"></use></svg></span> نقدینگی و طرف‌حساب‌ها</div>
       <div class="grid2">
         <div class="panel accent-teal">
-          <h3>🏦 موجودی حساب‌های بانکی</h3>
+          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-bank"></use></svg> موجودی حساب‌های بانکی</h3>
           <div class="chart-box"><canvas id="chartBankBalances"></canvas></div>
         </div>
         <div class="panel accent-teal">
-          <h3>👥 بیشترین مطالبات باز به تفکیک مشتری</h3>
+          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-users"></use></svg> بیشترین مطالبات باز به تفکیک مشتری</h3>
           <div class="chart-box"><canvas id="chartTopDebtors"></canvas></div>
         </div>
       </div>
 
-      <div class="dash-group-label g-blue" id="customChartsLabel" hidden><span class="dgl-ic">📊</span> نمودارهای خودتان</div>
+      <div class="dash-group-label g-blue" id="customChartsLabel" hidden><span class="dgl-ic"><svg class="h-ic" aria-hidden="true"><use href="#i-report"></use></svg></span> نمودارهای خودتان</div>
       <div class="grid2" id="customCharts" hidden></div>
     </section>
 
@@ -824,10 +825,10 @@ window.KARTABL_IDB      = "{{IDB}}";
           <thead><tr>
             <th style="width:26px;" class="col-num">#</th><th class="col-hide-s">دسته‌بندی</th><th class="col-main">وظیفه</th><th class="col-hide-s">مسئول</th>
             <th style="width:80px;" class="col-date">مهلت (روز)</th><th style="width:110px;" class="col-stat">وضعیت</th><th style="width:90px;" class="col-hide-s">اولویت</th>
-            <th class="col-hide-s">یادداشت</th><th style="width:36px;" class="col-hide-s" title="یادآور">⏰</th>
-            <th style="width:48px;" class="col-hide-s" title="پیوست: عکس، فاکتور، فایل">📎</th>
-            <th style="width:46px;" class="col-hide-s" title="دورهٔ تکرارِ هر وظیفه: هر ماه، هر سه ماه، هر شش ماه، یا سالانه">🔁</th>
-            <th style="width:40px;" class="col-del" title="حذف">🗑</th>
+            <th class="col-hide-s">یادداشت</th><th style="width:36px;" class="col-hide-s" title="یادآور"><svg class="st-ic" aria-hidden="true"><use href="#i-clock"></use></svg></th>
+            <th style="width:48px;" class="col-hide-s" title="پیوست: عکس، فاکتور، فایل"><svg class="st-ic" aria-hidden="true"><use href="#i-clip"></use></svg></th>
+            <th style="width:46px;" class="col-hide-s" title="دورهٔ تکرارِ هر وظیفه: هر ماه، هر سه ماه، هر شش ماه، یا سالانه"><svg class="st-ic" aria-hidden="true"><use href="#i-repeat"></use></svg></th>
+            <th style="width:40px;" class="col-del" title="حذف"><svg class="st-ic" aria-hidden="true"><use href="#i-trash"></use></svg></th>
           </tr></thead>
           <tbody id="checklistBody"></tbody>
         </table>
@@ -851,7 +852,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       <div class="tbl-wrap">
         <table class="daily-plan-table">
           <thead>
-          <tr><th style="width:44px;" class="col-num">ردیف</th><th style="width:100px;" class="col-hide-s">📅 تاریخ</th><th style="width:18%;" class="col-main">📌 وظایف اصلی</th><th class="col-hide-s">🤝 توضیحات</th><th style="width:140px;" class="col-hide-s">👥 طرف‌حساب</th><th style="width:172px;" class="col-stat">وضعیت</th><th style="width:108px;" class="nowrap col-hide-s">✅ تاریخ انجام</th><th style="width:36px;" class="col-hide-s" title="یادآور">⏰</th><th style="width:48px;" class="col-hide-s" title="پیوست: عکس، فاکتور، فایل">📎</th><th style="width:40px;" class="col-del"></th></tr>
+          <tr><th style="width:44px;" class="col-num">ردیف</th><th style="width:100px;" class="col-hide-s"><svg class="st-ic" aria-hidden="true"><use href="#i-cal"></use></svg> تاریخ</th><th style="width:18%;" class="col-main"><svg class="st-ic" aria-hidden="true"><use href="#i-flag"></use></svg> وظایف اصلی</th><th class="col-hide-s"><svg class="st-ic" aria-hidden="true"><use href="#i-users"></use></svg> توضیحات</th><th style="width:140px;" class="col-hide-s"><svg class="st-ic" aria-hidden="true"><use href="#i-users"></use></svg> طرف‌حساب</th><th style="width:172px;" class="col-stat">وضعیت</th><th style="width:108px;" class="nowrap col-hide-s"><svg class="st-ic" aria-hidden="true"><use href="#i-done"></use></svg> تاریخ انجام</th><th style="width:36px;" class="col-hide-s" title="یادآور"><svg class="st-ic" aria-hidden="true"><use href="#i-clock"></use></svg></th><th style="width:48px;" class="col-hide-s" title="پیوست: عکس، فاکتور، فایل"><svg class="st-ic" aria-hidden="true"><use href="#i-clip"></use></svg></th><th style="width:40px;" class="col-del"></th></tr>
           <tr class="filter-row">
             <th></th>
             <th class="col-hide-s"><div class="msf" id="msfDailyDate" data-key="createdDate"></div></th>
@@ -920,7 +921,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       </div>
       <div class="cards" id="invoiceCards"></div>
       <div class="panel">
-        <h3>🧾 فهرست فاکتورها</h3>
+        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-receipt"></use></svg> فهرست فاکتورها</h3>
         <div class="tbl-wrap">
           <table>
             <thead>
@@ -962,7 +963,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       </div>
       <div class="cards" id="payableCards"></div>
       <div class="panel">
-        <h3>💳 فهرست بدهی و پرداخت</h3>
+        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-card"></use></svg> فهرست بدهی و پرداخت</h3>
         <div class="tbl-wrap">
           <table>
             <thead>
@@ -1003,7 +1004,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       </div>
       <div class="cards" id="payableNotesCards"></div>
       <div class="panel">
-        <h3>📄 فهرست اسناد پرداختنی</h3>
+        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-file"></use></svg> فهرست اسناد پرداختنی</h3>
         <div class="tbl-wrap">
           <table>
             <thead>
@@ -1042,7 +1043,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       </div>
       <div class="cards" id="receivableNotesCards"></div>
       <div class="panel">
-        <h3>📃 فهرست اسناد دریافتنی</h3>
+        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-file"></use></svg> فهرست اسناد دریافتنی</h3>
         <div class="tbl-wrap">
           <table>
             <thead>
@@ -1081,7 +1082,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       </div>
       <div class="cards" id="expenseCards"></div>
       <div class="panel">
-        <h3>🧮 فهرست منابع و مصارف</h3>
+        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-calc"></use></svg> فهرست منابع و مصارف</h3>
         <div class="tbl-wrap">
           <table>
             <thead>
@@ -1123,7 +1124,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       </div>
       <div class="cards" id="bankCards"></div>
       <div class="panel">
-        <h3>🏦 فهرست حساب‌ها</h3>
+        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-bank"></use></svg> فهرست حساب‌ها</h3>
         <div class="tbl-wrap">
           <table>
             <thead>
@@ -1155,7 +1156,7 @@ window.KARTABL_IDB      = "{{IDB}}";
         <span class="save-hint" id="budgetSyncStatus"></span>
       </div>
       <div class="panel">
-        <h3>📐 فهرست بودجه</h3>
+        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-scale"></use></svg> فهرست بودجه</h3>
         <div class="tbl-wrap">
           <table>
             <thead>
@@ -1187,7 +1188,7 @@ window.KARTABL_IDB      = "{{IDB}}";
         <span class="save-hint" id="partiesSyncStatus"></span>
       </div>
       <div class="panel">
-        <h3>👥 فهرست طرف‌حساب‌ها</h3>
+        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-users"></use></svg> فهرست طرف‌حساب‌ها</h3>
         <div class="tbl-wrap">
           <table>
             <thead>
@@ -1217,14 +1218,14 @@ window.KARTABL_IDB      = "{{IDB}}";
 
     <!-- PING -->
     <section class="view" id="view-ping" data-feat="view:ping">
-      <div class="section-title">📡 پینگ دستگاه‌ها</div>
+      <div class="section-title">پینگ دستگاه‌ها</div>
       <div class="section-sub">نشانی‌های مهم را این‌جا نگه دارید و با یک کلیک ببینید زنده‌اند یا نه — همه با هم، یا تک‌تک</div>
       <div class="toolbar">
         <button class="btn btn-brass btn-sm" id="pingAllBtn" title="همهٔ نشانی‌ها را با هم بررسی کن">⚡ پینگ همه</button>
       </div>
       <div class="cards" id="pingCards"></div>
       <div class="panel">
-        <h3>📡 نشانی‌ها</h3>
+        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-wifi"></use></svg> نشانی‌ها</h3>
         <div class="tbl-wrap">
           <table>
             <thead><tr>
@@ -1255,7 +1256,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 
     <!-- PERSONAL (password protected) -->
     <section class="view" id="view-personal" data-feat="vault">
-      <div class="section-title">🔒 دیتای شخصی</div>
+      <div class="section-title">دیتای شخصی</div>
       <div class="section-sub">این بخش با رمز عبور جداگانه محافظت می‌شود و داده‌هایش حتی در فایل اکسل و فایل ذخیره‌سازی به‌صورت رمزنگاری‌شده نگه‌داری می‌شود — بدون رمز درست، هیچ‌کس (از جمله خود این برنامه) نمی‌تواند آن را بخواند.</div>
       <div id="personalWrap"></div>
     </section>
@@ -1270,7 +1271,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 {{PART:report}}
 
     <section class="view" id="view-assistant" data-feat="ai">
-      <div class="section-title">🤖 دستیار هوشمند</div>
+      <div class="section-title">دستیار هوشمند</div>
       <div class="section-sub">هر چیزی بپرسید — هم دربارهٔ همین کارتابل، هم هر سؤال دیگری</div>
       <div class="ai-wrap">
         <div class="ai-log" id="aiLog"></div>
@@ -3601,7 +3602,7 @@ function renderChecklist(){
       <td><button class="btn-del" data-del="${i}" title="حذف">✕</button></td>
     </tr>
   `).join("") || `<tr class="tbl-empty"><td colspan="11">
-         <span class="te-ic">✅</span>
+         <span class="te-ic"><svg class="st-ic" aria-hidden="true"><use href="#i-done"></use></svg></span>
          <div class="te-h">هنوز کاری در چک‌لیست نیست</div>
          <div class="te-p">چک‌لیستِ ماهانه کارهای تکرارشونده‌ی مالی است.<br>
            با <b>«افزودن وظیفه»</b> پایینِ جدول یکی بسازید، یا با
@@ -3751,7 +3752,7 @@ function renderDaily(){
   `).join("") || (state.days.length
     ? `<tr><td colspan="10" style="color:var(--ink-faint);">موردی با این وضعیت پیدا نشد</td></tr>`
     : `<tr class="tbl-empty"><td colspan="10">
-         <span class="te-ic">🗓️</span>
+         <span class="te-ic"><svg class="st-ic" aria-hidden="true"><use href="#i-cal"></use></svg></span>
          <div class="te-h">برنامهٔ این ماه هنوز خالی است</div>
          <div class="te-p">هر روز یک ردیف: کارِ اصلی، توضیحات، و طرف‌حساب.<br>
            با <b>«افزودن روز»</b> پایینِ همین جدول شروع کنید.</div>
@@ -3886,11 +3887,11 @@ function latePayables(){ return (payablesData||[]).filter(p=> payableLate(p) > 0
 function odMoreLines(){
   const out = [];
   const inv = lateInvoices().length, pay = latePayables().length;
-  if(inv) out.push({ icon:"🧾",
+  if(inv) out.push({ icon:'<svg class="st-ic" aria-hidden="true"><use href="#i-receipt"></use></svg>',
                      html:"<b>"+PLU.n(inv,"فاکتور")+"</b> "+PLU.pick(inv,"سررسیدش","سررسیدشان")+
                           " گذشته و هنوز وصول "+PLU.pick(inv,"نشده","نشده‌اند")+".",
                      btn:PLU.pick(inv,"دیدنش","دیدنشان"), view:"invoices" });
-  if(pay) out.push({ icon:"💳",
+  if(pay) out.push({ icon:'<svg class="st-ic" aria-hidden="true"><use href="#i-card"></use></svg>',
                      html:"<b>"+PLU.n(pay,"بدهی")+"</b> "+PLU.pick(pay,"سررسیدش","سررسیدشان")+
                           " گذشته و هنوز پرداخت "+PLU.pick(pay,"نشده","نشده‌اند")+".",
                      btn:PLU.pick(pay,"دیدنش","دیدنشان"), view:"payables" });
@@ -3934,7 +3935,7 @@ function renderDashHero(){
     : "";
   el.innerHTML = `
     <div>
-      <div class="dh-greet">👋 ${greet}، ${window.KARTABL_NAME}</div>
+      <div class="dh-greet">${greet}، ${window.KARTABL_NAME}</div>
       <div class="dh-sub">خلاصه‌ی وضعیت مالی امروز و این ماه، همه‌جا یک نگاه</div>
     </div>
     ${pace}
@@ -4530,6 +4531,7 @@ window.SEARCH_MAP = [
 {{PART:chartcfg}}
 {{PART:pace}}
 {{PART:printany}}
+{{PART:scrollhint}}
 {{PART:pwa}}
 {{PART:bell}}
 {{PART:rowdrag}}

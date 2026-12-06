@@ -9,7 +9,7 @@
      پس این‌جا هیچ خانه‌ای نوشتنی نیست و هیچ دکمهٔ «افزودن» ندارد —
      آینه است، نه دفتر. -->
 <section class="view" id="view-veeam">
-  <div class="section-title">🛡️ VeeamBackup</div>
+  <div class="section-title">VeeamBackup</div>
   <div class="section-sub">وضعیتِ جاب‌های Veeam Backup &amp; Replication —
     گزارش را اسکریپتِ روی شبکهٔ شرکت می‌فرستد و این‌جا فقط دیده می‌شود.</div>
 
@@ -17,7 +17,7 @@
 
   <div class="panel">
     <div class="vm-head">
-      <h3>🛡️ جاب‌های بکاپ</h3>
+      <h3><svg class="h-ic" aria-hidden="true"><use href="#i-shield"></use></svg> جاب‌های بکاپ</h3>
       <span class="save-hint" id="veeamWhen"></span>
     </div>
     <div id="veeamWarn" class="veeam-warn" hidden></div>
@@ -41,7 +41,7 @@
 
   <div class="panel" id="veeamRepoPanel" hidden>
     <div class="vm-head">
-      <h3>💽 مخزن‌های بکاپ</h3>
+      <h3><svg class="h-ic" aria-hidden="true"><use href="#i-server"></use></svg> مخزن‌های بکاپ</h3>
       <span class="save-hint" id="veeamRepoHint"></span>
     </div>
     <div class="tbl-wrap">
@@ -77,7 +77,7 @@
 
   <div class="panel" id="veeamSessPanel" hidden>
     <div class="vm-head">
-      <h3>🕒 اجراهای اخیر</h3>
+      <h3><svg class="h-ic" aria-hidden="true"><use href="#i-clock"></use></svg> اجراهای اخیر</h3>
       <span class="save-hint" id="veeamSessHint"></span>
     </div>
     <div class="tbl-wrap">

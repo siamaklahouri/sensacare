@@ -211,7 +211,7 @@ var PING = (function () {
     }).join('');
 
     body.innerHTML = (html || '<tr class="tbl-empty"><td colspan="9">' +
-      '<span class="te-ic">📡</span>' +
+      '<span class="te-ic"><svg class="st-ic" aria-hidden="true"><use href="#i-wifi"></use></svg></span>' +
       '<div class="te-h">هنوز نشانی‌ای ثبت نشده</div>' +
       '<div class="te-p">با فرمِ پایین یک دستگاه اضافه کنید.</div>' +
       '</td></tr>');

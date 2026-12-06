@@ -204,7 +204,7 @@ window.SNIP = (function () {
       (adding ? '<div class="sp-card is-edit">' + form(null, -1) + '</div>' : '') +
       (list.length
         ? list.map(function (x) { return card(x.r, x.i); }).join('')
-        : (adding ? '' : '<div class="sp-empty"><span class="te-ic">📜</span>' +
+        : (adding ? '' : '<div class="sp-empty"><span class="te-ic"><svg class="st-ic" aria-hidden="true"><use href="#i-term"></use></svg></span>' +
             '<div class="te-h">' + (all.length ? 'با این جست‌وجو چیزی پیدا نشد' : 'هنوز دستوری ثبت نشده') + '</div>' +
             '<div class="te-p">' + (all.length ? 'عبارتِ دیگری را امتحان کنید.' : 'با «＋ دستورِ تازه» اولینش را بنویسید.') + '</div></div>'));
 

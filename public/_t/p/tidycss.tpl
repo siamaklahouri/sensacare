@@ -39,6 +39,8 @@
   /* جدولِ خالی: یک جمله و یک راهِ شروع، نه یک صفحهٔ سفید. */
   .tbl-empty td{ padding:30px 18px !important; text-align:center; }
   .tbl-empty .te-ic{ font-size:26px; display:block; margin-bottom:8px; opacity:.75; }
+  /* آیکنِ برداری جای شکلک نشست؛ اندازه‌اش دیگر از font-size نمی‌آید. */
+  .te-ic svg{ width:26px; height:26px; display:block; margin:0 auto; }
   .tbl-empty .te-h{
     font-family:var(--font-display); font-size:14px; font-weight:800;
     color:var(--ink); margin-bottom:5px;

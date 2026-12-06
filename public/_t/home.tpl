@@ -168,6 +168,14 @@ html:not(.hasdot) .topnav a.on{ background:var(--brand-soft); }
   .top .wrap{ flex-wrap:wrap; padding-bottom:6px; }
   .top .sp{ order:2; }
 }
+/* زیرِ ۶۲۰ پیکسل، ردیفِ لغزان آخرین پیوند («مقاله‌ها») را بیرونِ کادر
+   نگه می‌داشت و فقط یک محوشدگیِ باریک از بودنش خبر می‌داد. هشت
+   پیوندِ کوتاه در دو ردیف جا می‌شوند؛ سی پیکسل گران‌تر است و هیچ
+   پیوندی پنهان نمی‌ماند. */
+@media (max-width:620px){
+  .topnav{ flex-wrap:wrap; justify-content:center; row-gap:4px;
+    -webkit-mask-image:none; mask-image:none; }
+}
 .icon-btn{ width:38px; height:38px; border-radius:50%; border:1px solid var(--line);
   background:var(--white); color:var(--ink); cursor:pointer; font-size:15px; line-height:1;
   display:grid; place-items:center; }
@@ -260,15 +268,38 @@ html:not(.hasdot) .topnav a.on{ background:var(--brand-soft); }
 @media (prefers-reduced-motion: reduce){ .hero-shot img{ transform:none; transition:none; } }
 
 @media (max-width:640px){ .hero{ padding:38px 0 30px; } .hero h1{ font-size:27px; } .hero p.lead{ font-size:15px; } }
+/* روی گوشی، تمامِ داشبورد در ۳۷۰ پیکسل یعنی هفده ستون و پنج نمودار
+   در عرضِ یک کفِ دست: چیزی خوانده نمی‌شود و عکس فقط «یک چیزِ شلوغ»
+   را نشان می‌دهد. پس همان‌جا بریده می‌شود: گوشهٔ بالا-راست — سرصفحه و
+   کارت‌های خلاصه — در اندازه‌ای که واقعاً خوانده شود. */
+@media (max-width:640px){
+  .hero-shot{
+    overflow:hidden; height:214px; border-radius:16px;
+    border:1px solid color-mix(in srgb, var(--brand) 14%, transparent);
+    box-shadow:0 2px 6px rgba(11,37,69,.06), 0 16px 40px rgba(11,37,69,.14);
+  }
+  /* عکس پهن‌تر از قاب می‌شود تا واقعاً بزرگ‌نمایی شود، نه این‌که فقط
+     بریده شود: در جهتِ راست‌به‌چپ لبهٔ راستش سرِ جا می‌ماند و گوشهٔ
+     بالا-راستِ داشبورد — نوارِ بخش‌ها، کارتِ خوش‌آمد و کارت‌های خلاصه
+     — دو برابرِ قبل دیده می‌شود. */
+  .hero-shot img{
+    width:220%; max-width:none; height:auto;
+    border:0; border-radius:0; box-shadow:none;
+  }
+}
 
 /* ---------- بخش‌ها ---------- */
 /* نوارِ بالا چسبان است، پس پرش به یک بخش عنوانش را زیرِ نوار پنهان
    می‌کرد. این حاشیه فقط برای پرشِ لنگر است، نه برای چیدمان. */
-section{ padding:52px 0; scroll-margin-top:86px; }
+/* ارتفاعِ واقعیِ نوار را خودِ اسکریپت در --barh می‌گذارد؛ عددِ ثابت
+   هر بار که نوار یک ردیف کم یا زیاد می‌شد از کار می‌افتاد. دو قاعدهٔ
+   پایین پشتیبانِ حالتِ بی‌جاوااسکریپت‌اند. */
+section{ padding:52px 0; scroll-margin-top:calc(var(--barh, 86px) + 8px); }
 /* روی صفحهٔ باریک، نوارِ بالا دو ردیف می‌شود و ۱۲۶ پیکسل می‌گیرد — با
    همان ۸۶، عنوانِ هر بخش بعد از پرش زیرِ نوار می‌ماند و آدم فکر می‌کند
    وسطِ متن افتاده. */
-@media (max-width:760px){ section{ scroll-margin-top:134px; } }
+@media (max-width:760px){ section{ scroll-margin-top:calc(var(--barh, 134px) + 8px); } }
+@media (max-width:620px){ section{ scroll-margin-top:calc(var(--barh, 178px) + 8px); } }
 .sec-head{ margin-bottom:28px; }
 /* هر بخش یک نشانِ رنگی می‌گیرد. تا پیش از این همهٔ تیترها یک‌جور
    سرمه‌ای بودند و صفحه از بالا تا پایین یک رنگ به نظر می‌رسید. */
@@ -1999,16 +2030,33 @@ document.querySelectorAll('a[href^="#"]').forEach(a=>{
     if(!a || a.hidden){ dot.style.opacity = "0"; dot.style.width = "0"; return; }
     dot.style.width = a.offsetWidth + "px";
     dot.style.transform = "translateX(" + a.offsetLeft + "px)";
+    /* زیرِ ۶۲۰ پیکسل فهرست دو ردیف می‌شود. با inset-block تنها، قرص
+       قدِ هر دو ردیف را می‌گرفت و پشتِ پیوندِ ردیفِ دیگر هم می‌نشست. */
+    dot.style.top = (a.offsetTop + 2) + "px";
+    dot.style.bottom = "auto";
+    dot.style.height = Math.max(0, a.offsetHeight - 4) + "px";
     dot.style.opacity = "1";
     /* حالا که قرص واقعاً نشست، پس‌زمینهٔ پشتیبانِ .on لازم نیست */
     document.documentElement.classList.add("hasdot");
   }
 
+  /* پرشِ لنگر باید از زیرِ نوارِ چسبان رد شود. ارتفاعِ نوار با عرضِ
+     صفحه عوض می‌شود (یک ردیف یا دو)، پس همین‌جا اندازه گرفته می‌شود
+     نه با عددِ ثابت در شیوه‌نامه. */
+  function paintBarH(){
+    var bar = document.querySelector(".top");
+    if(!bar) return;
+    var h = Math.round(bar.getBoundingClientRect().height);
+    if(h > 0) document.documentElement.style.setProperty("--barh", h + "px");
+  }
+  paintBarH();
+  addEventListener("load", paintBarH);
+
   var queued = false;
   function tick(){
     if(queued) return;
     queued = true;
-    requestAnimationFrame(function(){ queued = false; paintProg(); paintDot(); });
+    requestAnimationFrame(function(){ queued = false; paintBarH(); paintProg(); paintDot(); });
   }
   addEventListener("scroll", tick, { passive:true });
   addEventListener("resize", tick);

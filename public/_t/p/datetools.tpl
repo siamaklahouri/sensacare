@@ -1,7 +1,7 @@
 <!-- بخشِ تبدیلِ واحد و تاریخ — مشترکِ هر دو کارتابل -->
     <!-- DATE TOOLS -->
     <section class="view" id="view-datetools" data-feat="view:datetools">
-      <div class="section-title">🧮 تبدیل</div>
+      <div class="section-title">تبدیل</div>
       <div class="section-sub">واحدها و تاریخ — وزن، طول، مساحت، حجم، دما، داده، زمان، واحد پولی، و تبدیل تاریخ</div>
 
       <!-- تبدیلِ واحدها و ماه؛ محتوایش را پارهٔ convert می‌سازد تا یک
@@ -10,7 +10,7 @@
 
       <div class="grid2">
         <div class="panel">
-          <h3>📅 شمسی ← میلادی</h3>
+          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-cal"></use></svg> شمسی ← میلادی</h3>
           <div class="dt-row">
             <select id="dtJY" aria-label="سالِ شمسی"></select>
             <select id="dtJM" aria-label="ماهِ شمسی"></select>
@@ -19,7 +19,7 @@
           <div class="dt-result" id="dtJ2GResult">—</div>
         </div>
         <div class="panel">
-          <h3>📅 میلادی ← شمسی</h3>
+          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-cal"></use></svg> میلادی ← شمسی</h3>
           <div class="dt-row">
             <input type="date" id="dtGDate" aria-label="تاریخ میلادی">
           </div>
@@ -28,7 +28,7 @@
       </div>
 
       <div class="panel" style="margin-top:16px;">
-        <h3>⏳ محاسبه‌ی فاصله‌ی بین دو تاریخ (شمسی)</h3>
+        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-clock"></use></svg> محاسبه‌ی فاصله‌ی بین دو تاریخ (شمسی)</h3>
         <div class="dt-diff-grid">
           <div>
             <label>تاریخ شروع</label>

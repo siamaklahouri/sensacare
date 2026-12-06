@@ -4,7 +4,9 @@ function applyTheme(mode){
   document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
   const btn = document.getElementById("themeBtn");
   if(btn){
-    btn.textContent = dark ? "\u2600\ufe0f" : "\ud83c\udf19";
+    /* همان اسپرایتِ برداریِ بقیهٔ نوار، نه شکلکِ سیستمی. */
+    btn.innerHTML = '<svg class="st-ic" aria-hidden="true"><use href="#'
+      + (dark ? 'i-sun' : 'i-moon') + '"></use></svg>';
     btn.title = dark ? "تم روز" : "تم شب";
     btn.setAttribute("aria-label", btn.title);
   }

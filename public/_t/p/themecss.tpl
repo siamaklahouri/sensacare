@@ -109,7 +109,19 @@ body{
 .stat .lbl svg.st-ic, .stat-head svg.st-ic{
   width:15px; height:15px; flex:0 0 15px; opacity:.72;
 }
-.stat-ic svg.st-ic{ width:15px; height:15px; opacity:.85; }
+/* اندازهٔ پیش‌فرضِ هر آیکنِ اسپرایت، هرجا که باشد: svg بی‌قاعده
+   سیصد در صد و پنجاه رندر می‌شود. */
+svg.st-ic{ width:15px; height:15px; flex:0 0 auto; vertical-align:-2px; }
+.stat-ic svg.st-ic{ opacity:.85; }
+
+/* آیکنِ عنوانِ نمودار و برچسبِ گروهِ داشبورد — همان اسپرایتِ نوار،
+   تا در یک صفحه دو زبانِ تصویری کنار هم ننشیند. */
+svg.h-ic{
+  width:16px; height:16px; flex:0 0 16px; vertical-align:-3px;
+  opacity:.68; color:currentColor;
+}
+h3 svg.h-ic{ margin-inline-end:5px; }
+.dgl-ic svg.h-ic{ opacity:1; vertical-align:-2px; }
 
 .stat .val, .stat-val{
   font-family:var(--font-display); font-size:30px; font-weight:700;

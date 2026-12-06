@@ -162,7 +162,7 @@ window.SYSTEMS = (function () {
           '<button class="btn-del" data-sy-del="' + x.i + '" title="حذف این ردیف">✕</button></td>' +
       '</tr>';
     }).join('') || ('<tr class="tbl-empty"><td colspan="' + (COLS.length + 2) + '">' +
-      '<span class="te-ic">💻</span>' +
+      '<span class="te-ic"><svg class="st-ic" aria-hidden="true"><use href="#i-monitor"></use></svg></span>' +
       '<div class="te-h">' + (all.length ? 'با این جست‌وجو چیزی پیدا نشد' : 'هنوز سیستمی ثبت نشده') + '</div>' +
       '<div class="te-p">' + (all.length ? 'عبارتِ دیگری را امتحان کنید.' : 'با فرمِ پایین اولین سیستم را اضافه کنید.') + '</div>' +
       '</td></tr>');

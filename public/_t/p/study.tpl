@@ -189,14 +189,24 @@ window.STUDY = (function () {
 
   var SAFE = ' size="1" autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other"';
 
-  function statHtml(s, n) {
+  /* رنگ فقط جایی که معنا دارد — همان قاعده‌ای که داشبورد گرفت.
+     پیش از این هر کارت به نوبت یکی از چهار رنگِ کارتابل را می‌گرفت،
+     پس «نوع‌های در کار: ۰» بنفش بود و «درس‌ها: ۰» فیروزه‌ای، بی‌آن‌که
+     عدد چیزی بگوید. حالا کارتِ خنثا خنثاست و فقط هشدار و آسودگی رنگ
+     دارند. */
+
+  /* آیکنِ برداری از همان اسپرایتِ نوارِ کنار. این کارت‌ها تا پیش از
+     این شکلکِ سیستمی داشتند و کنارِ نوارِ برداری وصله به نظر می‌آمدند
+     — یک صفحه و دو زبانِ تصویری. */
+  function I(id) {
+    return '<svg class="st-ic" aria-hidden="true"><use href="#' + id + '"></use></svg>';
+  }
+
+  function statHtml(s) {
     var t = s.tone;
-    var cls = 'stat' + (t === 'alert' ? ' is-alert' : t === 'clear' ? ' is-clear' : '');
-    var k = (typeof t === 'number' && t >= 1 && t <= 4) ? t : (n % 4) + 1;
-    var sty = (t === 'alert' || t === 'clear') ? ''
-      : ' style="--accent:var(--c' + k + '); --tint:var(--t' + k + ')"';
-    return '<div class="' + cls + '"' + sty + '><div class="stat-head">' +
-      '<span class="stat-ic">' + (s.ic || '•') + '</span>' +
+    var cls = 'stat ' + (t === 'alert' ? 'is-alert' : t === 'clear' ? 'is-clear' : 'plain');
+    return '<div class="' + cls + '"><div class="stat-head">' +
+      '<span class="stat-ic">' + (s.ic || '') + '</span>' +
       '<span class="stat-lbl">' + escapeHtml(T(s.lbl)) + '</span></div>' +
       '<div class="stat-val">' + (s.val == null ? '' : s.val) + '</div>' +
       (T(s.sub) ? '<div class="stat-sub">' + escapeHtml(T(s.sub)) + '</div>' : '') + '</div>';
@@ -275,7 +285,7 @@ window.STUDY = (function () {
 
     if (!rows.length)
       body = '<tr class="tbl-empty"><td colspan="' + (DAYS.length + 2) + '">' +
-        '<span class="te-ic">📚</span>' +
+        '<span class="te-ic"><svg class="st-ic" aria-hidden="true"><use href="#i-study"></use></svg></span>' +
         '<div class="te-h">هنوز بازهٔ ساعتی‌ای ساخته نشده</div>' +
         '<div class="te-p">با «＋ بازهٔ ساعتی» یکی بسازید، یا «⬇ برنامهٔ نمونه» را بزنید ' +
         'تا پنج بازهٔ معمول بیاید و فقط درس‌هایش را بنویسید.</div></td></tr>';
@@ -300,16 +310,16 @@ window.STUDY = (function () {
         '<button type="button" class="btn btn-ghost btn-sm" id="stWNow">این هفته</button>' +
       '</div>' +
       cards([
-        { ic: '🗓', lbl: 'ساعتِ این هفته', val: hrsC(tot), sub: restOf(tot), tone: 1 },
-        { ic: '✅', lbl: 'خوانده‌شده', val: hrsC(did), tone: 2, sub: fa(pct) + '٪ از برنامه' },
-        { ic: '📚', lbl: 'درس‌ها', val: fa(subs.length), tone: 3,
+        { ic: I('i-cal'), lbl: 'ساعتِ این هفته', val: hrsC(tot), sub: restOf(tot), tone: 1 },
+        { ic: I('i-done'), lbl: 'خوانده‌شده', val: hrsC(did), tone: 2, sub: fa(pct) + '٪ از برنامه' },
+        { ic: I('i-study'), lbl: 'درس‌ها', val: fa(subs.length), tone: 3,
           sub: subs.slice(0, 3).join('، ') },
-        { ic: byDay[busy] ? '🔥' : '🌱', lbl: 'پرکارترین روز',
+        { ic: byDay[busy] ? I('i-pulse') : I('i-pulse'), lbl: 'پرکارترین روز',
           val: byDay[busy] ? DAYS[busy] : '—', tone: 4,
           sub: byDay[busy] ? hrs(byDay[busy]) : 'هنوز چیزی چیده نشده' }
       ]) +
       '<div class="panel">' +
-        '<h3>📚 هفتهٔ ' + escapeHtml(title) + '</h3>' +
+        '<h3><svg class="h-ic" aria-hidden="true"><use href="#i-study"></use></svg> هفتهٔ ' + escapeHtml(title) + '</h3>' +
         '<div class="tbl-wrap"><table class="st-tab"><thead>' + head + '</thead>' +
           '<tbody>' + body + '</tbody></table></div>' +
         '<div class="st-bar addrow">' +
@@ -355,7 +365,7 @@ window.STUDY = (function () {
     }).join('');
 
     if (!list.length)
-      rows = '<tr class="tbl-empty"><td colspan="5"><span class="te-ic">🗓</span>' +
+      rows = '<tr class="tbl-empty"><td colspan="5"><span class="te-ic"><svg class="st-ic" aria-hidden="true"><use href="#i-cal"></use></svg></span>' +
         '<div class="te-h">' + (slots().length
           ? 'برای این روز درسی چیده نشده'
           : 'هنوز برنامهٔ هفتگی ساخته نشده') + '</div>' +
@@ -374,18 +384,18 @@ window.STUDY = (function () {
         '<button type="button" class="btn btn-ghost btn-sm" id="stGoWeek">🗓 هفتهٔ این روز</button>' +
       '</div>' +
       cards([
-        { ic: '📖', lbl: 'جلسه‌های این روز', val: fa(list.length), tone: 1,
+        { ic: I('i-book'), lbl: 'جلسه‌های این روز', val: fa(list.length), tone: 1,
           sub: list.length ? fa(doneN) + ' تا انجام شد' : '' },
-        { ic: '⏳', lbl: 'ساعتِ برنامه', val: hrsC(plan), sub: restOf(plan), tone: 2 },
-        { ic: '✅', lbl: 'ساعتِ خوانده‌شده', val: hrsC(did), sub: restOf(did), tone: 3 },
-        { ic: plan && did >= plan ? '🏆' : '📈', lbl: 'پیشرفتِ روز',
+        { ic: I('i-clock'), lbl: 'ساعتِ برنامه', val: hrsC(plan), sub: restOf(plan), tone: 2 },
+        { ic: I('i-done'), lbl: 'ساعتِ خوانده‌شده', val: hrsC(did), sub: restOf(did), tone: 3 },
+        { ic: plan && did >= plan ? I('i-done') : I('i-report'), lbl: 'پیشرفتِ روز',
           val: fa(plan ? Math.round(did / plan * 100) : 0) + '٪',
           tone: plan && did >= plan ? 'clear' : 4,
           sub: !plan ? 'برنامه‌ای برای این روز نیست'
             : (did >= plan ? 'تمامِ برنامهٔ امروز خوانده شد' : 'مانده: ' + hrs(plan - did)) }
       ]) +
       '<div class="panel">' +
-        '<h3>🗓 جلسه‌های ' + escapeHtml(wd >= 0 ? DAYS[wd] : '') + ' ' + escapeHtml(k) + '</h3>' +
+        '<h3><svg class="h-ic" aria-hidden="true"><use href="#i-cal"></use></svg> جلسه‌های ' + escapeHtml(wd >= 0 ? DAYS[wd] : '') + ' ' + escapeHtml(k) + '</h3>' +
         '<div class="tbl-wrap"><table class="st-tab"><thead><tr>' +
           '<th style="min-width:118px;">ساعت</th><th style="min-width:150px;">درس</th>' +
           '<th>یادداشتِ همین روز</th><th style="min-width:110px;">انجام</th>' +
@@ -452,7 +462,7 @@ window.STUDY = (function () {
         '<td>' + hrs(o.p) + '</td><td>' + hrs(o.d) + '</td>' +
         '<td class="st-pct"><span class="st-pbar"><i style="width:' + pct + '%"></i></span>' +
           '<b>' + fa(pct) + '٪</b></td></tr>';
-    }).join('') || '<tr class="tbl-empty"><td colspan="5"><span class="te-ic">📈</span>' +
+    }).join('') || '<tr class="tbl-empty"><td colspan="5"><span class="te-ic"><svg class="st-ic" aria-hidden="true"><use href="#i-report"></use></svg></span>' +
       '<div class="te-h">این ماه هنوز چیزی ثبت نشده</div>' +
       '<div class="te-p">برنامهٔ هفتگی که چیده شود، این‌جا خودش پر می‌شود.</div></td></tr>';
 
@@ -463,17 +473,17 @@ window.STUDY = (function () {
         '<button type="button" class="btn btn-ghost btn-sm" id="stMNow">ماهِ جاری</button>' +
       '</div>' +
       cards([
-        { ic: '⏳', lbl: 'ساعتِ برنامهٔ ماه', val: hrsC(plan), sub: restOf(plan), tone: 1 },
-        { ic: '✅', lbl: 'ساعتِ خوانده‌شده', val: hrsC(did), tone: 2,
+        { ic: I('i-clock'), lbl: 'ساعتِ برنامهٔ ماه', val: hrsC(plan), sub: restOf(plan), tone: 1 },
+        { ic: I('i-done'), lbl: 'ساعتِ خوانده‌شده', val: hrsC(did), tone: 2,
           sub: fa(plan ? Math.round(did / plan * 100) : 0) + '٪ از برنامه' },
-        { ic: '📅', lbl: 'روزهای کامل', val: fa(doneDays) + ' از ' + fa(openDays), tone: 3,
+        { ic: I('i-cal'), lbl: 'روزهای کامل', val: fa(doneDays) + ' از ' + fa(openDays), tone: 3,
           sub: openDays ? 'روزهایی که همهٔ برنامه‌شان خوانده شد' : 'روزِ برنامه‌داری نبود' },
-        { ic: best ? '🏆' : '📈', lbl: 'بهترین روز',
+        { ic: best ? I('i-done') : I('i-report'), lbl: 'بهترین روز',
           val: best ? fa(bestD) + ' ' + JM[mv.jm - 1] : '—',
           tone: best ? 4 : 'clear', sub: best ? hrs(best) : 'هنوز چیزی خوانده نشده' }
       ]) +
       '<div class="panel">' +
-        '<h3>📅 روزهای ' + JM[mv.jm - 1] + '</h3>' +
+        '<h3><svg class="h-ic" aria-hidden="true"><use href="#i-cal"></use></svg> روزهای ' + JM[mv.jm - 1] + '</h3>' +
         '<div class="st-grid">' + grid + '</div>' +
         '<div class="st-legend">' +
           '<span><i class="is-full"></i> کامل</span>' +
@@ -484,7 +494,7 @@ window.STUDY = (function () {
         '</div>' +
       '</div>' +
       '<div class="panel">' +
-        '<h3>📚 درس‌های این ماه</h3>' +
+        '<h3><svg class="h-ic" aria-hidden="true"><use href="#i-study"></use></svg> درس‌های این ماه</h3>' +
         '<div class="tbl-wrap"><table class="st-tab"><thead><tr>' +
           '<th style="min-width:26px;">#</th><th style="min-width:150px;">درس</th>' +
           '<th style="min-width:130px;">ساعتِ برنامه</th><th style="min-width:130px;">خوانده‌شده</th>' +

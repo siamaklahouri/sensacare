@@ -165,7 +165,7 @@ function setupConvert() {
   var ty = parseInt(today.year, 10) || 1405;
   box.innerHTML =
     '<div class="panel">' +
-      '<h3><span class="cv-ico">🔄</span> تبدیل واحد</h3>' +
+      '<h3><span class="cv-ico"><svg class="h-ic" aria-hidden="true"><use href="#i-repeat"></use></svg></span> تبدیل واحد</h3>' +
       '<div class="cv-row">' +
         '<select id="cvCat" aria-label="دستهٔ تبدیل">' + Object.keys(CONV).map(function (k) {
           return '<option value="' + k + '">' + escapeHtml(CONV[k].t) + "</option>";
@@ -183,7 +183,7 @@ function setupConvert() {
       '<div class="cv-note" id="cvNote"></div>' +
     "</div>" +
     '<div class="panel" style="margin-top:12px;">' +
-      '<h3><span class="cv-ico">🗓</span> ماهِ شمسی روی تقویمِ میلادی</h3>' +
+      '<h3><span class="cv-ico"><svg class="h-ic" aria-hidden="true"><use href="#i-cal"></use></svg></span> ماهِ شمسی روی تقویمِ میلادی</h3>' +
       '<div class="cv-row">' +
         '<select id="cvMY" aria-label="سالِ شمسی"></select>' +
         '<select id="cvMM" aria-label="ماهِ شمسی">' + CONV_JM.map(function (n, i) {

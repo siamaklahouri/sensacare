@@ -1,7 +1,7 @@
 <!-- شبا و بانک — مشترکِ هر دو کارتابل -->
     <!-- IBAN -->
     <section class="view" id="view-iban" data-feat="view:iban">
-      <div class="section-title">🏦 شبا و بانک</div>
+      <div class="section-title">شبا و بانک</div>
       <div class="section-sub">شبا را بررسی کن، بانکش را ببین، از شمارهٔ حساب شبا بساز، و شمارهٔ کارت را بشناس. همه‌اش در همین مرورگر و بی اینترنت — چون هر سه حسابِ ریاضی‌اند، نه استعلام.</div>
 
       <div class="grid2 ib-grid">

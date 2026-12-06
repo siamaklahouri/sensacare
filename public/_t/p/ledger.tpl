@@ -102,16 +102,26 @@ window.LEDGER = (function () {
   }
 
   /* ---------- کارت‌های خلاصه ----------
-     tone عددِ ۱ تا ۴ یعنی یکی از چهار رنگِ کارتابل؛ «alert» و «clear»
-     همان دو حالتِ هشدار و آسوده‌اند که بقیهٔ بخش‌ها هم دارند. */
-  function statHtml(s, n) {
+     «alert» و «clear» همان دو حالتِ هشدار و آسوده‌اند که بقیهٔ بخش‌ها
+     هم دارند؛ عددِ tone دیگر رنگی نمی‌آورد. */
+  /* رنگ فقط جایی که معنا دارد — همان قاعده‌ای که داشبورد گرفت.
+     پیش از این هر کارت به نوبت یکی از چهار رنگِ کارتابل را می‌گرفت،
+     پس «نوع‌های در کار: ۰» بنفش بود و «درس‌ها: ۰» فیروزه‌ای، بی‌آن‌که
+     عدد چیزی بگوید. حالا کارتِ خنثا خنثاست و فقط هشدار و آسودگی رنگ
+     دارند. */
+
+  /* آیکنِ برداری از همان اسپرایتِ نوارِ کنار. این کارت‌ها تا پیش از
+     این شکلکِ سیستمی داشتند و کنارِ نوارِ برداری وصله به نظر می‌آمدند
+     — یک صفحه و دو زبانِ تصویری. */
+  function I(id) {
+    return '<svg class="st-ic" aria-hidden="true"><use href="#' + id + '"></use></svg>';
+  }
+
+  function statHtml(s) {
     var t = s.tone;
-    var cls = 'stat' + (t === 'alert' ? ' is-alert' : t === 'clear' ? ' is-clear' : '');
-    var k = (typeof t === 'number' && t >= 1 && t <= 4) ? t : (n % 4) + 1;
-    var sty = (t === 'alert' || t === 'clear') ? ''
-      : ' style="--accent:var(--c' + k + '); --tint:var(--t' + k + ')"';
-    return '<div class="' + cls + '"' + sty + '><div class="stat-head">' +
-      '<span class="stat-ic">' + (s.ic || '•') + '</span>' +
+    var cls = 'stat ' + (t === 'alert' ? 'is-alert' : t === 'clear' ? 'is-clear' : 'plain');
+    return '<div class="' + cls + '"><div class="stat-head">' +
+      '<span class="stat-ic">' + (s.ic || '') + '</span>' +
       '<span class="stat-lbl">' + escapeHtml(T(s.lbl)) + '</span></div>' +
       '<div class="stat-val">' + (s.val == null ? '' : s.val) + '</div>' +
       (T(s.sub) ? '<div class="stat-sub">' + escapeHtml(T(s.sub)) + '</div>' : '') +
@@ -354,7 +364,7 @@ window.LEDGER = (function () {
             '<button class="btn-del" data-lg-del="' + x.i + '" title="حذف این ردیف">✕</button>' +
           '</td></tr>';
       }).join('') || ('<tr class="tbl-empty"><td colspan="' + span + '">' +
-        '<span class="te-ic">' + (spec.ic || '📋') + '</span>' +
+        '<span class="te-ic">' + (spec.ic || I('i-check')) + '</span>' +
         '<div class="te-h">' + (all.length ? 'با این جست‌وجو چیزی پیدا نشد'
           : 'هنوز ' + ya(spec.one) + ' ثبت نشده') + '</div>' +
         '<div class="te-p">' + (all.length ? 'عبارتِ دیگری را امتحان کنید.'
@@ -595,5 +605,5 @@ window.LEDGER = (function () {
   }
 
   return { make: make, has: has, wire: wire, renderAll: renderAll, all: REG,
-           money: money, daysLeft: daysLeft, ya: ya, ez: ez };
+           money: money, daysLeft: daysLeft, ya: ya, ez: ez, icon: I };
 })();

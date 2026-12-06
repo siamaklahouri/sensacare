@@ -180,7 +180,7 @@
     var wrap = document.createElement("div");
     wrap.className = "bellw";
     wrap.innerHTML =
-      '<button type="button" class="bellb" id="bellBtnK" title="خبرها" aria-expanded="false">🔔</button>' +
+      '<button type="button" class="bellb" id="bellBtnK" title="خبرها" aria-expanded="false"><svg class="st-ic" aria-hidden="true"><use href="#i-bell"></use></svg></button>' +
       '<div class="bellp" id="bellPopK" hidden>' +
         '<div class="bellh"><span>خبرها</span>' +
           '<button type="button" id="bellXK" title="بستن">✕</button></div>' +

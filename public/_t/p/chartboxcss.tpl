@@ -32,6 +32,11 @@
      می‌شوند. در داشبوردِ خالی همین یک خط، یک صفحه را برمی‌گرداند. */
   .chart-box:has(> canvas[data-empty="1"]){ height:156px; }
   @media (max-width:760px){ .chart-box:has(> canvas[data-empty="1"]){ height:140px; } }
+  /* قاب که نصف شد، خودِ کارت هم باید نصف شود. در یک شبکه کارت‌ها
+     پیش‌فرض تا قدِ بلندترین همسایه کش می‌آیند، پس زیرِ جملهٔ «داده‌ای
+     ثبت نشده» صد و پنجاه پیکسل سفیدِ خالی می‌ماند و نصف‌شدنِ قاب به
+     چشم نمی‌آمد. فقط همین کارت از کش‌آمدن معاف می‌شود. */
+  .grid-auto > .panel:has(.chart-box > canvas[data-empty="1"]){ align-self:start; }
   .chart-box > canvas{ position:absolute; inset:0; width:100% !important; height:100% !important; }
   /* وقتی داده‌ای نیست یا کتابخانه نیامده، جای بوم یک پیام می‌نشیند؛
      آن هم باید وسطِ همین قاب بایستد. */

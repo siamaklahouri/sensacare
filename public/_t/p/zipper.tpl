@@ -1,7 +1,7 @@
 <!-- فشرده‌سازِ فایل — مشترکِ هر دو کارتابل -->
     <!-- ZIPPER -->
     <section class="view" id="view-zip" data-feat="view:zip">
-      <div class="section-title">🗜️ فشرده‌ساز فایل</div>
+      <div class="section-title">فشرده‌ساز فایل</div>
       <div class="section-sub">فایل‌ها را بدهید، کم‌حجم بگیرید. همهٔ کار در همین مرورگر انجام می‌شود — هیچ فایلی به سرور نمی‌رود و جایی نگه داشته نمی‌شود.</div>
 
       <div class="grid2 zp-grid">

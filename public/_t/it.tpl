@@ -875,6 +875,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 {{PART:attachcss}} {{PART:calcss}} {{PART:newscss}} {{PART:notescss}} {{PART:tourcss}} {{PART:democss}}
 {{PART:selchipcss}}
 {{PART:tidycss}}
+{{PART:scrollhintcss}}
 {{PART:polishcss}}
 {{PART:undocss}}
 {{PART:overduecss}}
@@ -917,13 +918,13 @@ window.KARTABL_IDB      = "{{IDB}}";
        نوارِ بالا جای تصمیم گرفتن نیست، جای دیدن است. -->
   <div class="period">
     <!-- جست‌وجوی سراسری: بینِ همهٔ ماه‌ها و جدول‌ها. Ctrl+K هم همین را باز می‌کند. -->
-    <button type="button" class="find-btn" id="findBtn" title="جست‌وجو (Ctrl+K)" aria-label="جست‌وجو"><span class="fb-ic">🔍</span><span class="fb-t">جست‌وجو در همهٔ ماه‌ها و جدول‌ها…</span><span class="fb-k">Ctrl K</span></button>
+    <button type="button" class="find-btn" id="findBtn" title="جست‌وجو (Ctrl+K)" aria-label="جست‌وجو"><span class="fb-ic"><svg class="st-ic" aria-hidden="true"><use href="#i-search"></use></svg></span><span class="fb-t">جست‌وجو در همهٔ ماه‌ها و جدول‌ها…</span><span class="fb-k">Ctrl K</span></button>
     <button type="button" class="month-btn" id="monthBtn" title="ماه‌ها">
       <span class="ic">🗓</span><span id="monthBtnLabel">—</span><span class="caret">▾</span>
     </button>
     <span class="topbar-date" id="topbarDate">—</span>
     <span class="topbar-clock" id="topbarClock">--:--:--</span>
-    <button type="button" class="theme-btn" id="themeBtn" title="تم شب">🌙</button>
+    <button type="button" class="theme-btn" id="themeBtn" title="تم شب"><svg class="st-ic" aria-hidden="true"><use href="#i-moon"></use></svg></button>
   </div>
 </div>
 
@@ -1038,35 +1039,35 @@ window.KARTABL_IDB      = "{{IDB}}";
 
       <div class="cards" id="statCards"></div>
 
-      <div class="dash-group-label g-blue"><span class="dgl-ic">📋</span> وظایف و برنامه‌ی این ماه</div>
+      <div class="dash-group-label g-blue"><span class="dgl-ic"><svg class="h-ic" aria-hidden="true"><use href="#i-check"></use></svg></span> وظایف و برنامه‌ی این ماه</div>
       <div class="grid-auto">
         <div class="panel accent-blue">
-          <h3>🥧 وضعیت وظایف ماه</h3>
+          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-pie"></use></svg> وضعیت وظایف ماه</h3>
           <div class="chart-box"><canvas id="chartStatus"></canvas></div>
         </div>
         <div class="panel accent-blue">
-          <h3>🗓️ وضعیت برنامه روزانه</h3>
+          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-cal"></use></svg> وضعیت برنامه روزانه</h3>
           <div class="chart-box"><canvas id="chartDaily"></canvas></div>
         </div>
         <div class="panel accent-blue" data-feat="view:servers">
-          <h3>✅ نرخ کلی موفقیت بکاپ روزانه</h3>
+          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-done"></use></svg> نرخ کلی موفقیت بکاپ روزانه</h3>
           <div class="chart-box"><canvas id="chartBackupSuccessRate"></canvas></div>
         </div>
       </div>
 
       <div data-feat="view:companies">
-      <div class="dash-group-label g-amber"><span class="dgl-ic">🏢</span> شرکت‌ها</div>
+      <div class="dash-group-label g-amber"><span class="dgl-ic"><svg class="h-ic" aria-hidden="true"><use href="#i-building"></use></svg></span> شرکت‌ها</div>
       <div class="grid3">
         <div class="panel accent-amber">
-          <h3>🏢 آخرین بازدید شرکت‌ها</h3>
+          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-building"></use></svg> آخرین بازدید شرکت‌ها</h3>
           <div id="companyLastVisits" class="company-last-visits"></div>
         </div>
         <div class="panel accent-amber">
-          <h3>🏢 پربازدیدترین شرکت‌ها</h3>
+          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-building"></use></svg> پربازدیدترین شرکت‌ها</h3>
           <div class="chart-box"><canvas id="chartTopCompanies"></canvas></div>
         </div>
         <div class="panel accent-amber">
-          <h3>🔧 نسبت نوع بازدید شرکت‌ها</h3>
+          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-gear"></use></svg> نسبت نوع بازدید شرکت‌ها</h3>
           <div class="chart-box"><canvas id="chartVisitType"></canvas></div>
         </div>
       </div>
@@ -1074,24 +1075,24 @@ window.KARTABL_IDB      = "{{IDB}}";
       </div>
 
       <div data-feat="view:mvpn">
-      <div class="dash-group-label g-teal"><span class="dgl-ic">🖥️</span> زیرساخت و ارتباطات</div>
+      <div class="dash-group-label g-teal"><span class="dgl-ic"><svg class="h-ic" aria-hidden="true"><use href="#i-monitor"></use></svg></span> زیرساخت و ارتباطات</div>
       <div class="grid2">
         <div class="panel accent-teal">
-          <h3>📱 وضعیت خطوط MVPN</h3>
+          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-phone"></use></svg> وضعیت خطوط MVPN</h3>
           <div class="chart-box"><canvas id="chartMvpnStage"></canvas></div>
         </div>
         <div class="panel accent-teal">
-          <h3>📡 وضعیت چک‌لیست ریموت</h3>
+          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-wifi"></use></svg> وضعیت چک‌لیست ریموت</h3>
           <div class="chart-box"><canvas id="chartRemoteStatus"></canvas></div>
         </div>
       </div>
       </div>
 
-      <div class="dash-group-label g-blue" id="customChartsLabel" hidden><span class="dgl-ic">📊</span> نمودارهای خودتان</div>
+      <div class="dash-group-label g-blue" id="customChartsLabel" hidden><span class="dgl-ic"><svg class="h-ic" aria-hidden="true"><use href="#i-report"></use></svg></span> نمودارهای خودتان</div>
       <div class="grid-auto" id="customCharts" hidden></div>
 
       <div class="panel">
-        <h3>🕒 مهلت‌های نزدیک</h3>
+        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-clock"></use></svg> مهلت‌های نزدیک</h3>
         <div class="tbl-wrap">
           <table>
             <thead><tr><th>وظیفه</th><th>دسته‌بندی</th><th>مهلت (روز از ماه)</th><th>وضعیت</th><th>اولویت</th></tr></thead>
@@ -1118,9 +1119,9 @@ window.KARTABL_IDB      = "{{IDB}}";
             <th style="width:26px;" class="col-num">#</th><th class="col-hide-s">دسته‌بندی</th><th class="col-main">وظیفه</th><th style="width:120px;" class="col-hide-s">مسئول</th>
             <th style="width:104px;" class="col-date">مهلت</th><th style="width:110px;" class="col-stat">وضعیت</th><th style="width:90px;" class="col-hide-s">اولویت</th>
             <th class="col-hide-s">یادداشت</th>
-            <th style="width:48px;" class="col-hide-s" title="پیوست: عکس، فاکتور، فایل">📎</th>
-            <th style="width:46px;" class="col-hide-s" title="دورهٔ تکرارِ هر وظیفه: هر ماه، هر سه ماه، هر شش ماه، یا سالانه">🔁</th>
-            <th style="width:40px;" class="col-del" title="حذف">🗑</th>
+            <th style="width:48px;" class="col-hide-s" title="پیوست: عکس، فاکتور، فایل"><svg class="st-ic" aria-hidden="true"><use href="#i-clip"></use></svg></th>
+            <th style="width:46px;" class="col-hide-s" title="دورهٔ تکرارِ هر وظیفه: هر ماه، هر سه ماه، هر شش ماه، یا سالانه"><svg class="st-ic" aria-hidden="true"><use href="#i-repeat"></use></svg></th>
+            <th style="width:40px;" class="col-del" title="حذف"><svg class="st-ic" aria-hidden="true"><use href="#i-trash"></use></svg></th>
           </tr></thead>
           <tbody id="checklistBody"></tbody>
         </table>
@@ -1143,7 +1144,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       <div class="tbl-wrap">
         <table class="daily-plan-table">
           <thead>
-          <tr><th style="width:38px;" class="col-num">ردیف</th><th style="width:80px;" class="col-hide-s">📅 تاریخ</th><th style="width:16%;" class="col-main">📌 وظایف اصلی</th><th style="width:34%;" class="col-hide-s">🤝 توضیحات</th><th style="width:150px;" class="col-hide-s">🏢 شرکت</th><th style="width:172px;" class="col-stat">وضعیت</th><th style="width:108px;" class="nowrap col-hide-s">✅ تاریخ انجام</th><th style="width:36px;" class="col-hide-s" title="مهم / یادآوری">⭐</th><th style="width:48px;" class="col-hide-s" title="پیوست: عکس، فاکتور، فایل">📎</th><th style="width:34px;" class="col-del"></th></tr>
+          <tr><th style="width:38px;" class="col-num">ردیف</th><th style="width:80px;" class="col-hide-s"><svg class="st-ic" aria-hidden="true"><use href="#i-cal"></use></svg> تاریخ</th><th style="width:16%;" class="col-main"><svg class="st-ic" aria-hidden="true"><use href="#i-flag"></use></svg> وظایف اصلی</th><th style="width:34%;" class="col-hide-s"><svg class="st-ic" aria-hidden="true"><use href="#i-users"></use></svg> توضیحات</th><th style="width:150px;" class="col-hide-s"><svg class="st-ic" aria-hidden="true"><use href="#i-building"></use></svg> شرکت</th><th style="width:172px;" class="col-stat">وضعیت</th><th style="width:108px;" class="nowrap col-hide-s"><svg class="st-ic" aria-hidden="true"><use href="#i-done"></use></svg> تاریخ انجام</th><th style="width:36px;" class="col-hide-s" title="مهم / یادآوری"><svg class="st-ic" aria-hidden="true"><use href="#i-flag"></use></svg></th><th style="width:48px;" class="col-hide-s" title="پیوست: عکس، فاکتور، فایل"><svg class="st-ic" aria-hidden="true"><use href="#i-clip"></use></svg></th><th style="width:34px;" class="col-del"></th></tr>
           <tr class="filter-row">
             <th></th>
             <th class="col-hide-s"><div class="msf" id="msfDailyDate" data-key="createdDate"></div></th>
@@ -1219,17 +1220,17 @@ window.KARTABL_IDB      = "{{IDB}}";
 
       <div class="grid2">
         <div class="panel">
-          <h3>🗂️ تعداد سرورها بر اساس زمان‌بندی بکاپ</h3>
+          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-box"></use></svg> تعداد سرورها بر اساس زمان‌بندی بکاپ</h3>
           <div class="chart-box"><canvas id="chartSchedule"></canvas></div>
         </div>
         <div class="panel">
-          <h3>💽 حجم بکاپ به تفکیک محل ذخیره‌سازی (GB)</h3>
+          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-server"></use></svg> حجم بکاپ به تفکیک محل ذخیره‌سازی (GB)</h3>
           <div class="chart-box"><canvas id="chartStorage"></canvas></div>
         </div>
       </div>
 
       <div class="panel">
-        <h3>🖥️ فهرست سرورها</h3>
+        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-monitor"></use></svg> فهرست سرورها</h3>
         <div class="tbl-wrap">
           <table>
             <thead>
@@ -1263,7 +1264,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       </div>
 
       <div class="panel">
-        <h3>📅 تقویم موفقیت بکاپ روزانه</h3>
+        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-cal"></use></svg> تقویم موفقیت بکاپ روزانه</h3>
         <p style="font-size:12.5px; color:var(--ink-soft); line-height:1.9; margin:0 0 12px;">
           از <b id="dailySlotsTxt"></b> نوبت بکاپ برنامه‌ریزی‌شده، تعداد <b id="dailyMarksTxt"></b> نوبت با موفقیت ثبت شده — نرخ موفقیت کلی: <b id="dailyPctTxt"></b>. آخرین تاریخ ثبت‌شده: <b id="lastBackupDateTxt"></b>.
         </p>
@@ -1271,7 +1272,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       </div>
 
       <div class="panel">
-        <h3>🛰️ چک‌لیست بررسی ریموت روزانه</h3>
+        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-wifi"></use></svg> چک‌لیست بررسی ریموت روزانه</h3>
         <p style="font-size:12.5px; color:var(--ink-soft); line-height:1.9; margin:0 0 10px;">
           روی هر روز کلیک کنید تا به‌عنوان «بررسی‌شده و موفق» علامت بخورد.
         </p>
@@ -1287,7 +1288,7 @@ window.KARTABL_IDB      = "{{IDB}}";
            «چرا»ها می‌نشینند: چرا بکاپِ فلان سرور هفتگی است، شمارهٔ
            پشتیبانِ استوریج، قرارِ ماهِ بعد. -->
       <div class="panel">
-        <h3>📝 توضیحات</h3>
+        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-file"></use></svg> توضیحات</h3>
         <p style="font-size:12.5px; color:var(--ink-soft); line-height:1.9; margin:0 0 12px;">
           هر نکته‌ای دربارهٔ سرورها و بکاپ که در جدول جا نمی‌شود — خودش ذخیره می‌شود و
           روی همهٔ دستگاه‌هایتان هست.
@@ -1325,7 +1326,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       <div class="cards" id="mvpnCards"></div>
 
       <div class="panel">
-        <h3>📱 فهرست خطوط</h3>
+        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-phone"></use></svg> فهرست خطوط</h3>
         <div class="tbl-wrap">
           <table>
             <thead>
@@ -1357,14 +1358,14 @@ window.KARTABL_IDB      = "{{IDB}}";
 
     <!-- PING -->
     <section class="view" id="view-ping" data-feat="view:ping">
-      <div class="section-title">📡 پینگ دستگاه‌ها</div>
+      <div class="section-title">پینگ دستگاه‌ها</div>
       <div class="section-sub">نشانی‌های مهم را این‌جا نگه دارید و با یک کلیک ببینید زنده‌اند یا نه — همه با هم، یا تک‌تک</div>
       <div class="toolbar">
         <button class="btn btn-brass btn-sm" id="pingAllBtn" title="همهٔ نشانی‌ها را با هم بررسی کن">⚡ پینگ همه</button>
       </div>
       <div class="cards" id="pingCards"></div>
       <div class="panel">
-        <h3>📡 نشانی‌ها</h3>
+        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-wifi"></use></svg> نشانی‌ها</h3>
         <div class="tbl-wrap">
           <table>
             <thead><tr>
@@ -1396,7 +1397,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 
     <!-- MONTHLY HEALTH REPORT -->
     <section class="view" id="view-health" data-feat="view:health">
-      <div class="section-title">🩺 گزارش سلامت ماهانه</div>
+      <div class="section-title">گزارش سلامت ماهانه</div>
       <div class="section-sub">یک صفحه برای گذاشتن جلوی مدیر — همهٔ عددها از همین کارتابل درمی‌آید</div>
 
       <div class="hr-bar-top">
@@ -1413,7 +1414,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 
     <!-- RUNBOOKS -->
     <section class="view" id="view-runbook" data-feat="view:runbook">
-      <div class="section-title">📗 رانبوک‌ها</div>
+      <div class="section-title">رانبوک‌ها</div>
       <div class="section-sub">دستورالعملِ کارهای تکراری، گام به گام — سرِ شب که چیزی خراب می‌شود، حافظه کار نمی‌کند</div>
 
       <div class="rb-bar">
@@ -1429,7 +1430,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 
     <!-- VPN -->
     <section class="view" id="view-vpn" data-feat="view:vpn">
-      <div class="section-title">🔐 وی‌پی‌ان‌های سازمان</div>
+      <div class="section-title">وی‌پی‌ان‌های سازمان</div>
       <div class="section-sub">کدام وی‌پی‌ان برای کی، روی چه سروری، با چه کاربری — همان چیزی که وقتی چیزی وصل نمی‌شود لازم دارید</div>
       <div id="lg_vpn"></div>
     </section>
@@ -1440,7 +1441,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 
     <!-- SNIPPETS -->
     <section class="view" id="view-snip" data-feat="view:snip">
-      <div class="section-title">📜 اسکریپت‌خانه</div>
+      <div class="section-title">اسکریپت‌خانه</div>
       <div class="section-sub">دستورهای پرکاربرد، با جست‌وجو و دکمهٔ کپی — جای آن فایلِ txt روی دسکتاپ</div>
 
       <div class="sp-bar">
@@ -1458,7 +1459,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 
     <!-- SYSTEMS -->
     <section class="view" id="view-systems" data-feat="view:systems">
-      <div class="section-title">💻 سیستم‌ها</div>
+      <div class="section-title">سیستم‌ها</div>
       <div class="section-sub">پشتِ هر سیستم چه کسی می‌نشیند، با چه یوزری، و زیرش چه سخت‌افزاری هست</div>
 
       <div class="toolbar" data-feat="xlsx">
@@ -1477,7 +1478,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       <div class="cards" id="syCards"></div>
 
       <div class="panel">
-        <h3>💻 فهرستِ سیستم‌ها</h3>
+        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-monitor"></use></svg> فهرستِ سیستم‌ها</h3>
         <div class="tbl-wrap">
           <table>
             <thead><tr>
@@ -1518,7 +1519,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 
     <!-- RESTORE TEST -->
     <section class="view" id="view-restore" data-feat="view:restore">
-      <div class="section-title">♻️ تست ری‌استور</div>
+      <div class="section-title">تست ری‌استور</div>
       <div class="section-sub">بکاپی که تا حالا برنگشته، بکاپ نیست — این‌جا می‌بینید کدام سرور از موعدِ تستش گذشته</div>
 
       <div class="rs-bar">
@@ -1531,7 +1532,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       <div class="cards" id="rsCards"></div>
 
       <div class="panel">
-        <h3>♻️ سرورها، به ترتیبِ آخرین ری‌استور</h3>
+        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-restore"></use></svg> سرورها، به ترتیبِ آخرین ری‌استور</h3>
         <div class="tbl-wrap">
           <table>
             <thead><tr>
@@ -1551,7 +1552,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 
     <!-- PORTCHECK -->
     <section class="view" id="view-portcheck" data-feat="view:portcheck">
-      <div class="section-title">🔌 پورت‌چکر</div>
+      <div class="section-title">پورت‌چکر</div>
       <div class="section-sub">ببینید یک پورت از بیرونِ شبکه باز است یا نه — از روی سرورِ کارتابل، همان‌طور که دنیا می‌بیند</div>
 
       <div class="pc-bar">
@@ -1572,7 +1573,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       <div class="pc-say" id="pcSay"></div>
 
       <div class="panel">
-        <h3>🔌 نتیجه</h3>
+        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-plug"></use></svg> نتیجه</h3>
         <div class="tbl-wrap">
           <table>
             <thead><tr>
@@ -1588,7 +1589,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       </div>
     
       <div class="panel" style="margin-top:16px;">
-        <h3>🧮 محاسبهٔ زیرشبکه</h3>
+        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-calc"></use></svg> محاسبهٔ زیرشبکه</h3>
         <div class="sn-grid">
           <div class="sn-f">
             <label for="snA">نشانی و ماسک</label>
@@ -1609,7 +1610,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 
     <!-- PERSONAL (password protected) -->
     <section class="view" id="view-personal" data-feat="vault">
-      <div class="section-title">🔒 دیتای شخصی</div>
+      <div class="section-title">دیتای شخصی</div>
       <div class="section-sub">این بخش با رمز عبور جداگانه محافظت می‌شود و داده‌هایش حتی در فایل اکسل و فایل ذخیره‌سازی به‌صورت رمزنگاری‌شده نگه‌داری می‌شود — بدون رمز درست، هیچ‌کس (از جمله خود این برنامه) نمی‌تواند آن را بخواند.</div>
       <div id="personalWrap"></div>
     </section>
@@ -1623,7 +1624,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 {{PART:veeam}}
 
     <section class="view" id="view-assistant" data-feat="ai">
-      <div class="section-title">🤖 دستیار هوشمند</div>
+      <div class="section-title">دستیار هوشمند</div>
       <div class="section-sub">هر چیزی بپرسید — هم دربارهٔ همین کارتابل، هم هر سؤال دیگری</div>
       <div class="ai-wrap">
         <div class="ai-log" id="aiLog"></div>
@@ -2303,7 +2304,7 @@ function renderDashHero(){
     : "";
   el.innerHTML = `
     <div>
-      <div class="dh-greet">👋 ${greet}، ${window.KARTABL_NAME}</div>
+      <div class="dh-greet">${greet}، ${window.KARTABL_NAME}</div>
       <div class="dh-sub">خلاصه‌ی وضعیت امروز و این ماه، همه‌جا یک نگاه</div>
     </div>
     ${pace}
@@ -2549,7 +2550,7 @@ function renderRemindersBanner(){
   if(items.length === 0){ el.innerHTML = ""; return; }
   el.innerHTML = items.map(r=>`
     <div class="reminder-item ${r.overdue?'overdue':''}">
-      <span class="ric">${r.overdue?'🔔':'⏰'}</span>
+      <span class="ric">${r.overdue?`<svg class="st-ic" aria-hidden="true"><use href="#i-bell"></use></svg>`:`<svg class="st-ic" aria-hidden="true"><use href="#i-clock"></use></svg>`}</span>
       <span class="rtxt">${r.text}</span>
       <button type="button" class="rdismiss" data-dismiss-key="${escapeHtml(r.key)}" title="بستن">✕</button>
     </div>
@@ -2915,7 +2916,7 @@ function renderChecklist(){
       <td><button class="btn-del" data-del="${i}" title="حذف">✕</button></td>
     </tr>
   `).join("") || `<tr class="tbl-empty"><td colspan="11">
-         <span class="te-ic">✅</span>
+         <span class="te-ic"><svg class="st-ic" aria-hidden="true"><use href="#i-done"></use></svg></span>
          <div class="te-h">هنوز کاری در چک‌لیست نیست</div>
          <div class="te-p">چک‌لیستِ ماهانه کارهای تکرارشونده‌ی شغلتان است.<br>
            با <b>«افزودن وظیفه»</b> پایینِ جدول یکی بسازید، یا با
@@ -3050,7 +3051,7 @@ function renderDaily(){
   `).join("") || (state.days.length
     ? `<tr><td colspan="10" style="color:var(--ink-faint);">موردی با این وضعیت پیدا نشد</td></tr>`
     : `<tr class="tbl-empty"><td colspan="10">
-         <span class="te-ic">🗓️</span>
+         <span class="te-ic"><svg class="st-ic" aria-hidden="true"><use href="#i-cal"></use></svg></span>
          <div class="te-h">برنامهٔ این ماه هنوز خالی است</div>
          <div class="te-p">هر روز یک ردیف: کارِ اصلی، جلسه، و شرکت.<br>
            با <b>«افزودن روز»</b> پایینِ همین جدول شروع کنید.</div>
@@ -4474,7 +4475,7 @@ function renderCompanies(){
       `<span class="badge doing" style="margin-inline-end:6px;">${escapeHtml(TYPE_LABELS_FA[k]||k)}: ${fa(v)}</span>`).join("");
     return `
       <div class="panel" style="margin-bottom:16px;">
-        <h3>🏢 ${fa(escapeHtml(name))}</h3>
+        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-building"></use></svg> ${fa(escapeHtml(name))}</h3>
         <div style="display:flex; gap:18px; flex-wrap:wrap; align-items:center; margin-bottom:12px; font-size:12.5px;">
           <span><b>${fa(total)}</b> بازدید ثبت‌شده</span>
           <span>آخرین بازدید: <b>${last? fa(escapeHtml(last.dateStr)) : "—"}</b></span>
@@ -5232,6 +5233,7 @@ window.SEARCH_MAP = [
 {{PART:chartcfg}}
 {{PART:pace}}
 {{PART:printany}}
+{{PART:scrollhint}}
 {{PART:pwa}}
 {{PART:bell}}
 {{PART:rowdrag}}
