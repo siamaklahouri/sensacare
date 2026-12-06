@@ -111,18 +111,18 @@ window.SYSTEMS = (function () {
     var bad = Object.keys(dupIp).filter(function (k) { return dupIp[k] > 1; }).length;
 
     box.innerHTML =
-      '<div class="stat" style="--accent:var(--c1); --tint:var(--t1)"><div class="stat-head">' +
-        '<span class="stat-ic">💻</span><span class="stat-lbl">سیستم‌ها</span></div>' +
+      '<div class="stat plain"><div class="stat-head">' +
+        '<span class="stat-ic">' + '<svg class="st-ic ic-monitor" aria-hidden="true"><use href="#i-monitor"></use></svg>' + '</span><span class="stat-lbl">سیستم‌ها</span></div>' +
         '<div class="stat-val">' + fa(all.length) + '</div></div>' +
-      '<div class="stat" style="--accent:var(--c2); --tint:var(--t2)"><div class="stat-head">' +
-        '<span class="stat-ic">👥</span><span class="stat-lbl">افراد</span></div>' +
+      '<div class="stat plain"><div class="stat-head">' +
+        '<span class="stat-ic">' + '<svg class="st-ic ic-users" aria-hidden="true"><use href="#i-users"></use></svg>' + '</span><span class="stat-lbl">افراد</span></div>' +
         '<div class="stat-val">' + fa(Object.keys(people).length) + '</div></div>' +
-      '<div class="stat" style="--accent:var(--c3); --tint:var(--t3)"><div class="stat-head">' +
-        '<span class="stat-ic">🧠</span><span class="stat-lbl">مجموعِ رم</span></div>' +
+      '<div class="stat plain"><div class="stat-head">' +
+        '<span class="stat-ic">' + '<svg class="st-ic ic-box" aria-hidden="true"><use href="#i-box"></use></svg>' + '</span><span class="stat-lbl">مجموعِ رم</span></div>' +
         '<div class="stat-val">' + fa(Math.round(ram)) + '</div>' +
         '<div class="stat-sub">گیگابایت</div></div>' +
       '<div class="stat ' + (bad ? 'is-alert' : 'is-clear') + '"><div class="stat-head">' +
-        '<span class="stat-ic">' + (bad ? '⚠️' : '✅') + '</span>' +
+        '<span class="stat-ic">' + (bad ? '<svg class="st-ic ic-flag" aria-hidden="true"><use href="#i-flag"></use></svg>' : '<svg class="st-ic ic-done" aria-hidden="true"><use href="#i-done"></use></svg>') + '</span>' +
         '<span class="stat-lbl">آی‌پیِ تکراری</span></div>' +
         '<div class="stat-val">' + fa(bad) + '</div>' +
         '<div class="stat-sub">' + (bad ? 'در جدول قرمز شده‌اند' : (top ? 'پرتکرارترین پردازنده: ' + escapeHtml(top) : 'همه یکتا')) + '</div></div>';
@@ -162,7 +162,7 @@ window.SYSTEMS = (function () {
           '<button class="btn-del" data-sy-del="' + x.i + '" title="حذف این ردیف">✕</button></td>' +
       '</tr>';
     }).join('') || ('<tr class="tbl-empty"><td colspan="' + (COLS.length + 2) + '">' +
-      '<span class="te-ic"><svg class="st-ic" aria-hidden="true"><use href="#i-monitor"></use></svg></span>' +
+      '<span class="te-ic"><svg class="st-ic ic-monitor" aria-hidden="true"><use href="#i-monitor"></use></svg></span>' +
       '<div class="te-h">' + (all.length ? 'با این جست‌وجو چیزی پیدا نشد' : 'هنوز سیستمی ثبت نشده') + '</div>' +
       '<div class="te-p">' + (all.length ? 'عبارتِ دیگری را امتحان کنید.' : 'با فرمِ پایین اولین سیستم را اضافه کنید.') + '</div>' +
       '</td></tr>');

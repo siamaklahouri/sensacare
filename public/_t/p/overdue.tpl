@@ -83,10 +83,10 @@ let odMovedFrom = "";
 function odLines() {
   const out = [];
   if (odMovedFrom)
-    out.push({ icon: '<svg class="st-ic" aria-hidden="true"><use href="#i-cal"></use></svg>', html: "ماهِ کاری خودش از <b>" + escapeHtml(odMovedFrom) +
+    out.push({ icon: '<svg class="st-ic ic-cal" aria-hidden="true"><use href="#i-cal"></use></svg>', html: "ماهِ کاری خودش از <b>" + escapeHtml(odMovedFrom) +
                "</b> آمد روی <b>" + escapeHtml(monthLabelOf(state.currentMonthKey)) + "</b>." });
   const n = odCount();
-  if (n) out.push({ icon: '<svg class="st-ic" aria-hidden="true"><use href="#i-clock"></use></svg>',
+  if (n) out.push({ icon: '<svg class="st-ic ic-clock" aria-hidden="true"><use href="#i-clock"></use></svg>',
                     html: "<b>" + PLU.n(n, "کار") + "</b> از " + PLU.pick(n, "مهلتش", "مهلتشان") +
                           " گذشته و هنوز انجام " + PLU.pick(n, "نشده", "نشده‌اند") + ".",
                     btn: PLU.pick(n, "دیدنش", "دیدنشان"), view: "checklist" });
@@ -96,7 +96,7 @@ function odLines() {
   try {
     const left = odLeftovers();
     if (left.list.length)
-      out.push({ icon: '<svg class="st-ic" aria-hidden="true"><use href="#i-box"></use></svg>',
+      out.push({ icon: '<svg class="st-ic ic-box" aria-hidden="true"><use href="#i-box"></use></svg>',
                  html: "<b>" + PLU.n(left.list.length, "کارِ ناتمام") + "</b> از " +
                        escapeHtml(left.from) + " " +
                        PLU.pick(left.list.length, "مانده و به این ماه نیامده",

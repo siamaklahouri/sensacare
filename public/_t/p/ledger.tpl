@@ -114,7 +114,8 @@ window.LEDGER = (function () {
      این شکلکِ سیستمی داشتند و کنارِ نوارِ برداری وصله به نظر می‌آمدند
      — یک صفحه و دو زبانِ تصویری. */
   function I(id) {
-    return '<svg class="st-ic" aria-hidden="true"><use href="#' + id + '"></use></svg>';
+    return '<svg class="st-ic ic-' + id.slice(2) + '" aria-hidden="true">' +
+           '<use href="#' + id + '"></use></svg>';
   }
 
   function statHtml(s) {

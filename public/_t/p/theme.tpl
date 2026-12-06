@@ -5,8 +5,9 @@ function applyTheme(mode){
   const btn = document.getElementById("themeBtn");
   if(btn){
     /* همان اسپرایتِ برداریِ بقیهٔ نوار، نه شکلکِ سیستمی. */
-    btn.innerHTML = '<svg class="st-ic" aria-hidden="true"><use href="#'
-      + (dark ? 'i-sun' : 'i-moon') + '"></use></svg>';
+    var ic = dark ? 'sun' : 'moon';
+    btn.innerHTML = '<svg class="st-ic ic-' + ic + '" aria-hidden="true">' +
+      '<use href="#i-' + ic + '"></use></svg>';
     btn.title = dark ? "تم روز" : "تم شب";
     btn.setAttribute("aria-label", btn.title);
   }

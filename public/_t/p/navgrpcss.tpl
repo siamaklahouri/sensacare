@@ -36,10 +36,20 @@
      بلند می‌شد. */
   svg.ic{
     width:17px; height:17px; flex:0 0 17px;
-    stroke-width:1.7; transition:opacity .15s;
+    transition:opacity .15s;
   }
-  .navbtn svg.ic{ opacity:.72; }
-  .navbtn:hover svg.ic, .navbtn.active svg.ic{ opacity:1; }
+
+  /* ---------- جا برای نفس‌کشیدنِ آیکن ----------
+     چیپِ رنگیِ زیرِ آیکن را colorcss می‌سازد (--nv) و همان‌جا هم باید
+     بماند. ولی خودِ نقاشی هفده پیکسل بود و چیپ دقیقاً به اندازهٔ
+     همان: خط‌ها به لبه می‌چسبیدند و ستون شلوغ به نظر می‌رسید. حالا
+     جعبه بیست‌وهفت است و نقاشی با padding تو می‌رود — چیپ همان
+     رنگ و همان قاعده را دارد، فقط حاشیه گرفته. */
+  .navbtn svg.ic{
+    width:27px; height:27px; flex:0 0 27px;
+    box-sizing:border-box; padding:5px;
+  }
+
   .nav-toggle .ic{ display:inline-flex; align-items:center; justify-content:center; }
   .ic-sprite{ width:0; height:0; position:absolute; overflow:hidden; }
 

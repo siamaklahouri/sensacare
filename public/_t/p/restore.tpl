@@ -97,19 +97,19 @@ window.RESTORE = (function () {
       .sort(function (a, b) { return b.d - a.d; })[0];
     box.innerHTML =
       '<div class="stat ' + (late ? 'is-alert' : 'is-clear') + '"><div class="stat-head">' +
-        '<span class="stat-ic">' + (late ? '⚠️' : '✅') + '</span>' +
+        '<span class="stat-ic">' + (late ? '<svg class="st-ic ic-flag" aria-hidden="true"><use href="#i-flag"></use></svg>' : '<svg class="st-ic ic-done" aria-hidden="true"><use href="#i-done"></use></svg>') + '</span>' +
         '<span class="stat-lbl">از موعد گذشته</span></div>' +
         '<div class="stat-val">' + fa(late) + '</div>' +
         '<div class="stat-sub">' + (late ? 'همین‌ها را اول تست کنید' : 'همه به‌موقع‌اند') + '</div></div>' +
-      '<div class="stat" style="--accent:var(--c2); --tint:var(--t2)"><div class="stat-head">' +
-        '<span class="stat-ic">⏳</span><span class="stat-lbl">نزدیکِ موعد</span></div>' +
+      '<div class="stat plain"><div class="stat-head">' +
+        '<span class="stat-ic">' + '<svg class="st-ic ic-clock" aria-hidden="true"><use href="#i-clock"></use></svg>' + '</span><span class="stat-lbl">نزدیکِ موعد</span></div>' +
         '<div class="stat-val">' + fa(soon) + '</div>' +
         '<div class="stat-sub">کمتر از ۱۵ روز مانده</div></div>' +
-      '<div class="stat" style="--accent:var(--c1); --tint:var(--t1)"><div class="stat-head">' +
-        '<span class="stat-ic">🖥️</span><span class="stat-lbl">همهٔ سرورها</span></div>' +
+      '<div class="stat plain"><div class="stat-head">' +
+        '<span class="stat-ic">' + '<svg class="st-ic ic-monitor" aria-hidden="true"><use href="#i-monitor"></use></svg>' + '</span><span class="stat-lbl">همهٔ سرورها</span></div>' +
         '<div class="stat-val">' + fa(list.length) + '</div></div>' +
-      '<div class="stat" style="--accent:var(--c3); --tint:var(--t3)"><div class="stat-head">' +
-        '<span class="stat-ic">🕰</span><span class="stat-lbl">قدیمی‌ترین تست</span></div>' +
+      '<div class="stat plain"><div class="stat-head">' +
+        '<span class="stat-ic">' + '<svg class="st-ic ic-clock" aria-hidden="true"><use href="#i-clock"></use></svg>' + '</span><span class="stat-lbl">قدیمی‌ترین تست</span></div>' +
         '<div class="stat-val" style="font-size:16px;">' +
           (oldest ? escapeHtml(oldest.v.server || '—') : '—') + '</div>' +
         '<div class="stat-sub">' + (oldest ? fa(oldest.d) + ' روز پیش' : 'چیزی ثبت نشده') + '</div></div>';

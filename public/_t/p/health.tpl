@@ -282,7 +282,7 @@ window.HEALTH = (function () {
   function trendBox() {
     var keys = logged();
     if (keys.length < 2 || !safe(chartsReady, false)) return '';
-    return '<div class="panel" id="hrTrendWrap"><h3><svg class="h-ic" aria-hidden="true"><use href="#i-report"></use></svg> روندِ نمرهٔ سلامت</h3>' +
+    return '<div class="panel" id="hrTrendWrap"><h3><svg class="h-ic ic-report" aria-hidden="true"><use href="#i-report"></use></svg> روندِ نمرهٔ سلامت</h3>' +
       '<div class="hr-chart"><canvas id="hrTrend"></canvas></div>' +
       '<div class="hr-dim" style="margin:8px 0 0;">نمرهٔ هر ماه همان‌وقت ثبت شده است؛ ' +
       'ماهِ جاری با هر بار باز کردنِ این صفحه تازه می‌شود.</div></div>';
@@ -389,6 +389,11 @@ window.HEALTH = (function () {
   }
 
   /* ---------- اجزای نما ---------- */
+  function ICN(id) {
+    return '<svg class="st-ic ic-' + id + '" aria-hidden="true">' +
+           '<use href="#i-' + id + '"></use></svg>';
+  }
+
   function card(ic, lbl, val, sub, cls) {
     return '<div class="stat ' + (cls || '') + '"><div class="stat-head">' +
       '<span class="stat-ic">' + ic + '</span><span class="stat-lbl">' + lbl + '</span></div>' +
@@ -450,7 +455,7 @@ window.HEALTH = (function () {
       if (pa !== pb) return pa - pb;
       return (parseInt(faToEn(a.deadline), 10) || 99) - (parseInt(faToEn(b.deadline), 10) || 99);
     }).slice(0, 15);
-    return '<div class="panel"><h3><svg class="h-ic" aria-hidden="true"><use href="#i-check"></use></svg> کارهای بازِ این ماه</h3>' +
+    return '<div class="panel"><h3><svg class="h-ic ic-check" aria-hidden="true"><use href="#i-check"></use></svg> کارهای بازِ این ماه</h3>' +
       '<table class="hr-act"><thead><tr><th style="width:26px;">#</th><th>کار</th>' +
       '<th style="width:16%;">دسته</th><th style="width:16%;">مسئول</th>' +
       '<th style="width:70px;">مهلت</th><th style="width:15%;">وضعیت</th></tr></thead><tbody>' +
@@ -484,7 +489,7 @@ window.HEALTH = (function () {
   function chartBox(k) {
     var by = openByCat(k);
     if (!Object.keys(by).length || !safe(chartsReady, false)) return '';
-    return '<div class="panel" id="hrChartWrap"><h3><svg class="h-ic" aria-hidden="true"><use href="#i-report"></use></svg> کارهای باز، به تفکیکِ دسته</h3>' +
+    return '<div class="panel" id="hrChartWrap"><h3><svg class="h-ic ic-report" aria-hidden="true"><use href="#i-report"></use></svg> کارهای باز، به تفکیکِ دسته</h3>' +
       '<div class="hr-chart"><canvas id="hrChart"></canvas></div></div>';
   }
 
@@ -567,20 +572,20 @@ window.HEALTH = (function () {
     /* کارت‌ها */
     var cards = document.getElementById('hrCards');
     if (cards) cards.innerHTML =
-      card('✅', 'کارهای ماه', pctTxt(t.pct),
+      card(ICN('done'), 'کارهای ماه', pctTxt(t.pct),
            fa(t.done) + ' از ' + fa(t.n) + ' انجام شده' +
            (prev && prev.t.pct != null && t.pct != null
              ? '  ·  ماهِ قبل ' + fa(prev.t.pct) + '٪' : ''),
            t.pct != null && t.pct >= 80 ? 'is-clear' : '') +
-      card(t.late.length ? '⚠️' : '👍', isNow() ? 'کارِ عقب‌افتاده' : 'کارِ ناتمام',
+      card(ICN(t.late.length ? 'flag' : 'done'), isNow() ? 'کارِ عقب‌افتاده' : 'کارِ ناتمام',
            fa(isNow() ? t.late.length : t.open),
            isNow() ? (t.late.length ? 'همین‌ها را اول ببندید' : 'چیزی از مهلتش نگذشته')
                    : 'در پایانِ آن ماه',
            (isNow() ? t.late.length : t.open) ? 'is-alert' : 'is-clear') +
-      card('💾', 'بکاپِ روزانه', pctTxt(d.pct),
+      card(ICN('server'), 'بکاپِ روزانه', pctTxt(d.pct),
            d.slots ? fa(d.marks) + ' از ' + fa(d.slots) + ' نوبت' : 'ثبتی نیست',
            d.pct != null && d.pct < 80 ? 'is-alert' : '') +
-      card((r.late.length + r.never.length) ? '♻️' : '✅', 'ری‌استورِ عقب‌افتاده',
+      card(ICN((r.late.length + r.never.length) ? 'restore' : 'done'), 'ری‌استورِ عقب‌افتاده',
            fa(r.late.length + r.never.length),
            r.has ? 'از ' + fa(vms().length) + ' سرور' : 'سروری ثبت نشده',
            (r.late.length + r.never.length) ? 'is-alert' : 'is-clear');
@@ -665,12 +670,12 @@ window.HEALTH = (function () {
     var nt = note();
     box.innerHTML =
       scoreBox(sc, prev ? { n: prev.n } : null) +
-      '<div class="panel hr-act-box"><h3><svg class="h-ic" aria-hidden="true"><use href="#i-flag"></use></svg> آنچه اقدام می‌خواهد</h3>' + act + '</div>' +
+      '<div class="panel hr-act-box"><h3><svg class="h-ic ic-flag" aria-hidden="true"><use href="#i-flag"></use></svg> آنچه اقدام می‌خواهد</h3>' + act + '</div>' +
       openTasks(k) +
       (grid ? '<div class="hr-grid">' + grid + '</div>' : '') +
       trendBox() +
       chartBox(k) +
-      '<div class="panel hr-note-box"><h3><svg class="h-ic" aria-hidden="true"><use href="#i-file"></use></svg> توضیحِ تهیه‌کننده</h3>' +
+      '<div class="panel hr-note-box"><h3><svg class="h-ic ic-file" aria-hidden="true"><use href="#i-file"></use></svg> توضیحِ تهیه‌کننده</h3>' +
       '<textarea id="hrNote" class="hr-note" rows="3" placeholder="هر چه باید کنارِ این عددها خوانده شود — کاری که در راه است، قطعیِ برق، خریدی که عقب افتاده…">' +
       escapeHtml(nt) + '</textarea>' +
       '<div class="hr-note-print">' + (escapeHtml(nt).replace(/\n/g, '<br>') || '—') + '</div></div>' +

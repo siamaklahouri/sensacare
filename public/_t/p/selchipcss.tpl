@@ -20,7 +20,15 @@
     background:var(--green-bg); color:var(--green-ink); border-color:transparent; }
   select.st-select[data-st="در حال انجام"]{
     background:var(--amber-bg); color:var(--amber-ink); border-color:transparent; }
+  /* «انجام نشده» اولِ ماه حالِ طبیعیِ هر شانزده ردیف است، نه خطا.
+     قرمزِ همیشگی‌اش یک ستونِ یک‌دستِ قرمز می‌ساخت و همان سه ردیفی
+     که واقعاً مهلتشان گذشته بود توی آن گم می‌شد. حالا خنثاست، و
+     فقط در ردیفی که از مهلت گذشته قرمز می‌شود — همان‌جا که چیپِ
+     تاریخ هم قرمز است، پس دو نشانه یک حرف می‌زنند. */
   select.st-select[data-st="انجام نشده"]{
+    background:var(--paper-deep); color:var(--ink-soft); border-color:var(--line); }
+  tr.od-row select.st-select[data-st="انجام نشده"],
+  tr.od-row select.st-select[data-st="سررسید گذشته"]{
     background:var(--red-bg); color:var(--red-ink); border-color:transparent; }
 
   /* قابِ اولویت همیشه خنثی می‌مانَد و فقط متنش رنگ می‌گیرد.

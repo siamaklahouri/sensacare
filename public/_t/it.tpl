@@ -918,13 +918,13 @@ window.KARTABL_IDB      = "{{IDB}}";
        نوارِ بالا جای تصمیم گرفتن نیست، جای دیدن است. -->
   <div class="period">
     <!-- جست‌وجوی سراسری: بینِ همهٔ ماه‌ها و جدول‌ها. Ctrl+K هم همین را باز می‌کند. -->
-    <button type="button" class="find-btn" id="findBtn" title="جست‌وجو (Ctrl+K)" aria-label="جست‌وجو"><span class="fb-ic"><svg class="st-ic" aria-hidden="true"><use href="#i-search"></use></svg></span><span class="fb-t">جست‌وجو در همهٔ ماه‌ها و جدول‌ها…</span><span class="fb-k">Ctrl K</span></button>
+    <button type="button" class="find-btn" id="findBtn" title="جست‌وجو (Ctrl+K)" aria-label="جست‌وجو"><span class="fb-ic"><svg class="st-ic ic-search" aria-hidden="true"><use href="#i-search"></use></svg></span><span class="fb-t">جست‌وجو در همهٔ ماه‌ها و جدول‌ها…</span><span class="fb-k">Ctrl K</span></button>
     <button type="button" class="month-btn" id="monthBtn" title="ماه‌ها">
       <span class="ic">🗓</span><span id="monthBtnLabel">—</span><span class="caret">▾</span>
     </button>
     <span class="topbar-date" id="topbarDate">—</span>
     <span class="topbar-clock" id="topbarClock">--:--:--</span>
-    <button type="button" class="theme-btn" id="themeBtn" title="تم شب"><svg class="st-ic" aria-hidden="true"><use href="#i-moon"></use></svg></button>
+    <button type="button" class="theme-btn" id="themeBtn" title="تم شب"><svg class="st-ic ic-moon" aria-hidden="true"><use href="#i-moon"></use></svg></button>
   </div>
 </div>
 
@@ -960,57 +960,57 @@ window.KARTABL_IDB      = "{{IDB}}";
       <div class="nav-grp" data-grp="day">
         <button type="button" class="nav-ghead" data-ghead="day" aria-expanded="true"><span class="ngh-t">هر روز</span><span class="ngh-n"></span><svg class="ngh-c" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="nav-gbody">
-          <button class="navbtn active" data-view="dashboard"><svg class="ic" aria-hidden="true"><use href="#i-dash"></use></svg> داشبورد</button>
-          <button class="navbtn" data-view="checklist"><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg> چک‌لیست ماهانه</button>
-          <button class="navbtn" data-view="daily"><svg class="ic" aria-hidden="true"><use href="#i-daily"></use></svg> برنامه روزانه</button>
-          <button class="navbtn" data-view="cal"><svg class="ic" aria-hidden="true"><use href="#i-cal"></use></svg> تقویم</button>
-          <button class="navbtn" data-view="study" data-feat="view:study"><svg class="ic" aria-hidden="true"><use href="#i-study"></use></svg> برنامهٔ درسی</button>
+          <button class="navbtn active" data-view="dashboard"><svg class="ic ic-dash" aria-hidden="true"><use href="#i-dash"></use></svg> داشبورد</button>
+          <button class="navbtn" data-view="checklist"><svg class="ic ic-check" aria-hidden="true"><use href="#i-check"></use></svg> چک‌لیست ماهانه</button>
+          <button class="navbtn" data-view="daily"><svg class="ic ic-daily" aria-hidden="true"><use href="#i-daily"></use></svg> برنامه روزانه</button>
+          <button class="navbtn" data-view="cal"><svg class="ic ic-cal" aria-hidden="true"><use href="#i-cal"></use></svg> تقویم</button>
+          <button class="navbtn" data-view="study" data-feat="view:study"><svg class="ic ic-study" aria-hidden="true"><use href="#i-study"></use></svg> برنامهٔ درسی</button>
         </div>
       </div>
       <div class="nav-grp" data-grp="infra">
         <button type="button" class="nav-ghead" data-ghead="infra" aria-expanded="true"><span class="ngh-t">زیرساخت</span><span class="ngh-n"></span><svg class="ngh-c" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="nav-gbody">
-          <button class="navbtn" data-view="servers" data-feat="view:servers"><svg class="ic" aria-hidden="true"><use href="#i-server"></use></svg> سرورها و بکاپ</button>
-          <button class="navbtn" data-view="companies" data-feat="view:companies"><svg class="ic" aria-hidden="true"><use href="#i-building"></use></svg> شرکت‌ها</button>
-          <button class="navbtn" data-view="mvpn" data-feat="view:mvpn"><svg class="ic" aria-hidden="true"><use href="#i-phone"></use></svg> سرویس MVPN</button>
-          <button class="navbtn" data-view="systems" data-feat="view:systems"><svg class="ic" aria-hidden="true"><use href="#i-monitor"></use></svg> سیستم‌ها</button>
-          <button class="navbtn" data-view="health" data-feat="view:health"><svg class="ic" aria-hidden="true"><use href="#i-pulse"></use></svg> گزارش سلامت</button>
-          <button class="navbtn" data-view="runbook" data-feat="view:runbook"><svg class="ic" aria-hidden="true"><use href="#i-book"></use></svg> رانبوک‌ها</button>
-          <button class="navbtn" data-view="snip" data-feat="view:snip"><svg class="ic" aria-hidden="true"><use href="#i-term"></use></svg> اسکریپت‌خانه</button>
-          <button class="navbtn" data-view="restore" data-feat="view:restore"><svg class="ic" aria-hidden="true"><use href="#i-restore"></use></svg> تست ری‌استور</button>
-          <button class="navbtn" data-view="ping" data-feat="view:ping"><svg class="ic" aria-hidden="true"><use href="#i-wifi"></use></svg> پینگ دستگاه‌ها</button>
-          <button class="navbtn" data-view="portcheck" data-feat="view:portcheck"><svg class="ic" aria-hidden="true"><use href="#i-plug"></use></svg> پورت‌چکر</button>
-          <button class="navbtn" data-view="veeam" data-feat="view:veeam"><svg class="ic" aria-hidden="true"><use href="#i-shield"></use></svg> VeeamBackup</button>
-          <button class="navbtn" data-view="vpn" data-feat="view:vpn"><svg class="ic" aria-hidden="true"><use href="#i-vpn"></use></svg> وی‌پی‌ان‌های سازمان</button>
+          <button class="navbtn" data-view="servers" data-feat="view:servers"><svg class="ic ic-server" aria-hidden="true"><use href="#i-server"></use></svg> سرورها و بکاپ</button>
+          <button class="navbtn" data-view="companies" data-feat="view:companies"><svg class="ic ic-building" aria-hidden="true"><use href="#i-building"></use></svg> شرکت‌ها</button>
+          <button class="navbtn" data-view="mvpn" data-feat="view:mvpn"><svg class="ic ic-phone" aria-hidden="true"><use href="#i-phone"></use></svg> سرویس MVPN</button>
+          <button class="navbtn" data-view="systems" data-feat="view:systems"><svg class="ic ic-monitor" aria-hidden="true"><use href="#i-monitor"></use></svg> سیستم‌ها</button>
+          <button class="navbtn" data-view="health" data-feat="view:health"><svg class="ic ic-pulse" aria-hidden="true"><use href="#i-pulse"></use></svg> گزارش سلامت</button>
+          <button class="navbtn" data-view="runbook" data-feat="view:runbook"><svg class="ic ic-book" aria-hidden="true"><use href="#i-book"></use></svg> رانبوک‌ها</button>
+          <button class="navbtn" data-view="snip" data-feat="view:snip"><svg class="ic ic-term" aria-hidden="true"><use href="#i-term"></use></svg> اسکریپت‌خانه</button>
+          <button class="navbtn" data-view="restore" data-feat="view:restore"><svg class="ic ic-restore" aria-hidden="true"><use href="#i-restore"></use></svg> تست ری‌استور</button>
+          <button class="navbtn" data-view="ping" data-feat="view:ping"><svg class="ic ic-wifi" aria-hidden="true"><use href="#i-wifi"></use></svg> پینگ دستگاه‌ها</button>
+          <button class="navbtn" data-view="portcheck" data-feat="view:portcheck"><svg class="ic ic-plug" aria-hidden="true"><use href="#i-plug"></use></svg> پورت‌چکر</button>
+          <button class="navbtn" data-view="veeam" data-feat="view:veeam"><svg class="ic ic-shield" aria-hidden="true"><use href="#i-shield"></use></svg> VeeamBackup</button>
+          <button class="navbtn" data-view="vpn" data-feat="view:vpn"><svg class="ic ic-vpn" aria-hidden="true"><use href="#i-vpn"></use></svg> وی‌پی‌ان‌های سازمان</button>
         </div>
       </div>
       <div class="nav-grp" data-grp="ledg">
         <button type="button" class="nav-ghead" data-ghead="ledg" aria-expanded="true"><span class="ngh-t">دفترها</span><span class="ngh-n"></span><svg class="ngh-c" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="nav-gbody">
-          <button class="navbtn" data-view="contracts" data-feat="view:contracts"><svg class="ic" aria-hidden="true"><use href="#i-file"></use></svg> قراردادها</button>
-          <button class="navbtn" data-view="vendors" data-feat="view:vendors"><svg class="ic" aria-hidden="true"><use href="#i-users"></use></svg> تأمین‌کننده‌ها</button>
-          <button class="navbtn" data-view="assets" data-feat="view:assets"><svg class="ic" aria-hidden="true"><use href="#i-box"></use></svg> دارایی‌ها و امانت</button>
-          <button class="navbtn" data-view="meetings" data-feat="view:meetings"><svg class="ic" aria-hidden="true"><use href="#i-talk"></use></svg> جلسات و صورت‌جلسه</button>
-          <button class="navbtn" data-view="training" data-feat="view:training"><svg class="ic" aria-hidden="true"><use href="#i-cap"></use></svg> آموزش</button>
-          <button class="navbtn" data-view="feedback" data-feat="view:feedback"><svg class="ic" aria-hidden="true"><use href="#i-chat"></use></svg> بازخوردها</button>
+          <button class="navbtn" data-view="contracts" data-feat="view:contracts"><svg class="ic ic-file" aria-hidden="true"><use href="#i-file"></use></svg> قراردادها</button>
+          <button class="navbtn" data-view="vendors" data-feat="view:vendors"><svg class="ic ic-users" aria-hidden="true"><use href="#i-users"></use></svg> تأمین‌کننده‌ها</button>
+          <button class="navbtn" data-view="assets" data-feat="view:assets"><svg class="ic ic-box" aria-hidden="true"><use href="#i-box"></use></svg> دارایی‌ها و امانت</button>
+          <button class="navbtn" data-view="meetings" data-feat="view:meetings"><svg class="ic ic-talk" aria-hidden="true"><use href="#i-talk"></use></svg> جلسات و صورت‌جلسه</button>
+          <button class="navbtn" data-view="training" data-feat="view:training"><svg class="ic ic-cap" aria-hidden="true"><use href="#i-cap"></use></svg> آموزش</button>
+          <button class="navbtn" data-view="feedback" data-feat="view:feedback"><svg class="ic ic-chat" aria-hidden="true"><use href="#i-chat"></use></svg> بازخوردها</button>
         </div>
       </div>
       <div class="nav-grp" data-grp="tool">
         <button type="button" class="nav-ghead" data-ghead="tool" aria-expanded="true"><span class="ngh-t">ابزار</span><span class="ngh-n"></span><svg class="ngh-c" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="nav-gbody">
-          <button class="navbtn" data-view="datetools" data-feat="view:datetools"><svg class="ic" aria-hidden="true"><use href="#i-calc"></use></svg> تبدیل</button>
-          <button class="navbtn" data-view="report" data-feat="view:report"><svg class="ic" aria-hidden="true"><use href="#i-report"></use></svg> گزارش‌ساز</button>
-          <button class="navbtn" data-view="zip" data-feat="view:zip"><svg class="ic" aria-hidden="true"><use href="#i-zip"></use></svg> فشرده‌ساز فایل</button>
-          <button class="navbtn" data-view="iban" data-feat="view:iban"><svg class="ic" aria-hidden="true"><use href="#i-bank"></use></svg> شبا و بانک</button>
-          <button class="navbtn navbtn-lock" data-view="personal" data-feat="vault"><svg class="ic" aria-hidden="true"><use href="#i-lock"></use></svg> دیتای شخصی</button>
-          <button class="navbtn" data-view="assistant" data-feat="ai"><svg class="ic" aria-hidden="true"><use href="#i-ai"></use></svg> دستیار هوشمند</button>
+          <button class="navbtn" data-view="datetools" data-feat="view:datetools"><svg class="ic ic-calc" aria-hidden="true"><use href="#i-calc"></use></svg> تبدیل</button>
+          <button class="navbtn" data-view="report" data-feat="view:report"><svg class="ic ic-report" aria-hidden="true"><use href="#i-report"></use></svg> گزارش‌ساز</button>
+          <button class="navbtn" data-view="zip" data-feat="view:zip"><svg class="ic ic-zip" aria-hidden="true"><use href="#i-zip"></use></svg> فشرده‌ساز فایل</button>
+          <button class="navbtn" data-view="iban" data-feat="view:iban"><svg class="ic ic-bank" aria-hidden="true"><use href="#i-bank"></use></svg> شبا و بانک</button>
+          <button class="navbtn navbtn-lock" data-view="personal" data-feat="vault"><svg class="ic ic-lock" aria-hidden="true"><use href="#i-lock"></use></svg> دیتای شخصی</button>
+          <button class="navbtn" data-view="assistant" data-feat="ai"><svg class="ic ic-ai" aria-hidden="true"><use href="#i-ai"></use></svg> دستیار هوشمند</button>
         </div>
       </div>
       <div class="nav-grp" data-grp="set">
         <button type="button" class="nav-ghead" data-ghead="set" aria-expanded="true"><span class="ngh-t">راهنما و تنظیمات</span><span class="ngh-n"></span><svg class="ngh-c" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="nav-gbody">
-          <button class="navbtn" data-view="guide"><svg class="ic" aria-hidden="true"><use href="#i-help"></use></svg> راهنما</button>
-          <button class="navbtn" data-view="settings"><svg class="ic" aria-hidden="true"><use href="#i-gear"></use></svg> تنظیمات</button>
+          <button class="navbtn" data-view="guide"><svg class="ic ic-help" aria-hidden="true"><use href="#i-help"></use></svg> راهنما</button>
+          <button class="navbtn" data-view="settings"><svg class="ic ic-gear" aria-hidden="true"><use href="#i-gear"></use></svg> تنظیمات</button>
         </div>
       </div>
     </nav>
@@ -1021,7 +1021,7 @@ window.KARTABL_IDB      = "{{IDB}}";
         <button class="btn btn-ghost" id="importBtn" data-feat="files">⬆ بازیابی</button>
       </div>
       <input type="file" id="importFile" accept="application/json" aria-label="فایلِ پشتیبان برای بازیابی" style="display:none;">
-      <button class="btn btn-ghost foot-lock" id="lockBtn">🔓 خروج از کارتابل</button>
+      <button class="btn btn-ghost foot-lock" id="lockBtn"><svg class="st-ic ic-lock" aria-hidden="true"><use href="#i-lock"></use></svg> خروج از کارتابل</button>
     </div>
   </div>
 
@@ -1039,35 +1039,35 @@ window.KARTABL_IDB      = "{{IDB}}";
 
       <div class="cards" id="statCards"></div>
 
-      <div class="dash-group-label g-blue"><span class="dgl-ic"><svg class="h-ic" aria-hidden="true"><use href="#i-check"></use></svg></span> وظایف و برنامه‌ی این ماه</div>
+      <div class="dash-group-label g-blue"><span class="dgl-ic"><svg class="h-ic ic-check" aria-hidden="true"><use href="#i-check"></use></svg></span> وظایف و برنامه‌ی این ماه</div>
       <div class="grid-auto">
         <div class="panel accent-blue">
-          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-pie"></use></svg> وضعیت وظایف ماه</h3>
+          <h3><svg class="h-ic ic-pie" aria-hidden="true"><use href="#i-pie"></use></svg> وضعیت وظایف ماه</h3>
           <div class="chart-box"><canvas id="chartStatus"></canvas></div>
         </div>
         <div class="panel accent-blue">
-          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-cal"></use></svg> وضعیت برنامه روزانه</h3>
+          <h3><svg class="h-ic ic-cal" aria-hidden="true"><use href="#i-cal"></use></svg> وضعیت برنامه روزانه</h3>
           <div class="chart-box"><canvas id="chartDaily"></canvas></div>
         </div>
         <div class="panel accent-blue" data-feat="view:servers">
-          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-done"></use></svg> نرخ کلی موفقیت بکاپ روزانه</h3>
+          <h3><svg class="h-ic ic-done" aria-hidden="true"><use href="#i-done"></use></svg> نرخ کلی موفقیت بکاپ روزانه</h3>
           <div class="chart-box"><canvas id="chartBackupSuccessRate"></canvas></div>
         </div>
       </div>
 
       <div data-feat="view:companies">
-      <div class="dash-group-label g-amber"><span class="dgl-ic"><svg class="h-ic" aria-hidden="true"><use href="#i-building"></use></svg></span> شرکت‌ها</div>
+      <div class="dash-group-label g-amber"><span class="dgl-ic"><svg class="h-ic ic-building" aria-hidden="true"><use href="#i-building"></use></svg></span> شرکت‌ها</div>
       <div class="grid3">
         <div class="panel accent-amber">
-          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-building"></use></svg> آخرین بازدید شرکت‌ها</h3>
+          <h3><svg class="h-ic ic-building" aria-hidden="true"><use href="#i-building"></use></svg> آخرین بازدید شرکت‌ها</h3>
           <div id="companyLastVisits" class="company-last-visits"></div>
         </div>
         <div class="panel accent-amber">
-          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-building"></use></svg> پربازدیدترین شرکت‌ها</h3>
+          <h3><svg class="h-ic ic-building" aria-hidden="true"><use href="#i-building"></use></svg> پربازدیدترین شرکت‌ها</h3>
           <div class="chart-box"><canvas id="chartTopCompanies"></canvas></div>
         </div>
         <div class="panel accent-amber">
-          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-gear"></use></svg> نسبت نوع بازدید شرکت‌ها</h3>
+          <h3><svg class="h-ic ic-gear" aria-hidden="true"><use href="#i-gear"></use></svg> نسبت نوع بازدید شرکت‌ها</h3>
           <div class="chart-box"><canvas id="chartVisitType"></canvas></div>
         </div>
       </div>
@@ -1075,24 +1075,24 @@ window.KARTABL_IDB      = "{{IDB}}";
       </div>
 
       <div data-feat="view:mvpn">
-      <div class="dash-group-label g-teal"><span class="dgl-ic"><svg class="h-ic" aria-hidden="true"><use href="#i-monitor"></use></svg></span> زیرساخت و ارتباطات</div>
+      <div class="dash-group-label g-teal"><span class="dgl-ic"><svg class="h-ic ic-monitor" aria-hidden="true"><use href="#i-monitor"></use></svg></span> زیرساخت و ارتباطات</div>
       <div class="grid2">
         <div class="panel accent-teal">
-          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-phone"></use></svg> وضعیت خطوط MVPN</h3>
+          <h3><svg class="h-ic ic-phone" aria-hidden="true"><use href="#i-phone"></use></svg> وضعیت خطوط MVPN</h3>
           <div class="chart-box"><canvas id="chartMvpnStage"></canvas></div>
         </div>
         <div class="panel accent-teal">
-          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-wifi"></use></svg> وضعیت چک‌لیست ریموت</h3>
+          <h3><svg class="h-ic ic-wifi" aria-hidden="true"><use href="#i-wifi"></use></svg> وضعیت چک‌لیست ریموت</h3>
           <div class="chart-box"><canvas id="chartRemoteStatus"></canvas></div>
         </div>
       </div>
       </div>
 
-      <div class="dash-group-label g-blue" id="customChartsLabel" hidden><span class="dgl-ic"><svg class="h-ic" aria-hidden="true"><use href="#i-report"></use></svg></span> نمودارهای خودتان</div>
+      <div class="dash-group-label g-blue" id="customChartsLabel" hidden><span class="dgl-ic"><svg class="h-ic ic-report" aria-hidden="true"><use href="#i-report"></use></svg></span> نمودارهای خودتان</div>
       <div class="grid-auto" id="customCharts" hidden></div>
 
       <div class="panel">
-        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-clock"></use></svg> مهلت‌های نزدیک</h3>
+        <h3><svg class="h-ic ic-clock" aria-hidden="true"><use href="#i-clock"></use></svg> مهلت‌های نزدیک</h3>
         <div class="tbl-wrap">
           <table>
             <thead><tr><th>وظیفه</th><th>دسته‌بندی</th><th>مهلت (روز از ماه)</th><th>وضعیت</th><th>اولویت</th></tr></thead>
@@ -1116,12 +1116,12 @@ window.KARTABL_IDB      = "{{IDB}}";
       <div class="tbl-wrap">
         <table>
           <thead><tr>
-            <th style="width:26px;" class="col-num">#</th><th class="col-hide-s">دسته‌بندی</th><th class="col-main">وظیفه</th><th style="width:120px;" class="col-hide-s">مسئول</th>
+            <th style="width:26px;" class="col-num">#</th><th class="col-hide-s col-cat">دسته‌بندی</th><th class="col-main">وظیفه</th><th style="width:108px;" class="col-hide-s">مسئول</th>
             <th style="width:104px;" class="col-date">مهلت</th><th style="width:110px;" class="col-stat">وضعیت</th><th style="width:90px;" class="col-hide-s">اولویت</th>
-            <th class="col-hide-s">یادداشت</th>
-            <th style="width:48px;" class="col-hide-s" title="پیوست: عکس، فاکتور، فایل"><svg class="st-ic" aria-hidden="true"><use href="#i-clip"></use></svg></th>
-            <th style="width:46px;" class="col-hide-s" title="دورهٔ تکرارِ هر وظیفه: هر ماه، هر سه ماه، هر شش ماه، یا سالانه"><svg class="st-ic" aria-hidden="true"><use href="#i-repeat"></use></svg></th>
-            <th style="width:40px;" class="col-del" title="حذف"><svg class="st-ic" aria-hidden="true"><use href="#i-trash"></use></svg></th>
+            <th class="col-hide-s col-note">یادداشت</th>
+            <th style="width:48px;" class="col-hide-s" title="پیوست: عکس، فاکتور، فایل"><svg class="st-ic ic-clip" aria-hidden="true"><use href="#i-clip"></use></svg></th>
+            <th style="width:46px;" class="col-hide-s" title="دورهٔ تکرارِ هر وظیفه: هر ماه، هر سه ماه، هر شش ماه، یا سالانه"><svg class="st-ic ic-repeat" aria-hidden="true"><use href="#i-repeat"></use></svg></th>
+            <th style="width:40px;" class="col-del" title="حذف"><svg class="st-ic ic-trash" aria-hidden="true"><use href="#i-trash"></use></svg></th>
           </tr></thead>
           <tbody id="checklistBody"></tbody>
         </table>
@@ -1144,7 +1144,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       <div class="tbl-wrap">
         <table class="daily-plan-table">
           <thead>
-          <tr><th style="width:38px;" class="col-num">ردیف</th><th style="width:80px;" class="col-hide-s"><svg class="st-ic" aria-hidden="true"><use href="#i-cal"></use></svg> تاریخ</th><th style="width:16%;" class="col-main"><svg class="st-ic" aria-hidden="true"><use href="#i-flag"></use></svg> وظایف اصلی</th><th style="width:34%;" class="col-hide-s"><svg class="st-ic" aria-hidden="true"><use href="#i-users"></use></svg> توضیحات</th><th style="width:150px;" class="col-hide-s"><svg class="st-ic" aria-hidden="true"><use href="#i-building"></use></svg> شرکت</th><th style="width:172px;" class="col-stat">وضعیت</th><th style="width:108px;" class="nowrap col-hide-s"><svg class="st-ic" aria-hidden="true"><use href="#i-done"></use></svg> تاریخ انجام</th><th style="width:36px;" class="col-hide-s" title="مهم / یادآوری"><svg class="st-ic" aria-hidden="true"><use href="#i-flag"></use></svg></th><th style="width:48px;" class="col-hide-s" title="پیوست: عکس، فاکتور، فایل"><svg class="st-ic" aria-hidden="true"><use href="#i-clip"></use></svg></th><th style="width:34px;" class="col-del"></th></tr>
+          <tr><th style="width:38px;" class="col-num">ردیف</th><th style="width:80px;" class="col-hide-s"><svg class="st-ic ic-cal" aria-hidden="true"><use href="#i-cal"></use></svg> تاریخ</th><th style="width:16%;" class="col-main"><svg class="st-ic ic-flag" aria-hidden="true"><use href="#i-flag"></use></svg> وظایف اصلی</th><th style="width:34%;" class="col-hide-s"><svg class="st-ic ic-users" aria-hidden="true"><use href="#i-users"></use></svg> توضیحات</th><th style="width:150px;" class="col-hide-s"><svg class="st-ic ic-building" aria-hidden="true"><use href="#i-building"></use></svg> شرکت</th><th style="width:172px;" class="col-stat">وضعیت</th><th style="width:108px;" class="nowrap col-hide-s"><svg class="st-ic ic-done" aria-hidden="true"><use href="#i-done"></use></svg> تاریخ انجام</th><th style="width:36px;" class="col-hide-s" title="مهم / یادآوری"><svg class="st-ic ic-flag" aria-hidden="true"><use href="#i-flag"></use></svg></th><th style="width:48px;" class="col-hide-s" title="پیوست: عکس، فاکتور، فایل"><svg class="st-ic ic-clip" aria-hidden="true"><use href="#i-clip"></use></svg></th><th style="width:34px;" class="col-del"></th></tr>
           <tr class="filter-row">
             <th></th>
             <th class="col-hide-s"><div class="msf" id="msfDailyDate" data-key="createdDate"></div></th>
@@ -1220,17 +1220,17 @@ window.KARTABL_IDB      = "{{IDB}}";
 
       <div class="grid2">
         <div class="panel">
-          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-box"></use></svg> تعداد سرورها بر اساس زمان‌بندی بکاپ</h3>
+          <h3><svg class="h-ic ic-box" aria-hidden="true"><use href="#i-box"></use></svg> تعداد سرورها بر اساس زمان‌بندی بکاپ</h3>
           <div class="chart-box"><canvas id="chartSchedule"></canvas></div>
         </div>
         <div class="panel">
-          <h3><svg class="h-ic" aria-hidden="true"><use href="#i-server"></use></svg> حجم بکاپ به تفکیک محل ذخیره‌سازی (GB)</h3>
+          <h3><svg class="h-ic ic-server" aria-hidden="true"><use href="#i-server"></use></svg> حجم بکاپ به تفکیک محل ذخیره‌سازی (GB)</h3>
           <div class="chart-box"><canvas id="chartStorage"></canvas></div>
         </div>
       </div>
 
       <div class="panel">
-        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-monitor"></use></svg> فهرست سرورها</h3>
+        <h3><svg class="h-ic ic-monitor" aria-hidden="true"><use href="#i-monitor"></use></svg> فهرست سرورها</h3>
         <div class="tbl-wrap">
           <table>
             <thead>
@@ -1264,7 +1264,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       </div>
 
       <div class="panel">
-        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-cal"></use></svg> تقویم موفقیت بکاپ روزانه</h3>
+        <h3><svg class="h-ic ic-cal" aria-hidden="true"><use href="#i-cal"></use></svg> تقویم موفقیت بکاپ روزانه</h3>
         <p style="font-size:12.5px; color:var(--ink-soft); line-height:1.9; margin:0 0 12px;">
           از <b id="dailySlotsTxt"></b> نوبت بکاپ برنامه‌ریزی‌شده، تعداد <b id="dailyMarksTxt"></b> نوبت با موفقیت ثبت شده — نرخ موفقیت کلی: <b id="dailyPctTxt"></b>. آخرین تاریخ ثبت‌شده: <b id="lastBackupDateTxt"></b>.
         </p>
@@ -1272,7 +1272,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       </div>
 
       <div class="panel">
-        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-wifi"></use></svg> چک‌لیست بررسی ریموت روزانه</h3>
+        <h3><svg class="h-ic ic-wifi" aria-hidden="true"><use href="#i-wifi"></use></svg> چک‌لیست بررسی ریموت روزانه</h3>
         <p style="font-size:12.5px; color:var(--ink-soft); line-height:1.9; margin:0 0 10px;">
           روی هر روز کلیک کنید تا به‌عنوان «بررسی‌شده و موفق» علامت بخورد.
         </p>
@@ -1288,7 +1288,7 @@ window.KARTABL_IDB      = "{{IDB}}";
            «چرا»ها می‌نشینند: چرا بکاپِ فلان سرور هفتگی است، شمارهٔ
            پشتیبانِ استوریج، قرارِ ماهِ بعد. -->
       <div class="panel">
-        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-file"></use></svg> توضیحات</h3>
+        <h3><svg class="h-ic ic-file" aria-hidden="true"><use href="#i-file"></use></svg> توضیحات</h3>
         <p style="font-size:12.5px; color:var(--ink-soft); line-height:1.9; margin:0 0 12px;">
           هر نکته‌ای دربارهٔ سرورها و بکاپ که در جدول جا نمی‌شود — خودش ذخیره می‌شود و
           روی همهٔ دستگاه‌هایتان هست.
@@ -1326,7 +1326,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       <div class="cards" id="mvpnCards"></div>
 
       <div class="panel">
-        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-phone"></use></svg> فهرست خطوط</h3>
+        <h3><svg class="h-ic ic-phone" aria-hidden="true"><use href="#i-phone"></use></svg> فهرست خطوط</h3>
         <div class="tbl-wrap">
           <table>
             <thead>
@@ -1365,7 +1365,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       </div>
       <div class="cards" id="pingCards"></div>
       <div class="panel">
-        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-wifi"></use></svg> نشانی‌ها</h3>
+        <h3><svg class="h-ic ic-wifi" aria-hidden="true"><use href="#i-wifi"></use></svg> نشانی‌ها</h3>
         <div class="tbl-wrap">
           <table>
             <thead><tr>
@@ -1478,7 +1478,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       <div class="cards" id="syCards"></div>
 
       <div class="panel">
-        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-monitor"></use></svg> فهرستِ سیستم‌ها</h3>
+        <h3><svg class="h-ic ic-monitor" aria-hidden="true"><use href="#i-monitor"></use></svg> فهرستِ سیستم‌ها</h3>
         <div class="tbl-wrap">
           <table>
             <thead><tr>
@@ -1532,7 +1532,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       <div class="cards" id="rsCards"></div>
 
       <div class="panel">
-        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-restore"></use></svg> سرورها، به ترتیبِ آخرین ری‌استور</h3>
+        <h3><svg class="h-ic ic-restore" aria-hidden="true"><use href="#i-restore"></use></svg> سرورها، به ترتیبِ آخرین ری‌استور</h3>
         <div class="tbl-wrap">
           <table>
             <thead><tr>
@@ -1573,7 +1573,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       <div class="pc-say" id="pcSay"></div>
 
       <div class="panel">
-        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-plug"></use></svg> نتیجه</h3>
+        <h3><svg class="h-ic ic-plug" aria-hidden="true"><use href="#i-plug"></use></svg> نتیجه</h3>
         <div class="tbl-wrap">
           <table>
             <thead><tr>
@@ -1589,7 +1589,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       </div>
     
       <div class="panel" style="margin-top:16px;">
-        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-calc"></use></svg> محاسبهٔ زیرشبکه</h3>
+        <h3><svg class="h-ic ic-calc" aria-hidden="true"><use href="#i-calc"></use></svg> محاسبهٔ زیرشبکه</h3>
         <div class="sn-grid">
           <div class="sn-f">
             <label for="snA">نشانی و ماسک</label>
@@ -2373,8 +2373,18 @@ function renderCards(){
 
 /* آیکنِ برداری از همان اسپرایتِ نوارِ کنار — تا کارت‌ها و نوار یک
    زبان داشته باشند و شکلکِ سیستمی در کار نباشد. */
+/* «۰٪ موفقیت» را سبز نشان دادن، دروغِ رنگی است. وقتی هنوز سروری
+   ثبت نشده هم قرمز بی‌جاست — چیزی خراب نشده، چیزی هنوز نیامده. */
+function dailyRateTone(pct, servers){
+  if(!servers) return 'plain';
+  if(pct >= 90) return 'green';
+  if(pct < 70) return 'red';
+  return 'plain';
+}
+
 function navIcon(id){
-  return '<svg class="st-ic" aria-hidden="true"><use href="#' + id + '"></use></svg>';
+  return '<svg class="st-ic ic-' + id.slice(2) + '" aria-hidden="true">' +
+           '<use href="#' + id + '"></use></svg>';
 }
 
 function renderDeadlines(){
@@ -2550,7 +2560,7 @@ function renderRemindersBanner(){
   if(items.length === 0){ el.innerHTML = ""; return; }
   el.innerHTML = items.map(r=>`
     <div class="reminder-item ${r.overdue?'overdue':''}">
-      <span class="ric">${r.overdue?`<svg class="st-ic" aria-hidden="true"><use href="#i-bell"></use></svg>`:`<svg class="st-ic" aria-hidden="true"><use href="#i-clock"></use></svg>`}</span>
+      <span class="ric">${r.overdue?`<svg class="st-ic ic-bell" aria-hidden="true"><use href="#i-bell"></use></svg>`:`<svg class="st-ic ic-clock" aria-hidden="true"><use href="#i-clock"></use></svg>`}</span>
       <span class="rtxt">${r.text}</span>
       <button type="button" class="rdismiss" data-dismiss-key="${escapeHtml(r.key)}" title="بستن">✕</button>
     </div>
@@ -2872,17 +2882,17 @@ function renderCharts(){
 function renderChecklist(){
   const body = document.getElementById("checklistBody");
   body.innerHTML = state.tasks.map((t,i)=>`
-    <tr data-idx="${i}">
+    <tr data-idx="${i}" class="${odDays(t) ? 'od-row' : ''}">
       <td>${fa(i+1)}</td>
       <td class="col-hide-s">
         <select data-field="category" aria-label="دسته‌بندی">${categoryOptions(t.category)}</select>
       </td>
-      <td class="editable-text"><input type="text" data-field="task" aria-label="وظیفه" value="${escapeHtml(t.task)}"></td>
-      <td class="editable-text col-hide-s"><input type="text" data-field="owner" aria-label="مسئول" value="${escapeHtml(t.owner)}"></td>
+      <td class="editable-text"><input type="text" data-field="task" aria-label="وظیفه" title="${escapeHtml(t.task)}" value="${escapeHtml(t.task)}"></td>
+      <td class="editable-text col-hide-s"><input type="text" data-field="owner" aria-label="مسئول" title="${escapeHtml(t.owner)}" value="${escapeHtml(t.owner)}"></td>
       <td data-nocp>
         <button type="button" class="date-box keep-print${t.deadline ? '' : ' empty'}${odDays(t) ? ' od' : ''}" data-idx="${i}"
                 title="${odDays(t) ? escapeHtml(odTitle(odDays(t))) : 'انتخاب روزِ مهلت'}">
-          <span class="cal-ic">📅</span>
+          <span class="cal-ic"><svg class="st-ic ic-cal" aria-hidden="true"><use href="#i-cal"></use></svg></span>
           <span class="dv">${t.deadline ? fa(t.deadline)+' ام' : 'بی‌مهلت'}</span>
         </button>
       </td>
@@ -2916,7 +2926,7 @@ function renderChecklist(){
       <td><button class="btn-del" data-del="${i}" title="حذف">✕</button></td>
     </tr>
   `).join("") || `<tr class="tbl-empty"><td colspan="11">
-         <span class="te-ic"><svg class="st-ic" aria-hidden="true"><use href="#i-done"></use></svg></span>
+         <span class="te-ic"><svg class="st-ic ic-done" aria-hidden="true"><use href="#i-done"></use></svg></span>
          <div class="te-h">هنوز کاری در چک‌لیست نیست</div>
          <div class="te-p">چک‌لیستِ ماهانه کارهای تکرارشونده‌ی شغلتان است.<br>
            با <b>«افزودن وظیفه»</b> پایینِ جدول یکی بسازید، یا با
@@ -3051,7 +3061,7 @@ function renderDaily(){
   `).join("") || (state.days.length
     ? `<tr><td colspan="10" style="color:var(--ink-faint);">موردی با این وضعیت پیدا نشد</td></tr>`
     : `<tr class="tbl-empty"><td colspan="10">
-         <span class="te-ic"><svg class="st-ic" aria-hidden="true"><use href="#i-cal"></use></svg></span>
+         <span class="te-ic"><svg class="st-ic ic-cal" aria-hidden="true"><use href="#i-cal"></use></svg></span>
          <div class="te-h">برنامهٔ این ماه هنوز خالی است</div>
          <div class="te-p">هر روز یک ردیف: کارِ اصلی، جلسه، و شرکت.<br>
            با <b>«افزودن روز»</b> پایینِ همین جدول شروع کنید.</div>
@@ -4226,10 +4236,10 @@ function renderServers(){
   const dailyPct = dailySlots ? Math.round((dailyMarks/dailySlots)*100) : 0;
 
   cardsWrap.innerHTML = `
-    <div class="stat blue"><div class="lbl">🖥️ تعداد سرورها</div><div class="val">${fa(vmAll.length)}</div></div>
-    <div class="stat teal"><div class="lbl">💾 حجم کل (GB)</div><div class="val">${fa(Math.round(totalSize))}</div></div>
-    <div class="stat green"><div class="lbl">✅ نرخ موفقیت بکاپ روزانه</div><div class="val">${fa(dailyPct)}٪</div></div>
-    <div class="stat amber"><div class="lbl">🗂️ گروه‌های زمان‌بندی</div><div class="val">${fa(Object.keys(byScheduleCount).length)}</div></div>
+    <div class="stat plain"><div class="lbl">${navIcon('i-monitor')} تعداد سرورها</div><div class="val">${fa(vmAll.length)}</div></div>
+    <div class="stat plain"><div class="lbl">${navIcon('i-server')} حجم کل (GB)</div><div class="val">${fa(Math.round(totalSize))}</div></div>
+    <div class="stat ${dailyRateTone(dailyPct, vmAll.length)}"><div class="lbl">${navIcon('i-done')} نرخ موفقیت بکاپ روزانه</div><div class="val">${fa(dailyPct)}٪</div></div>
+    <div class="stat plain"><div class="lbl">${navIcon('i-box')} گروه‌های زمان‌بندی</div><div class="val">${fa(Object.keys(byScheduleCount).length)}</div></div>
   `;
 
   const schedSel = document.getElementById("msfSchedule");
@@ -4475,7 +4485,7 @@ function renderCompanies(){
       `<span class="badge doing" style="margin-inline-end:6px;">${escapeHtml(TYPE_LABELS_FA[k]||k)}: ${fa(v)}</span>`).join("");
     return `
       <div class="panel" style="margin-bottom:16px;">
-        <h3><svg class="h-ic" aria-hidden="true"><use href="#i-building"></use></svg> ${fa(escapeHtml(name))}</h3>
+        <h3><svg class="h-ic ic-building" aria-hidden="true"><use href="#i-building"></use></svg> ${fa(escapeHtml(name))}</h3>
         <div style="display:flex; gap:18px; flex-wrap:wrap; align-items:center; margin-bottom:12px; font-size:12.5px;">
           <span><b>${fa(total)}</b> بازدید ثبت‌شده</span>
           <span>آخرین بازدید: <b>${last? fa(escapeHtml(last.dateStr)) : "—"}</b></span>
@@ -4631,9 +4641,9 @@ function renderMvpn(){
   const removeCount = all.filter(l=> mvpnIsRemoved(l.stage)).length;
 
   cardsWrap.innerHTML = `
-    <div class="stat blue"><div class="lbl">📱 کل خطوط</div><div class="val">${fa(all.length)}</div></div>
-    <div class="stat green"><div class="lbl">✅ فعال</div><div class="val">${fa(activeCount)}</div></div>
-    <div class="stat red"><div class="lbl">🗑️ حذف‌شونده</div><div class="val">${fa(removeCount)}</div></div>
+    <div class="stat plain"><div class="lbl">${navIcon('i-phone')} کل خطوط</div><div class="val">${fa(all.length)}</div></div>
+    <div class="stat plain"><div class="lbl">${navIcon('i-done')} فعال</div><div class="val">${fa(activeCount)}</div></div>
+    <div class="stat ${removeCount ? 'red' : 'plain'}"><div class="lbl">${navIcon('i-trash')} حذف‌شونده</div><div class="val">${fa(removeCount)}</div></div>
   `;
 
   const stageSel = document.getElementById("msfStage");

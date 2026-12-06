@@ -14,6 +14,8 @@
   .date-box:hover{ border-color:var(--brass); background:var(--brass-bg); color:var(--brass-ink); }
   .date-box:focus-visible{ outline:2px solid var(--brass); outline-offset:1px; }
   .date-box .cal-ic{ font-size:11.5px; flex:0 0 auto; line-height:1; }
+  /* آیکنِ برداری جای شکلک — اندازه‌اش از font-size نمی‌آید. */
+  .date-box .cal-ic svg{ width:13px; height:13px; display:block; }
   .date-box .dv{ font-weight:700; }
   /* بی‌مهلت: خط‌چین و کم‌رنگ، تا از یک روزِ ثبت‌شده فرق کند */
   .date-box.empty{ color:var(--ink-faint); border-style:dashed; }

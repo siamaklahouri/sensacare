@@ -106,14 +106,17 @@ var PING = (function () {
     if (!t.n) { el.innerHTML = ''; return; }
     var card = function (tone, ic, lbl, val) {
       return '<div class="stat ' + tone + '" data-ic="' + ic + '">' +
-             '<div class="lbl">' + ic + ' ' + lbl + '</div>' +
+             '<div class="lbl"><svg class="st-ic ic-' + ic + '" aria-hidden="true">' +
+             '<use href="#i-' + ic + '"></use></svg> ' + lbl + '</div>' +
              '<div class="val">' + val + '</div></div>';
     };
+    /* «زنده» و «خاموش» واقعاً وضعیت‌اند، پس رنگشان می‌ماند — ولی
+       وقتی هیچ دستگاهی خاموش نیست، کارتِ صفر هم قرمز بود. */
     el.innerHTML =
-      card('blue', '📡', 'همهٔ نشانی‌ها', fa(t.n)) +
-      card('green', '🟢', 'زنده', fa(t.up)) +
-      card('red', '🔴', 'خاموش', fa(t.down)) +
-      card('teal', '⚡', 'میانگین پاسخ',
+      card('plain', 'wifi', 'همهٔ نشانی‌ها', fa(t.n)) +
+      card(t.up ? 'green' : 'plain', 'done', 'زنده', fa(t.up)) +
+      card(t.down ? 'red' : 'plain', 'plug', 'خاموش', fa(t.down)) +
+      card('plain', 'pulse', 'میانگین پاسخ',
         t.up ? fa(t.avg) + '<span class="pg-unit">ms</span>' : '—');
   }
 
@@ -211,7 +214,7 @@ var PING = (function () {
     }).join('');
 
     body.innerHTML = (html || '<tr class="tbl-empty"><td colspan="9">' +
-      '<span class="te-ic"><svg class="st-ic" aria-hidden="true"><use href="#i-wifi"></use></svg></span>' +
+      '<span class="te-ic"><svg class="st-ic ic-wifi" aria-hidden="true"><use href="#i-wifi"></use></svg></span>' +
       '<div class="te-h">هنوز نشانی‌ای ثبت نشده</div>' +
       '<div class="te-p">با فرمِ پایین یک دستگاه اضافه کنید.</div>' +
       '</td></tr>');

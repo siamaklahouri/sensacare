@@ -10,10 +10,14 @@
   .lg-find:focus-visible{ outline:2px solid var(--brass); outline-offset:1px; }
   .lg-count{ font-size:11.5px; color:var(--ink-faint); white-space:nowrap; }
 
+  /* کادرِ «حواست باشد». پیش از این رنگِ برندِ کارتابل را می‌گرفت، و
+     در حالتِ شب آن رنگ سبزِ تیره می‌شود — یعنی جمله‌ای که می‌گوید
+     «رمزها را این‌جا نگذار» در قابِ «همه‌چیز خوب است» می‌نشست.
+     کهربایی همان چیزی را می‌گوید که متن می‌گوید، در هر دو حالت. */
   .lg-warn{
     margin:0 0 14px; font-size:11.5px; line-height:1.95; color:var(--ink-soft);
-    border-inline-start:3px solid var(--brass); padding:8px 12px;
-    background:var(--brass-bg); border-radius:0 10px 10px 0;
+    border-inline-start:3px solid var(--amber); padding:8px 12px;
+    background:var(--amber-bg); border-radius:0 10px 10px 0;
   }
 
   /* جدول به اندازهٔ محتوایش باز می‌شود و از قابِ صفحه که بزند بیرون،

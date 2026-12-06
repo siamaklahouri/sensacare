@@ -199,7 +199,8 @@ window.STUDY = (function () {
      این شکلکِ سیستمی داشتند و کنارِ نوارِ برداری وصله به نظر می‌آمدند
      — یک صفحه و دو زبانِ تصویری. */
   function I(id) {
-    return '<svg class="st-ic" aria-hidden="true"><use href="#' + id + '"></use></svg>';
+    return '<svg class="st-ic ic-' + id.slice(2) + '" aria-hidden="true">' +
+           '<use href="#' + id + '"></use></svg>';
   }
 
   function statHtml(s) {
@@ -285,7 +286,7 @@ window.STUDY = (function () {
 
     if (!rows.length)
       body = '<tr class="tbl-empty"><td colspan="' + (DAYS.length + 2) + '">' +
-        '<span class="te-ic"><svg class="st-ic" aria-hidden="true"><use href="#i-study"></use></svg></span>' +
+        '<span class="te-ic"><svg class="st-ic ic-study" aria-hidden="true"><use href="#i-study"></use></svg></span>' +
         '<div class="te-h">هنوز بازهٔ ساعتی‌ای ساخته نشده</div>' +
         '<div class="te-p">با «＋ بازهٔ ساعتی» یکی بسازید، یا «⬇ برنامهٔ نمونه» را بزنید ' +
         'تا پنج بازهٔ معمول بیاید و فقط درس‌هایش را بنویسید.</div></td></tr>';
@@ -319,7 +320,7 @@ window.STUDY = (function () {
           sub: byDay[busy] ? hrs(byDay[busy]) : 'هنوز چیزی چیده نشده' }
       ]) +
       '<div class="panel">' +
-        '<h3><svg class="h-ic" aria-hidden="true"><use href="#i-study"></use></svg> هفتهٔ ' + escapeHtml(title) + '</h3>' +
+        '<h3><svg class="h-ic ic-study" aria-hidden="true"><use href="#i-study"></use></svg> هفتهٔ ' + escapeHtml(title) + '</h3>' +
         '<div class="tbl-wrap"><table class="st-tab"><thead>' + head + '</thead>' +
           '<tbody>' + body + '</tbody></table></div>' +
         '<div class="st-bar addrow">' +
@@ -365,7 +366,7 @@ window.STUDY = (function () {
     }).join('');
 
     if (!list.length)
-      rows = '<tr class="tbl-empty"><td colspan="5"><span class="te-ic"><svg class="st-ic" aria-hidden="true"><use href="#i-cal"></use></svg></span>' +
+      rows = '<tr class="tbl-empty"><td colspan="5"><span class="te-ic"><svg class="st-ic ic-cal" aria-hidden="true"><use href="#i-cal"></use></svg></span>' +
         '<div class="te-h">' + (slots().length
           ? 'برای این روز درسی چیده نشده'
           : 'هنوز برنامهٔ هفتگی ساخته نشده') + '</div>' +
@@ -395,7 +396,7 @@ window.STUDY = (function () {
             : (did >= plan ? 'تمامِ برنامهٔ امروز خوانده شد' : 'مانده: ' + hrs(plan - did)) }
       ]) +
       '<div class="panel">' +
-        '<h3><svg class="h-ic" aria-hidden="true"><use href="#i-cal"></use></svg> جلسه‌های ' + escapeHtml(wd >= 0 ? DAYS[wd] : '') + ' ' + escapeHtml(k) + '</h3>' +
+        '<h3><svg class="h-ic ic-cal" aria-hidden="true"><use href="#i-cal"></use></svg> جلسه‌های ' + escapeHtml(wd >= 0 ? DAYS[wd] : '') + ' ' + escapeHtml(k) + '</h3>' +
         '<div class="tbl-wrap"><table class="st-tab"><thead><tr>' +
           '<th style="min-width:118px;">ساعت</th><th style="min-width:150px;">درس</th>' +
           '<th>یادداشتِ همین روز</th><th style="min-width:110px;">انجام</th>' +
@@ -462,7 +463,7 @@ window.STUDY = (function () {
         '<td>' + hrs(o.p) + '</td><td>' + hrs(o.d) + '</td>' +
         '<td class="st-pct"><span class="st-pbar"><i style="width:' + pct + '%"></i></span>' +
           '<b>' + fa(pct) + '٪</b></td></tr>';
-    }).join('') || '<tr class="tbl-empty"><td colspan="5"><span class="te-ic"><svg class="st-ic" aria-hidden="true"><use href="#i-report"></use></svg></span>' +
+    }).join('') || '<tr class="tbl-empty"><td colspan="5"><span class="te-ic"><svg class="st-ic ic-report" aria-hidden="true"><use href="#i-report"></use></svg></span>' +
       '<div class="te-h">این ماه هنوز چیزی ثبت نشده</div>' +
       '<div class="te-p">برنامهٔ هفتگی که چیده شود، این‌جا خودش پر می‌شود.</div></td></tr>';
 
@@ -483,7 +484,7 @@ window.STUDY = (function () {
           tone: best ? 4 : 'clear', sub: best ? hrs(best) : 'هنوز چیزی خوانده نشده' }
       ]) +
       '<div class="panel">' +
-        '<h3><svg class="h-ic" aria-hidden="true"><use href="#i-cal"></use></svg> روزهای ' + JM[mv.jm - 1] + '</h3>' +
+        '<h3><svg class="h-ic ic-cal" aria-hidden="true"><use href="#i-cal"></use></svg> روزهای ' + JM[mv.jm - 1] + '</h3>' +
         '<div class="st-grid">' + grid + '</div>' +
         '<div class="st-legend">' +
           '<span><i class="is-full"></i> کامل</span>' +
@@ -494,7 +495,7 @@ window.STUDY = (function () {
         '</div>' +
       '</div>' +
       '<div class="panel">' +
-        '<h3><svg class="h-ic" aria-hidden="true"><use href="#i-study"></use></svg> درس‌های این ماه</h3>' +
+        '<h3><svg class="h-ic ic-study" aria-hidden="true"><use href="#i-study"></use></svg> درس‌های این ماه</h3>' +
         '<div class="tbl-wrap"><table class="st-tab"><thead><tr>' +
           '<th style="min-width:26px;">#</th><th style="min-width:150px;">درس</th>' +
           '<th style="min-width:130px;">ساعتِ برنامه</th><th style="min-width:130px;">خوانده‌شده</th>' +

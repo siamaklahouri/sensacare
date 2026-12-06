@@ -145,7 +145,7 @@ window.RUNBOOK = (function () {
       (adding ? '<div class="rb-card is-edit">' + form(null, -1) + '</div>' : '') +
       (list.length
         ? list.map(function (x) { return card(x.r, x.i); }).join('')
-        : (adding ? '' : '<div class="rb-empty-box"><span class="te-ic"><svg class="st-ic" aria-hidden="true"><use href="#i-book"></use></svg></span>' +
+        : (adding ? '' : '<div class="rb-empty-box"><span class="te-ic"><svg class="st-ic ic-book" aria-hidden="true"><use href="#i-book"></use></svg></span>' +
             '<div class="te-h">' + (all.length ? 'با این جست‌وجو چیزی پیدا نشد' : 'هنوز دستورالعملی ثبت نشده') + '</div>' +
             '<div class="te-p">' + (all.length ? 'عبارتِ دیگری را امتحان کنید.'
               : 'با «＋ دستورالعملِ تازه» اولینش را بنویسید — مثلاً بازگرداندنِ بکاپ.') + '</div></div>'));

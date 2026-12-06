@@ -17,7 +17,7 @@
 
   <div class="panel">
     <div class="vm-head">
-      <h3><svg class="h-ic" aria-hidden="true"><use href="#i-shield"></use></svg> جاب‌های بکاپ</h3>
+      <h3><svg class="h-ic ic-shield" aria-hidden="true"><use href="#i-shield"></use></svg> جاب‌های بکاپ</h3>
       <span class="save-hint" id="veeamWhen"></span>
     </div>
     <div id="veeamWarn" class="veeam-warn" hidden></div>
@@ -41,7 +41,7 @@
 
   <div class="panel" id="veeamRepoPanel" hidden>
     <div class="vm-head">
-      <h3><svg class="h-ic" aria-hidden="true"><use href="#i-server"></use></svg> مخزن‌های بکاپ</h3>
+      <h3><svg class="h-ic ic-server" aria-hidden="true"><use href="#i-server"></use></svg> مخزن‌های بکاپ</h3>
       <span class="save-hint" id="veeamRepoHint"></span>
     </div>
     <div class="tbl-wrap">
@@ -77,7 +77,7 @@
 
   <div class="panel" id="veeamSessPanel" hidden>
     <div class="vm-head">
-      <h3><svg class="h-ic" aria-hidden="true"><use href="#i-clock"></use></svg> اجراهای اخیر</h3>
+      <h3><svg class="h-ic ic-clock" aria-hidden="true"><use href="#i-clock"></use></svg> اجراهای اخیر</h3>
       <span class="save-hint" id="veeamSessHint"></span>
     </div>
     <div class="tbl-wrap">

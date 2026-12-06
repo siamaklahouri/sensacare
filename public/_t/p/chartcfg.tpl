@@ -103,7 +103,7 @@ function renderCustomCharts() {
 
   wrap.innerHTML = list.map(c =>
     '<div class="panel accent-blue">' +
-      '<h3><svg class="h-ic" aria-hidden="true"><use href="#i-report"></use></svg> ' + escapeHtml(customChartTitle(c)) + '</h3>' +
+      '<h3><svg class="h-ic ic-report" aria-hidden="true"><use href="#i-report"></use></svg> ' + escapeHtml(customChartTitle(c)) + '</h3>' +
       '<div class="chart-box"><canvas id="chartCustom-' + escapeHtml(c.id) + '"></canvas></div>' +
     '</div>').join("");
 
