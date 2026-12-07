@@ -57,7 +57,9 @@
   .c2-blank:hover{ background:var(--paper); }
   .c2-top{ display:flex; align-items:center; justify-content:space-between; gap:4px; }
   .c2-num{ font-weight:800; font-size:14px; color:var(--ink); }
-  .c2-note{ font-size:10.5px; opacity:.85; }
+  .c2-note{ font-size:10.5px; opacity:.85; display:inline-flex; align-items:center; }
+  /* نشانهٔ برداری جای شکلک؛ اندازه‌اش دیگر از font-size نمی‌آید. */
+  .c2-note svg{ width:12px; height:12px; }
   /* تعطیلی: نشانه، نه رنگِ پر.
      پیش از این کلِ خانه با «red-bg» شسته می‌شد. در یک ماهِ معمولی
      ستونِ جمعه و چند روزِ دیگر یعنی یک‌پنجمِ تقویم صورتی — و چشم

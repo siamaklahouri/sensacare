@@ -1,25 +1,25 @@
 /* ==================== مناسبت‌های تقویم ====================
-   تقویم تا حالا یک «یادداشتِ این روز» داشت: یک کادرِ متن که فقط
-   وقتی دیده می‌شد که خودت می‌رفتی سراغِ همان روز. برای «فلان‌کس
-   تولدش است» به‌درد نمی‌خورد — چیزی که باید یادت بیندازد، نباید
-   منتظرِ بماند تا تو بروی سراغش.
+   تقویم تا حالا یک «یادداشتِ این روز» داشت: کادری که فقط وقتی دیده
+   می‌شد که خودت می‌رفتی سراغِ همان روز. برای «فلان‌کس تولدش است»
+   به‌درد نمی‌خورد — چیزی که باید یادت بیندازد نباید منتظر بماند تا
+   تو بروی سراغش.
 
-   پس مناسبت جدا از یادداشت است و سه چیزِ بیشتر دارد:
+   مناسبت نام دارد، می‌تواند هر سال تکرار شود، ساعت دارد، و می‌گوید
+   چند روز قبل خبر بدهد — بیش از یکی هم می‌شود: دو روز قبل که کادو
+   بخری، و خودِ روز که تبریک بگویی.
 
-   یک) نام دارد. «تولدِ سارا» یک چیز است، و متنِ آزادِ آن روز چیزِ
-   دیگر. نام روی خانهٔ تقویم هم می‌نشیند.
+   و دو چیز که بارِ اول نداشت و بدونشان نصفه بود:
 
-   دو) می‌تواند هر سال تکرار شود. تولد و سالگرد ذاتاً سالانه‌اند و
-   کسی نباید هر سال از نو بنویسدشان. تکرارِ سالانه یعنی روز و ماه
-   می‌مانَد و سال از امروز گرفته می‌شود.
+   یک) خبر از راهِ همان صفی می‌رود که مهلتِ چک‌لیست می‌رود (remind)،
+   پس با برنامهٔ بسته هم می‌آید. یادآوری که فقط وقتی بیاید که خودت
+   برنامه را باز کرده‌ای، یادآور نیست.
 
-   سه) خودش جلو می‌آید. برای هر مناسبت می‌شود گفت چند روز قبل خبر
-   بدهد — همان روز، یک روز قبل، دو روز، سه روز، یک هفته — و بیش از
-   یکی هم می‌شود: دو روز قبل که کادو بخری، و خودِ روز که تبریک
-   بگویی. پاپ‌آپ وسطِ صفحه می‌آید، مثلِ بقیهٔ یادآورها.
+   دو) پاپ‌آپ یکی است. کارتابل از قبل یک مودالِ یادآور داشت؛ اگر
+   این یکی مودالِ خودش را می‌ساخت، یک مهلتِ چک‌لیست و یک تولد در یک
+   دقیقه دو کادر روی هم می‌شدند. حالا هر دو از یک صف می‌آیند.
 
-   «دیده شد» در خودِ state می‌نشیند نه در مرورگر: یادآوری که روی
-   لپ‌تاپ دیدی، نباید فردا روی گوشی دوباره بیاید. */
+   «دیده شد» در خودِ state می‌نشیند نه در مرورگر: یادآوری‌ای که روی
+   لپ‌تاپ دیدی نباید فردا روی گوشی دوباره بیاید. */
 (function () {
   "use strict";
 
@@ -31,7 +31,8 @@
     { v: 7, t: "۱ هفته قبل" }
   ];
   var DAY = 86400000;
-  var shown = false;
+  var DEF_H = "09:00";
+  var started = false;
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (m) {
@@ -41,6 +42,11 @@
   function faN(n) { try { return fa(String(n)); } catch (e) { return String(n); } }
   function dp() { return window.DatePick || null; }
   function st() { try { return state || null; } catch (e) { return null; } }
+  function MONTH(jm) {
+    var M = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
+             "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
+    return M[(jm || 1) - 1] || "";
+  }
 
   function list() {
     var s = st();
@@ -69,23 +75,32 @@
     var t = d && d.today ? d.today() : null;
     return t ? { jy: t.jy, jm: t.jm, jd: t.jd } : null;
   }
-  function ms(jy, jm, jd) {
+  function ms(jy, jm, jd, hh, mi) {
     var d = dp();
     if (!d || !d.toG) return 0;
     var g = d.toG(jy, jm, jd);
     if (!g || !g.gy) return 0;
-    return new Date(g.gy, g.gm - 1, g.gd, 0, 0, 0, 0).getTime();
+    return new Date(g.gy, g.gm - 1, g.gd, hh || 0, mi || 0, 0, 0).getTime();
   }
-  /* روزِ ۳۱ اسفند در سالِ غیرکبیسه نیست؛ همان ۳۰ گرفته می‌شود تا
+  /* ۳۱ اسفند در سالِ غیرکبیسه نیست؛ همان آخرین روز گرفته می‌شود تا
      مناسبت گم نشود. */
   function clampDay(jy, jm, jd) {
     var d = dp();
     var n = (d && d.monthLen) ? d.monthLen(jy, jm) : 31;
     return Math.min(jd, n || 31);
   }
+  function hourOf(ev) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(toEn(ev && ev.h) || "");
+    if (!m) return { h: 9, m: 0 };
+    return { h: Math.min(23, +m[1]), m: Math.min(59, +m[2]) };
+  }
+  function toEn(s) {
+    return String(s == null ? "" : s).replace(/[۰-۹]/g, function (c) {
+      return String("۰۱۲۳۴۵۶۷۸۹".indexOf(c));
+    });
+  }
 
-  /* نزدیک‌ترین رخدادِ پیشِ رو. برای مناسبتِ سالانه، امسال — و اگر
-     امسالش گذشته باشد، سالِ بعد. */
+  /* نزدیک‌ترین رخدادِ پیشِ رو. سالانه: امسال، و اگر گذشته، سالِ بعد. */
   function nextOcc(ev) {
     var p = parts(ev.d);
     if (!p.jy) return null;
@@ -98,7 +113,6 @@
     return { jy: ny, jm: p.jm, jd: clampDay(ny, p.jm, p.jd) };
   }
 
-  /* مناسبت‌های یک روزِ مشخص. سالانه‌ها با روز و ماه می‌خوانند. */
   function onDay(k) {
     var p = parts(k);
     return list().filter(function (e) {
@@ -109,8 +123,16 @@
   }
 
   function aheadOf(ev) {
-    var a = Array.isArray(ev.a) ? ev.a.filter(function (x) { return AHEAD.some(function (o) { return o.v === +x; }); }) : [];
-    return a.length ? a.map(Number).sort(function (x, y) { return y - x; }) : [0];
+    var a = Array.isArray(ev.a)
+      ? ev.a.map(Number).filter(function (x) { return AHEAD.some(function (o) { return o.v === x; }); })
+      : [];
+    return a.length ? a.sort(function (x, y) { return y - x; }) : [0];
+  }
+  function aheadWords(ev) {
+    return aheadOf(ev).map(function (a) {
+      var o = AHEAD.filter(function (x) { return x.v === a; })[0];
+      return o ? o.t : "";
+    }).filter(Boolean).join("، ");
   }
 
   /* ---------- یادآورهایی که امروز باید بیایند ---------- */
@@ -131,25 +153,48 @@
     return out;
   }
 
+  /* مناسبت‌های پیشِ‌رو — «چه چیزی در راه است» بی‌آن‌که ماه‌به‌ماه
+     بگردی. */
+  function upcoming(days) {
+    var t = todayJ();
+    if (!t) return [];
+    var now = ms(t.jy, t.jm, t.jd);
+    var cap = days == null ? 60 : days;
+    return list().map(function (ev) {
+      var o = nextOcc(ev);
+      if (!o) return null;
+      return { ev: ev, occ: o, left: Math.round((ms(o.jy, o.jm, o.jd) - now) / DAY) };
+    }).filter(function (x) { return x && x.left >= 0 && x.left <= cap; })
+      .sort(function (a, b) { return a.left - b.left; });
+  }
+
   function whenWord(left) {
     if (left <= 0) return "امروز";
     if (left === 1) return "فردا";
     return faN(left) + " روز دیگر";
   }
+  function dateWord(o, ev) {
+    return faN(o.jd) + " " + MONTH(o.jm) + " " + faN(o.jy) +
+      (ev && ev.y ? " · هر سال" : "") +
+      (ev && ev.h ? " · ساعتِ " + faN(ev.h) : "");
+  }
 
-  /* ---------- پاپ‌آپِ وسطِ صفحه ---------- */
-  var ov = null;
-  function popup() {
+  /* ==================== مودالِ مشترک ====================
+     یک عنصر، دو نام: «reminder-modal-overlay» را کارتابلِ فنی از
+     قبل می‌شناخت و «ce-ov» مالِ این‌جاست. اگر دو عنصر می‌ساختیم،
+     دو کادر روی هم می‌نشست. */
+  var ov = null, q = [];
+  function build() {
     if (ov) return ov;
     ov = document.createElement("div");
-    ov.className = "ce-ov";
+    ov.className = "reminder-modal-overlay ce-ov";
     ov.innerHTML =
-      '<div class="ce-pop" role="dialog" aria-modal="true" aria-labelledby="ceTtl">' +
-        '<svg class="ce-ic" aria-hidden="true"><use href="#i-cal"></use></svg>' +
+      '<div class="reminder-modal ce-pop" role="dialog" aria-modal="true" aria-labelledby="ceTtl">' +
+        '<svg class="ce-ic" aria-hidden="true"><use href="#i-bell"></use></svg>' +
         '<div class="ce-ttl" id="ceTtl"></div>' +
         '<div class="ce-body"></div>' +
-        '<button type="button" class="btn btn-brass ce-ok">متوجه شدم</button>' +
-      '</div>';
+        '<button type="button" class="btn btn-brass rm-ok ce-ok">متوجه شدم</button>' +
+      "</div>";
     document.body.appendChild(ov);
     ov.querySelector(".ce-ok").addEventListener("click", close);
     ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
@@ -160,51 +205,53 @@
   }
   function close() {
     if (ov) ov.classList.remove("open");
-    try { document.documentElement.classList.remove("ce-lock"); } catch (e) { }
+    setTimeout(next, 320);
   }
-  function show(rows) {
-    if (!rows.length) return;
-    var p = popup();
-    p.querySelector(".ce-ttl").textContent =
-      rows.length === 1 ? "یادآوریِ تقویم" : "یادآوریِ تقویم (" + faN(rows.length) + " مورد)";
-    p.querySelector(".ce-body").innerHTML = rows.map(function (r) {
-      var o = r.occ;
-      return '<div class="ce-row">' +
-        '<div class="ce-r1"><b>' + esc(r.ev.t) + '</b>' +
-          '<span class="ce-when">' + esc(whenWord(r.left)) + '</span></div>' +
-        '<div class="ce-r2">' + faN(o.jd) + " " + MONTH(o.jm) + " " + faN(o.jy) +
-          (r.ev.y ? " · هر سال" : "") + '</div>' +
-        (r.ev.n ? '<div class="ce-r3">' + esc(r.ev.n) + "</div>" : "") +
-        "</div>";
-    }).join("");
+  function next() {
+    if (ov && ov.classList.contains("open")) return;
+    if (!q.length) return;
+    var it = q.shift();
+    var p = build();
+    p.querySelector(".ce-ic use").setAttribute("href", "#" + (it.icon || "i-bell"));
+    p.querySelector(".ce-ttl").textContent = it.title || "";
+    p.querySelector(".ce-body").innerHTML = it.html ||
+      ('<div class="ce-plain">' + esc(it.msg || "") + "</div>");
     p.classList.add("open");
     try { p.querySelector(".ce-ok").focus(); } catch (e) { }
+    try { if (typeof playReminderSound === "function") playReminderSound(); } catch (e) { }
+  }
+  function push(it) { q.push(it); next(); }
+  window.KBMODAL = { push: push, close: close };
+
+  function showEvents(rows) {
+    if (!rows.length) return;
+    push({
+      icon: "i-cal",
+      title: rows.length === 1 ? "یادآوریِ تقویم"
+                               : "یادآوریِ تقویم (" + faN(rows.length) + " مورد)",
+      html: rows.map(function (r) {
+        return '<div class="ce-row">' +
+          '<div class="ce-r1"><b>' + esc(r.ev.t) + "</b>" +
+            '<span class="ce-when">' + esc(whenWord(r.left)) + "</span></div>" +
+          '<div class="ce-r2">' + esc(dateWord(r.occ, r.ev)) + "</div>" +
+          (r.ev.n ? '<div class="ce-r3">' + esc(r.ev.n) + "</div>" : "") +
+          "</div>";
+      }).join("")
+    });
   }
 
-  function MONTH(jm) {
-    var M = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
-             "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
-    return M[(jm || 1) - 1] || "";
-  }
-
-  /* ---------- پویش ----------
-     آن‌چه یک بار دیده شد، دوباره نمی‌آید. کلیدها سالِ رخداد را در
-     خود دارند، پس تولدِ امسال و پارسال با هم قاتی نمی‌شوند. */
+  /* ---------- پویش ---------- */
   function scan(force) {
-    var s = st();
-    if (!s) return;
+    if (!st()) return;
     var sn = seen();
     var rows = due().filter(function (r) { return force || !sn[r.key]; });
     if (!rows.length) return;
     rows.forEach(function (r) { sn[r.key] = 1; });
     prune();
     save();
-    show(rows);
+    showEvents(rows);
     try { if (window.BELL) BELL.refresh(); } catch (e) { }
   }
-
-  /* کلیدهای سال‌های گذشته بی‌مصرف‌اند و فقط فایلِ ذخیره را بزرگ
-     می‌کنند. */
   function prune() {
     var t = todayJ();
     if (!t) return;
@@ -219,61 +266,95 @@
   function cellMark(jy, jm, jd, long) {
     var l = onDay(keyOf(jy, jm, jd));
     if (!l.length) return "";
-    return '<div class="c2-evts">' + l.slice(0, long ? 4 : 2).map(function (e) {
+    var cap = long ? 4 : 2;
+    return '<div class="c2-evts">' + l.slice(0, cap).map(function (e) {
       return '<span class="c2-evt' + (e.y ? " yr" : "") + '" title="' + esc(e.t) + '">' +
         esc(e.t) + "</span>";
     }).join("") +
-    (l.length > (long ? 4 : 2) ? '<span class="c2-more">' + faN(l.length - (long ? 4 : 2)) + " مورد دیگر</span>" : "") +
+    (l.length > cap ? '<span class="c2-more">' + faN(l.length - cap) + " مورد دیگر</span>" : "") +
     "</div>";
   }
   function hasOn(jy, jm, jd) { return onDay(keyOf(jy, jm, jd)).length > 0; }
 
-  /* ---------- ویرایشگرِ روز ---------- */
-  var draft = { a: [1, 0] };
+  /* ---------- ویرایشگر ---------- */
+  var draft = null;
+  function blank(k) { return { id: "", d: k, t: "", n: "", y: 0, a: [1, 0], h: DEF_H }; }
 
   function chips(sel) {
     return AHEAD.map(function (o) {
-      return '<button type="button" class="ce-chip' + (sel.indexOf(o.v) >= 0 ? " on" : "") +
-        '" data-ce-ahead="' + o.v + '" aria-pressed="' + (sel.indexOf(o.v) >= 0) + '">' +
-        o.t + "</button>";
+      var on = sel.indexOf(o.v) >= 0;
+      return '<button type="button" class="ce-chip' + (on ? " on" : "") +
+        '" data-ce-ahead="' + o.v + '" aria-pressed="' + on + '">' + o.t + "</button>";
     }).join("");
   }
 
   function mount(k) {
     var box = document.getElementById("calEvtBox");
     if (!box) return;
+    if (!draft || draft.d !== k) draft = blank(k);
+    var editing = !!draft.id;
     var l = onDay(k);
+    var up = upcoming(60).filter(function (x) { return x.left > 0; }).slice(0, 6);
+
     box.innerHTML =
       '<div class="ce-head">مناسبت‌های این روز</div>' +
       '<div class="ce-list">' + (l.length ? l.map(function (e) {
-        return '<div class="ce-item" data-ce-id="' + esc(e.id) + '">' +
+        return '<div class="ce-item' + (e.id === draft.id ? " on" : "") + '">' +
           '<div class="ce-i1"><b>' + esc(e.t) + "</b>" +
             (e.y ? '<span class="ce-badge">هر سال</span>' : "") +
-            '<span class="ce-ah">' + aheadOf(e).map(function (a) {
-              var o = AHEAD.filter(function (x) { return x.v === a; })[0];
-              return o ? o.t : "";
-            }).filter(Boolean).join("، ") + "</span>" +
-            '<button type="button" class="ce-del" data-ce-del="' + esc(e.id) +
-              '" title="حذفِ این مناسبت" aria-label="حذفِ این مناسبت">' +
-              '<svg class="st-ic ic-trash" aria-hidden="true"><use href="#i-trash"></use></svg></button>' +
+            '<span class="ce-ah">' + esc(aheadWords(e)) +
+              (e.h ? " · " + faN(e.h) : "") + "</span>" +
+            '<span class="ce-btns">' +
+              '<button type="button" class="ce-ed" data-ce-edit="' + esc(e.id) +
+                '" title="ویرایشِ این مناسبت" aria-label="ویرایشِ این مناسبت">' +
+                '<svg class="st-ic ic-file" aria-hidden="true"><use href="#i-file"></use></svg></button>' +
+              '<button type="button" class="ce-del" data-ce-del="' + esc(e.id) +
+                '" title="حذفِ این مناسبت" aria-label="حذفِ این مناسبت">' +
+                '<svg class="st-ic ic-trash" aria-hidden="true"><use href="#i-trash"></use></svg></button>' +
+            "</span>" +
           "</div>" +
           (e.n ? '<div class="ce-i2">' + esc(e.n) + "</div>" : "") +
           "</div>";
       }).join("") : '<div class="c2-empty">مناسبتی برای این روز ثبت نشده.</div>') + "</div>" +
-      '<div class="ce-add">' +
+
+      '<div class="ce-add' + (editing ? " edit" : "") + '">' +
+        (editing ? '<div class="ce-editing">در حالِ ویرایش</div>' : "") +
         '<input type="text" id="ceTitle" class="ce-in" placeholder="مثلاً: تولدِ سارا" maxlength="80"' +
+          ' value="' + esc(draft.t) + '"' +
           ' autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">' +
         '<input type="text" id="ceNote" class="ce-in" placeholder="یادداشت (اختیاری)" maxlength="160"' +
+          ' value="' + esc(draft.n) + '"' +
           ' autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">' +
+        '<div class="ce-two">' +
+          '<label class="ce-fl">تاریخ' +
+            '<input type="text" id="ceDate" class="ce-in" data-date value="' + esc(draft.d) + '"' +
+              ' autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other"></label>' +
+          '<label class="ce-fl">ساعتِ خبر' +
+            '<input type="text" id="ceHour" class="ce-in" data-time value="' + esc(draft.h || DEF_H) + '"' +
+              ' autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other"></label>' +
+        "</div>" +
         '<label class="ce-yr"><input type="checkbox" id="ceYear"' + (draft.y ? " checked" : "") +
-          '> هر سال تکرار شود</label>' +
+          "> هر سال تکرار شود</label>" +
         '<div class="ce-ahl">کِی خبر بدهد؟</div>' +
         '<div class="ce-chips" id="ceChips">' + chips(draft.a) + "</div>" +
-        '<button type="button" class="btn btn-brass ce-save" id="ceAdd">+ افزودنِ مناسبت</button>' +
-      "</div>";
+        '<div class="ce-acts">' +
+          '<button type="button" class="btn btn-brass ce-save" id="ceAdd">' +
+            (editing ? "ذخیرهٔ تغییر" : "+ افزودنِ مناسبت") + "</button>" +
+          (editing ? '<button type="button" class="btn ce-cancel" id="ceCancel">انصراف</button>' : "") +
+        "</div>" +
+      "</div>" +
 
-    /* چیپ‌ها بعد از هر کلیک از نو کشیده می‌شوند، پس گوش‌دادن هم
-       باید از نو بسته شود. یک تابع، نه دو نسخهٔ هم‌شکل. */
+      (up.length ? '<div class="ce-up"><div class="ce-head">در راه</div>' +
+        up.map(function (x) {
+          return '<button type="button" class="ce-uprow" data-ce-go="' +
+            esc(keyOf(x.occ.jy, x.occ.jm, x.occ.jd)) + '">' +
+            '<span class="ce-upn">' + esc(x.ev.t) + "</span>" +
+            '<span class="ce-upd">' + esc(faN(x.occ.jd) + " " + MONTH(x.occ.jm)) + "</span>" +
+            '<span class="ce-when">' + esc(whenWord(x.left)) + "</span></button>";
+        }).join("") + "</div>" : "");
+
+    try { if (window.datePickScan) datePickScan(box); } catch (e) { }
+
     function bindChips() {
       box.querySelectorAll("[data-ce-ahead]").forEach(function (b) {
         b.addEventListener("click", function () {
@@ -293,21 +374,46 @@
     var yr = document.getElementById("ceYear");
     if (yr) yr.addEventListener("change", function () { draft.y = yr.checked ? 1 : 0; });
 
-    var addB = document.getElementById("ceAdd");
-    if (addB) addB.addEventListener("click", function () {
+    var add = document.getElementById("ceAdd");
+    if (add) add.addEventListener("click", function () {
       var ti = document.getElementById("ceTitle");
-      var no = document.getElementById("ceNote");
       var t = (ti.value || "").trim();
       if (!t) { ti.focus(); return; }
-      list().push({
-        id: "e" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        d: k, t: t, n: (no.value || "").trim(),
-        y: draft.y ? 1 : 0, a: draft.a.slice()
-      });
+      var dv = (document.getElementById("ceDate").value || "").trim();
+      var hv = (document.getElementById("ceHour").value || "").trim();
+      var p = parts(toEn(dv));
+      var when = (p.jy && p.jm && p.jd) ? keyOf(p.jy, p.jm, clampDay(p.jy, p.jm, p.jd)) : k;
+      var row = {
+        t: t, n: (document.getElementById("ceNote").value || "").trim(),
+        d: when, y: draft.y ? 1 : 0, a: draft.a.slice(),
+        h: /^\d{1,2}:\d{2}$/.test(toEn(hv)) ? toEn(hv) : DEF_H
+      };
+      if (draft.id) {
+        var i = list().findIndex(function (x) { return x.id === draft.id; });
+        if (i >= 0) Object.assign(list()[i], row);
+      } else {
+        row.id = "e" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        list().push(row);
+      }
+      draft = blank(when);
       save();
-      try { if (window.CAL && CAL.render) CAL.render(); } catch (e) { }
-      mount(k);
+      try { if (window.CAL && CAL.show) { var q2 = parts(when); CAL.show(q2.jy, q2.jm, q2.jd); } } catch (e) { }
+      mount(when);
       try { if (window.BELL) BELL.refresh(); } catch (e) { }
+    });
+
+    var cancel = document.getElementById("ceCancel");
+    if (cancel) cancel.addEventListener("click", function () { draft = blank(k); mount(k); });
+
+    box.querySelectorAll("[data-ce-edit]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var e = list().filter(function (x) { return x.id === b.getAttribute("data-ce-edit"); })[0];
+        if (!e) return;
+        draft = { id: e.id, d: e.d, t: e.t, n: e.n || "", y: e.y ? 1 : 0,
+                  a: aheadOf(e).slice(), h: e.h || DEF_H };
+        mount(k);
+        try { document.getElementById("ceTitle").focus(); } catch (x) { }
+      });
     });
 
     box.querySelectorAll("[data-ce-del]").forEach(function (b) {
@@ -320,47 +426,74 @@
         var done = function () {
           var j = list().findIndex(function (x) { return x.id === id; });
           if (j >= 0) list().splice(j, 1);
+          if (draft && draft.id === id) draft = blank(k);
           save();
           try { if (window.CAL && CAL.render) CAL.render(); } catch (e) { }
           mount(k);
           try { if (window.BELL) BELL.refresh(); } catch (e) { }
         };
-        /* همان پرسشِ حذفی که بقیهٔ جدول‌ها دارند، اگر بود */
         if (typeof delRow === "function") {
           try { delRow(arr, i, row.t || "مناسبت", done); return; } catch (e) { }
         }
         done();
       });
     });
+
+    box.querySelectorAll("[data-ce-go]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var p = parts(b.getAttribute("data-ce-go"));
+        try { if (window.CAL && CAL.show) CAL.show(p.jy, p.jm, p.jd); } catch (e) { }
+      });
+    });
   }
 
   /* ---------- زنگوله ---------- */
   function bellRows(add) {
-    var t = todayJ();
-    if (!t) return;
-    var now = ms(t.jy, t.jm, t.jd);
+    upcoming(7).forEach(function (x) {
+      add(x.left <= 1 ? "warn" : "info", "📅", x.ev.t,
+        whenWord(x.left) + " · " + faN(x.occ.jd) + " " + MONTH(x.occ.jm),
+        "cale|" + x.ev.id + "|" + x.occ.jy + "|" + x.left,
+        function () { try { if (window.CAL && CAL.show) CAL.show(x.occ.jy, x.occ.jm, x.occ.jd); } catch (e) { } });
+    });
+  }
+
+  /* ---------- صفِ اعلانِ سرور ----------
+     remind این را صدا می‌زند تا مناسبت‌ها هم مثلِ مهلتِ چک‌لیست با
+     برنامهٔ بسته برسند. فقط شناسه و لحظه و متن؛ حسابِ شمسی همین‌جا
+     می‌ماند، چون DatePick این‌جاست. */
+  function pushQueue(now, cap) {
+    var out = [];
     list().forEach(function (ev) {
       var o = nextOcc(ev);
-      if (!o) return;
-      var left = Math.round((ms(o.jy, o.jm, o.jd) - now) / DAY);
-      if (left < 0 || left > 7) return;
-      add(left <= 1 ? "warn" : "info", "📅", ev.t,
-        whenWord(left) + " · " + faN(o.jd) + " " + MONTH(o.jm),
-        "cale|" + ev.id + "|" + o.jy + "|" + left,
-        function () { try { if (window.CAL && CAL.show) CAL.show(o.jy, o.jm, o.jd); } catch (e) { } });
+      if (!o || !ev.t) return;
+      var hm = hourOf(ev);
+      var at0 = ms(o.jy, o.jm, o.jd, hm.h, hm.m);
+      if (!at0) return;
+      aheadOf(ev).forEach(function (a) {
+        var at = at0 - a * DAY;
+        if (at <= now || at > cap) return;
+        out.push({
+          id: "ce|" + ev.id + "|" + o.jy + "|" + a,
+          at: at, tag: "cal-" + ev.id + "-d" + a,
+          title: "📅 " + String(ev.t).slice(0, 60),
+          body: whenWord(a) + " · " + faN(o.jd) + " " + MONTH(o.jm) +
+                (ev.n ? " — " + String(ev.n).slice(0, 70) : "")
+        });
+      });
     });
+    return out;
   }
 
   window.CALEVT = {
     onDay: onDay, cellMark: cellMark, hasOn: hasOn, mount: mount,
     due: due, scan: scan, list: list, nextOcc: nextOcc, aheadOf: aheadOf,
-    AHEAD: AHEAD
+    upcoming: upcoming, pushQueue: pushQueue, hourOf: hourOf, AHEAD: AHEAD
   };
 
   function start() {
     try { if (window.BELL) BELL.add(bellRows); } catch (e) { }
     /* بارِ اول کمی دیرتر: داده هنوز از سرور نیامده. */
-    setTimeout(function () { if (!shown) { shown = true; scan(); } }, 4000);
+    setTimeout(function () { if (!started) { started = true; scan(); } }, 4000);
     setInterval(function () { scan(); }, 60000);
   }
   if (document.readyState === "loading")

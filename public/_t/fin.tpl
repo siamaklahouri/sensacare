@@ -901,7 +901,7 @@ window.KARTABL_IDB      = "{{IDB}}";
         <span><span class="sw" style="border:2px solid var(--c2);"></span> امروز</span>
         <span><span class="sw" style="background:var(--brass-bg);border:1px solid var(--brass);"></span>
           مناسبت — روزِ کاری است، فقط اسم دارد</span>
-        <span>📝 یادداشت دارد</span>
+        <span><svg class="st-ic ic-file" aria-hidden="true"><use href="#i-file"></use></svg> یادداشت دارد</span>
         <span class="c2-exact">تاریخ‌ها از تقویمِ رسمیِ همین سال‌اند، نه حساب‌شده.
           اگر روزی را جور دیگری می‌خواهید، خودِ آن روز را تعطیل یا کاری کنید.</span>
         <span class="c2-approx"><b>*</b> تقویمِ رسمیِ این سال هنوز وارد نشده، پس تعطیلی‌های

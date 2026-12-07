@@ -398,7 +398,7 @@
         '"' : "") + '>' +
       '<div class="c2-top"><span class="c2-num">' + faN(jd) +
         (long ? ' <i>' + esc(WD[wdOf(jy, jm, jd)]) + "</i>" : "") + '</span>' +
-        (note ? '<span class="c2-note" title="یادداشت دارد">📝</span>' : "") + '</div>' +
+        (note ? '<span class="c2-note" title="یادداشت دارد"><svg class="st-ic ic-file" aria-hidden="true"><use href="#i-file"></use></svg></span>' : "") + '</div>' +
       (hol.name ? '<div class="c2-hol">' + esc(label(hol.name)) +
          (hol.approx ? "<i>*</i>" : "") + '</div>' : "") +
       (ev ? '<div class="c2-ev">' + esc(long ? ev : label(ev)) + '</div>' : "") +
@@ -514,7 +514,7 @@
             var has = top && top.querySelector(".c2-note");
             if (v.trim() && top && !has) {
               var s = document.createElement("span");
-              s.className = "c2-note"; s.textContent = "📝"; top.appendChild(s);
+              s.className = "c2-note"; s.innerHTML = '<svg class="st-ic ic-file" aria-hidden="true"><use href="#i-file"></use></svg>'; top.appendChild(s);
             } else if (!v.trim() && has) has.remove();
           }
         }, 700);

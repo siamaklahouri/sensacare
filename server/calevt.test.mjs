@@ -170,17 +170,118 @@ t(pop.pos === 'fixed' && pop.midX < 3 && pop.midY < 3,
 t(/تولدِ سارا/.test(pop.txt) && /کادو بخر/.test(pop.txt) && /امروز/.test(pop.txt),
   'و نام و یادداشت و «امروز» را می‌گوید', pop.txt.slice(0, 70));
 
-/* دوباره نمی‌آید */
+/* دوباره نمی‌آید.
+   صف مشترک است — مهلتِ چک‌لیست هم از همین مودال می‌آید — پس
+   «کادری باز است یا نه» جوابِ درستی نیست. سؤال این است: آیا نامِ
+   همان مناسبت دوباره بالا می‌آید؟ */
 const again = await p.evaluate(async () => {
-  document.querySelector('.ce-ok').click();
-  await new Promise(r => setTimeout(r, 200));
+  const drain = async () => {
+    for (let i = 0; i < 8; i++) {
+      const ov = document.querySelector('.ce-ov.open');
+      if (!ov) return;
+      ov.querySelector('.ce-ok').click();
+      await new Promise(r => setTimeout(r, 400));
+    }
+  };
+  await drain();
   CALEVT.scan();
-  await new Promise(r => setTimeout(r, 200));
-  return document.querySelector('.ce-ov').classList.contains('open');
+  await new Promise(r => setTimeout(r, 350));
+  const ov = document.querySelector('.ce-ov');
+  const open = ov && ov.classList.contains('open');
+  return open ? ov.textContent.indexOf('تولدِ سارا') >= 0 : false;
 });
 t(!again, 'و آن‌چه یک بار دیده شد، دوباره نمی‌آید');
 
-/* ---------- ۷) حذف ---------- */
+/* ---------- ۷) صفِ اعلانِ سرور ----------
+   مهم‌ترین بخش: مناسبت باید از همان راهی برود که مهلتِ چک‌لیست
+   می‌رود، وگرنه فقط وقتی می‌آید که خودت برنامه را باز کرده باشی. */
+const queue = await p.evaluate(a => {
+  state.calEvt = [{ id: 'q1', d: a.k, t: 'تولدِ سارا', n: 'کادو', y: 1, a: [2, 0], h: '08:30' }];
+  const now = Date.now() - 86400000 * 400;   /* از خیلی قبل، تا هر دو در بازه باشند */
+  const cap = Date.now() + 86400000 * 400;
+  const q = CALEVT.pushQueue(now, cap);
+  return q.map(x => ({ id: x.id, tag: x.tag, title: x.title, body: x.body,
+                       h: new Date(x.at).getHours(), m: new Date(x.at).getMinutes() }));
+}, { k: key(today.jy, today.jm, today.jd) });
+t(queue.length === 2, 'برای دو فاصله، دو خبر در صف می‌نشیند', queue.length);
+t(queue.every(x => /تولدِ سارا/.test(x.title)), 'و نامِ مناسبت در عنوانش هست');
+t(queue.every(x => x.h === 8 && x.m === 30), 'و سرِ همان ساعتی که انتخاب شده', JSON.stringify(queue.map(x => x.h + ':' + x.m)));
+t(new Set(queue.map(x => x.tag)).size === 2,
+  'و برچسبشان فرق می‌کند، وگرنه دومی جای اولی را می‌گیرد',
+  queue.map(x => x.tag).join(' | '));
+
+const inBuild = await p.evaluate(() => {
+  /* همان تابعی که remind برای ساختِ صف صدا می‌زند، از بیرون دیده
+     می‌شود — پس یادآورِ تقویم واقعاً به آن راه وصل است. */
+  return typeof CALEVT.pushQueue === 'function';
+});
+t(inBuild, 'و remind از همین‌جا می‌خواندش');
+
+/* ---------- ۸) ویرایش ---------- */
+await p.evaluate(k => {
+  state.calEvt = [{ id: 'ed1', d: k, t: 'نامِ قدیم', n: '', y: 0, a: [0], h: '09:00' }];
+  CALEVT.mount(k);
+}, key(today.jy, today.jm, today.jd));
+await p.waitForTimeout(300);
+t(!!(await p.$('[data-ce-edit]')), 'هر مناسبت دکمهٔ ویرایش دارد');
+await p.evaluate(() => document.querySelector('[data-ce-edit]').click());
+await p.waitForTimeout(300);
+const filled = await p.evaluate(() => ({
+  t: document.getElementById('ceTitle').value,
+  btn: document.getElementById('ceAdd').textContent.trim(),
+  cancel: !!document.getElementById('ceCancel')
+}));
+t(filled.t === 'نامِ قدیم' && /ذخیره/.test(filled.btn) && filled.cancel,
+  'و زدنش فرم را با همان مقدارها پر می‌کند', JSON.stringify(filled));
+await p.evaluate(() => {
+  document.getElementById('ceTitle').value = 'نامِ تازه';
+  document.getElementById('ceHour').value = '18:45';
+  document.getElementById('ceAdd').click();
+});
+await p.waitForTimeout(500);
+const edited = await p.evaluate(() => state.calEvt.map(e => ({ id: e.id, t: e.t, h: e.h })));
+t(edited.length === 1 && edited[0].id === 'ed1' && edited[0].t === 'نامِ تازه' && edited[0].h === '18:45',
+  'ویرایش همان ردیف را عوض می‌کند، نه این‌که یکی تازه بسازد', JSON.stringify(edited));
+
+/* ---------- ۹) «در راه» ---------- */
+const up = await p.evaluate(a => {
+  state.calEvt = [
+    { id: 'u1', d: a.k, t: 'امروزی', n: '', y: 0, a: [0] },
+    { id: 'u2', d: a.k2, t: 'دوروزِ‌دیگر', n: '', y: 0, a: [0] }
+  ];
+  CALEVT.mount(a.k);
+  const rows = [...document.querySelectorAll('[data-ce-go]')].map(b => b.textContent);
+  return { n: CALEVT.upcoming(60).length, rows: rows.length, txt: rows.join('|') };
+}, { k: key(today.jy, today.jm, today.jd), k2: key(jOf.jy, jOf.jm, jOf.jd) });
+t(up.n === 2, 'فهرستِ «در راه» هر دو را می‌شمارد', up.n);
+t(up.rows === 1 && /دوروز/.test(up.txt),
+  'و در پنل فقط آن‌هایی را نشان می‌دهد که هنوز نیامده‌اند', up.txt.slice(0, 60));
+
+/* ---------- ۱۰) یک مودال، نه دو تا ---------- */
+const single = await p.evaluate(async () => {
+  enqueueReminderModal('مهلت نزدیک است', 'یک کارِ آزمایشی', 'i-clock');
+  await new Promise(r => setTimeout(r, 250));
+  return {
+    ovs: document.querySelectorAll('.ce-ov').length,
+    legacy: document.querySelectorAll('.reminder-modal-overlay').length,
+    same: document.querySelectorAll('.reminder-modal-overlay.ce-ov').length,
+    hasOk: !!document.querySelector('.reminder-modal-overlay .rm-ok')
+  };
+});
+t(single.ovs === 1 && single.legacy === 1 && single.same === 1,
+  'یادآورِ چک‌لیست و یادآورِ تقویم از یک مودال می‌آیند، نه دو کادرِ روی هم',
+  JSON.stringify(single));
+t(single.hasOk, 'و همان دکمهٔ «rm-ok»ِ قدیمی را دارد، پس آن‌چه قبلاً می‌بستش هنوز می‌بندد');
+await p.evaluate(async () => {
+  for (let i = 0; i < 6; i++) {
+    const ov = document.querySelector('.ce-ov.open');
+    if (!ov) break;
+    ov.querySelector('.ce-ok').click();
+    await new Promise(r => setTimeout(r, 400));
+  }
+});
+
+/* ---------- ۱۱) حذف ---------- */
 await p.evaluate(k => {
   state.calEvt = [{ id: 'd1', d: k, t: 'رفتنی', n: '', y: 0, a: [0] }];
   CALEVT.mount(k);

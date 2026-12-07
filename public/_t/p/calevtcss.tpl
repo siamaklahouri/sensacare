@@ -27,15 +27,20 @@
     background:var(--paper); border:1px solid var(--card-border);
     border-radius:10px; padding:8px 10px;
   }
-  .ce-i1{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12.5px; }
-  .ce-i1 b{ color:var(--ink); }
+  /* یک ردیف، نه دو: دکمه‌ها نباید بپیچند زیرِ نام. آن‌چه جا کم
+     می‌آورد متنِ «چند روز قبل» است و همان کوتاه می‌شود. */
+  .ce-i1{ display:flex; align-items:center; gap:8px; flex-wrap:nowrap; font-size:12.5px; }
+  .ce-i1 b{ color:var(--ink); flex:0 1 auto; min-width:0;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ce-btns{ flex:0 0 auto; display:flex; gap:2px; }
   .ce-i2{ font-size:11.5px; color:var(--ink-faint); margin-top:3px; line-height:1.7; }
   .ce-badge{
     font-size:10px; font-weight:700; padding:1px 7px; border-radius:20px;
     background:color-mix(in srgb, #7a5af0 14%, var(--white)); color:#5b3fd0;
   }
   [data-theme="dark"] .ce-badge{ background:color-mix(in srgb, #a894ff 22%, transparent); color:#c9bcff; }
-  .ce-ah{ font-size:10.5px; color:var(--ink-faint); margin-inline-start:auto; }
+  .ce-ah{ font-size:10.5px; color:var(--ink-faint); margin-inline-start:auto;
+    flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .ce-del{
     border:0; background:transparent; cursor:pointer; padding:2px; line-height:0;
     border-radius:7px; color:var(--ink-faint);
@@ -64,6 +69,37 @@
     border-color:color-mix(in srgb, var(--brass) 40%, transparent); font-weight:800;
   }
   .ce-save{ align-self:flex-start; }
+  .ce-acts{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .ce-cancel{ background:transparent; border-color:var(--line); color:var(--ink-soft); }
+  .ce-cancel:hover{ border-color:var(--brass); color:var(--ink); }
+  .ce-add.edit{
+    background:var(--brass-bg); border-radius:12px; padding:11px;
+    box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--brass) 26%, transparent);
+  }
+  .ce-editing{ font-size:11px; font-weight:800; color:var(--brass-ink); }
+  .ce-item.on{ box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--brass) 45%, transparent); }
+  .ce-ed{
+    border:0; background:transparent; cursor:pointer; padding:2px; line-height:0;
+    border-radius:7px; color:var(--ink-faint);
+  }
+  .ce-ed:hover{ background:var(--brass-bg); color:var(--brass-ink); }
+
+  /* تاریخ و ساعت کنارِ هم — دو چیزِ کوتاه که یک ردیفِ کامل نمی‌خواهند */
+  .ce-two{ display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+  .ce-fl{ display:flex; flex-direction:column; gap:4px; font-size:11px; color:var(--ink-faint); font-weight:700; }
+
+  /* ---------- در راه ---------- */
+  .ce-up{ margin-top:4px; }
+  .ce-uprow{
+    display:flex; align-items:center; gap:8px; width:100%; text-align:start;
+    font-family:var(--font-body); font-size:12px; cursor:pointer;
+    padding:7px 10px; margin-bottom:5px; border-radius:10px;
+    border:1px solid var(--card-border); background:var(--white); color:var(--ink);
+  }
+  .ce-uprow:hover{ border-color:var(--brass); }
+  .ce-upn{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; }
+  .ce-upd{ flex:0 0 auto; font-size:11px; color:var(--ink-faint); }
+  .ce-plain{ font-size:13px; color:var(--ink-soft); line-height:1.9; text-align:center; }
 
   /* ---------- پاپ‌آپِ یادآوری ---------- */
   .ce-ov{

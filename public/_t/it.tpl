@@ -1196,7 +1196,7 @@ window.KARTABL_IDB      = "{{IDB}}";
         <span><span class="sw" style="border:2px solid var(--c2);"></span> امروز</span>
         <span><span class="sw" style="background:var(--brass-bg);border:1px solid var(--brass);"></span>
           مناسبت — روزِ کاری است، فقط اسم دارد</span>
-        <span>📝 یادداشت دارد</span>
+        <span><svg class="st-ic ic-file" aria-hidden="true"><use href="#i-file"></use></svg> یادداشت دارد</span>
         <span class="c2-exact">تاریخ‌ها از تقویمِ رسمیِ همین سال‌اند، نه حساب‌شده.
           اگر روزی را جور دیگری می‌خواهید، خودِ آن روز را تعطیل یا کاری کنید.</span>
         <span class="c2-approx"><b>*</b> تقویمِ رسمیِ این سال هنوز وارد نشده، پس تعطیلی‌های
@@ -2579,7 +2579,7 @@ function checkAndFireReminders(){
   chk.forEach(r=>{
     if(!alreadyNotified(r.key)){
       fireBrowserNotification("🕒 مهلت نزدیک", r.text);
-      enqueueReminderModal("🕒 مهلت نزدیک است", r.text, "🕒");
+      enqueueReminderModal("مهلت نزدیک است", r.text, "i-clock");
       markNotified(r.key);
     }
   });
@@ -2587,7 +2587,7 @@ function checkAndFireReminders(){
   daily.forEach(r=>{
     if(!alreadyNotified(r.key)){
       fireBrowserNotification("⭐ یادآوری برنامه روزانه", r.text);
-      enqueueReminderModal("⭐ یادآوری برنامه روزانه", r.text, "⭐");
+      enqueueReminderModal("یادآوری برنامهٔ روزانه", r.text, "i-flag");
       markNotified(r.key);
       if(state.days[r.idx]) state.days[r.idx].reminderFired = true;
     }
@@ -3237,43 +3237,15 @@ function formatReminderAtFa(val){
 }
 
 /* ---------------- On-screen reminder alert modal ---------------- */
-let reminderModalEl = null;
-let reminderModalQueue = [];
-function ensureReminderModal(){
-  if(reminderModalEl) return reminderModalEl;
-  reminderModalEl = document.createElement("div");
-  reminderModalEl.className = "reminder-modal-overlay";
-  reminderModalEl.innerHTML = `
-    <div class="reminder-modal">
-      <div class="rm-icon" id="reminderModalIcon">⏰</div>
-      <div class="rm-title" id="reminderModalTitle"></div>
-      <div class="rm-msg" id="reminderModalMsg"></div>
-      <button type="button" class="rm-ok" id="reminderModalOk">متوجه شدم</button>
-    </div>
-  `;
-  document.body.appendChild(reminderModalEl);
-  document.getElementById("reminderModalOk").addEventListener("click", closeReminderModal);
-  reminderModalEl.addEventListener("click", (e)=>{ if(e.target===reminderModalEl) closeReminderModal(); });
-  return reminderModalEl;
-}
-function closeReminderModal(){
-  if(reminderModalEl) reminderModalEl.classList.remove("open");
-  setTimeout(showNextReminderModal, 350);
-}
-function showNextReminderModal(){
-  if(reminderModalEl && reminderModalEl.classList.contains("open")) return;
-  if(reminderModalQueue.length===0) return;
-  const item = reminderModalQueue.shift();
-  const modal = ensureReminderModal();
-  document.getElementById("reminderModalIcon").textContent = item.icon || "⏰";
-  document.getElementById("reminderModalTitle").textContent = item.title;
-  document.getElementById("reminderModalMsg").textContent = item.msg;
-  modal.classList.add("open");
-  playReminderSound();
-}
+/* مودالِ یادآور حالا یکی است و در «calevt» ساخته می‌شود — همان
+   عنصر، با هر دو نامِ کلاس، تا هم این‌جا و هم آن‌جا بشناسندش. اگر دو
+   تا می‌ساختیم، یک مهلتِ چک‌لیست و یک تولد در یک دقیقه دو کادر روی
+   هم می‌شدند. این‌ها فقط دروازه‌اند به آن صف. */
+function closeReminderModal(){ try{ if(window.KBMODAL) KBMODAL.close(); }catch(e){} }
 function enqueueReminderModal(title, msg, icon){
-  reminderModalQueue.push({ title, msg, icon });
-  showNextReminderModal();
+  if(window.KBMODAL){ KBMODAL.push({ title: title, msg: msg, icon: icon || "i-bell" }); return; }
+  /* اگر به هر دلیل بالا نیامده باشد، یادآور نباید گم شود. */
+  try{ alert(title + "\n" + msg); }catch(e){}
 }
 
 function onDayFieldChange(e){
