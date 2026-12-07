@@ -114,6 +114,8 @@ import p_rowsheet from '../public/_t/p/rowsheet.tpl';
 import p_rowsheetcss from '../public/_t/p/rowsheetcss.tpl';
 import p_remind from '../public/_t/p/remind.tpl';
 import p_cal from '../public/_t/p/cal.tpl';
+import p_calevt from '../public/_t/p/calevt.tpl';
+import p_calevtcss from '../public/_t/p/calevtcss.tpl';
 import p_news from '../public/_t/p/news.tpl';
 import p_a11y from '../public/_t/p/a11y.tpl';
 import p_demo from '../public/_t/p/demo.tpl';
@@ -277,6 +279,8 @@ export const PARTS = new Map([
   ['rowsheetcss', p_rowsheetcss],
   ['remind', p_remind],
   ['cal', p_cal],
+  ['calevt', p_calevt],
+  ['calevtcss', p_calevtcss],
   ['news', p_news],
   ['a11y', p_a11y],
   ['demo', p_demo],

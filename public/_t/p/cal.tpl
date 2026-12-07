@@ -410,6 +410,9 @@
         }).join("") + (it.length > cap ? '<span class="c2-more">' + faN(it.length - cap) + ' مورد دیگر</span>' : "") +
         '</div>' : "") +
       (long && note ? '<div class="c2-cnote">' + esc(note) + '</div>' : "") +
+      /* مناسبت‌های همان روز — تولد و سالگرد و هر چیزی که خودش باید
+         یادآوری کند. calevt آن‌ها را می‌سازد. */
+      (window.CALEVT ? CALEVT.cellMark(jy, jm, jd, long) : "") +
       '</div>';
   }
 
@@ -488,7 +491,8 @@
       }).join("") : '<div class="c2-empty">کاری برای این روز ثبت نشده.</div>') + "</div>" +
       '<label class="c2-nl" for="calNote">یادداشتِ این روز</label>' +
       '<textarea id="calNote" class="c2-note-in" rows="4" placeholder="هرچه برای این روز باید یادت بماند…"></textarea>' +
-      '<div class="c2-hint" id="calNoteHint"></div>';
+      '<div class="c2-hint" id="calNoteHint"></div>' +
+      '<div id="calEvtBox"></div>';
 
     var ta = document.getElementById("calNote");
     if (ta) {
@@ -525,6 +529,7 @@
     });
     var go = document.getElementById("calGoBtn");
     if (go) go.addEventListener("click", function () { goDaily(sel); });
+    try { if (window.CALEVT) CALEVT.mount(sel); } catch (e) { }
   }
 
   /* بردن به برنامهٔ روزانه، روی همان روز. اگر ماهِ باز ماهِ دیگری

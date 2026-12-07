@@ -872,7 +872,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 /* ظاهرِ برنامهٔ گوشی، آخر از همه: حرفِ آخر را باید بزند. */
 {{PART:findcss}}
 {{PART:rowsheetcss}}
-{{PART:attachcss}} {{PART:calcss}} {{PART:newscss}} {{PART:notescss}} {{PART:tourcss}} {{PART:democss}}
+{{PART:attachcss}} {{PART:calcss}} {{PART:calevtcss}} {{PART:newscss}} {{PART:notescss}} {{PART:tourcss}} {{PART:democss}}
 {{PART:selchipcss}}
 {{PART:tidycss}}
 {{PART:scrollhintcss}}
@@ -5229,6 +5229,7 @@ window.SEARCH_MAP = [
 {{PART:attach}}
 {{PART:notes}}
 {{PART:cal}}
+{{PART:calevt}}
 {{PART:news}}
 {{PART:a11y}}
 {{PART:tour}}
