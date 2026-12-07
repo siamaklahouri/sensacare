@@ -603,7 +603,7 @@ window.HEALTH = (function () {
             '<td class="hr-why">' + escapeHtml(x.why) + '</td>' +
             '<td>' + escapeHtml(x.who || '—') + '</td></tr>';
         }).join('') + '</tbody></table>'
-      : '<div class="hr-none">✅ چیزی عقب نمانده — این ماه همه‌چیز سرِ وقت بوده.</div>';
+      : '<div class="hr-none"><svg class="st-ic ic-done" aria-hidden="true"><use href="#i-done"></use></svg> چیزی عقب نمانده — این ماه همه‌چیز سرِ وقت بوده.</div>';
 
     /* جعبه‌های خلاصه */
     var size = vms().reduce(function (a, x) {

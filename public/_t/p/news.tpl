@@ -75,7 +75,7 @@
           '<button type="button" class="nw-x" title="بستن">✕</button></div>' +
         '<div class="nw-l">' + items.map(function (n) {
           return '<div class="nw-i' + (s.indexOf(keyOf(n)) < 0 ? " new" : "") + '">' +
-            '<span class="nw-ic">' + esc(n.icon || "📣") + '</span>' +
+            '<span class="nw-ic">' + (n.icon ? esc(n.icon) : '<svg class="st-ic ic-mega" aria-hidden="true"><use href="#i-mega"></use></svg>') + '</span>' +
             '<div><b>' + esc(n.title) + '</b>' +
               (n.body ? '<p>' + esc(n.body) + '</p>' : "") + '</div></div>';
         }).join("") + '</div>' +

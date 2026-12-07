@@ -68,3 +68,14 @@
   th.col-main{ width:28%; min-width:260px; }
   th.col-cat{ min-width:124px; }
   th.col-note{ min-width:96px; }
+
+  /* ---------- آیکنِ برداری جای شکلک، هرجا که اندازه‌اش از
+     font-size می‌آمد ---------- */
+  .star-btn svg, .clip-btn svg, .pw-toggle-btn svg{ width:16px; height:16px; display:block; }
+  .star-btn.is-important svg, .star-btn.active svg{ color:var(--brass); }
+  .guide-item .ic svg, .set-h svg, .cm-title svg,
+  .exp-ic svg, .zp-drop-ic svg, .rp-ic svg, .ls-icon svg{ width:1em; height:1em; }
+  .ai-empty .big svg{ width:34px; height:34px; }
+  .nw-ic svg, .ib-bank svg, .hr-none svg, .clv-name svg,
+  .reminder-pop-meta svg, .cm-item-meta svg{ width:14px; height:14px; vertical-align:-2px; }
+  .chip-warn svg{ width:12px; height:12px; vertical-align:-2px; }

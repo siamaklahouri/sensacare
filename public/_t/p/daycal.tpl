@@ -129,7 +129,7 @@
       ? rows().filter(function (d) { return ks.indexOf(key(d && d.createdDate)) >= 0; }).length : 0;
     b.innerHTML =
       '<button type="button" class="btn btn-ghost btn-sm dcal-btn" id="dayCalBtn" ' +
-        'title="تقویمِ برنامهٔ روزانه">🗓 تقویم</button>' +
+        'title="تقویمِ برنامهٔ روزانه"><svg class="st-ic ic-cal" aria-hidden="true"><use href="#i-cal"></use></svg> تقویم</button>' +
       (ks.length
         ? '<span class="dcal-chip" id="dayCalChip">📅 ' +
           (ks.length === 1 ? faKey(ks[0]) : faN(ks.length) + ' روز') +

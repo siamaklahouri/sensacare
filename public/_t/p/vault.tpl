@@ -292,7 +292,7 @@ function vaultDueBanner(){
   return `
     <div class="due-banner${list.some(x=> x.late) ? " has-late" : ""}">
       <div class="db-head">
-        <h4>🔔 سررسیدهای نزدیک</h4>
+        <h4><svg class="st-ic ic-bell" aria-hidden="true"><use href="#i-bell"></use></svg> سررسیدهای نزدیک</h4>
         <span>${fa(list.length)} مورد — تا ${fa(VAULT_DUE_DAYS)} روز آینده و عقب‌افتاده‌ها</span>
       </div>
       <div class="db-list">
@@ -349,17 +349,17 @@ function renderPersonalView(){
     const hasVault = !!(state.personalVault && state.personalVault.cipher);
     wrap.innerHTML = `
       <div class="lock-screen">
-        <div class="ls-icon">🔒</div>
+        <div class="ls-icon"><svg class="st-ic ic-lock" aria-hidden="true"><use href="#i-lock"></use></svg></div>
         <h3>${hasVault ? "ورود به دیتای شخصی" : "تعیین رمز عبور برای دیتای شخصی"}</h3>
         <p>${hasVault
           ? "این بخش رمزنگاری‌شده است. برای مشاهده، رمز عبور را وارد کنید."
           : "این اولین باری است که به این بخش سر می‌زنید. یک رمز عبور انتخاب کنید — این رمز، کلید رمزنگاری داده‌هاست و در هیچ‌جا ذخیره نمی‌شود. بعد از ورود، حتماً از دکمهٔ «ساختن کد بازیابی» یک کد بگیرید؛ وگرنه اگر رمز را فراموش کنید هیچ راهی برای باز کردن این بخش نمی‌ماند."}</p>
         <input type="password" id="personalPwInput" placeholder="رمز عبور" autocomplete="off">
         ${hasVault ? "" : `<input type="password" id="personalPwInput2" placeholder="تکرار رمز عبور" autocomplete="off">`}
-        <button type="button" id="personalUnlockBtn">${hasVault ? "🔓 ورود" : "✅ تعیین رمز و ادامه"}</button>
+        <button type="button" id="personalUnlockBtn">${hasVault ? `<svg class="st-ic ic-lock" aria-hidden="true"><use href="#i-lock"></use></svg> ورود` : `<svg class="st-ic ic-done" aria-hidden="true"><use href="#i-done"></use></svg> تعیین رمز و ادامه`}</button>
         <div class="ls-error" id="personalLockError"></div>
         ${hasVault && state.personalRecovery && state.personalRecovery.cipher
-          ? `<button type="button" class="ls-recover" id="personalRecoverBtn">🔐 رمز را فراموش کرده‌ام — کد بازیابی دارم</button>` : ""}
+          ? `<button type="button" class="ls-recover" id="personalRecoverBtn"><svg class="st-ic ic-lock" aria-hidden="true"><use href="#i-lock"></use></svg> رمز را فراموش کرده‌ام — کد بازیابی دارم</button>` : ""}
         ${hasVault ? `<button type="button" class="ls-reset" id="personalResetBtn">${state.personalRecovery && state.personalRecovery.cipher ? "پاک‌سازی کامل این بخش" : "رمز را فراموش کرده‌ام — پاک‌سازی کامل این بخش"}</button>` : ""}
       </div>`;
 
@@ -392,12 +392,12 @@ function renderPersonalView(){
   wrap.innerHTML = vaultDueBanner() + `
     <div class="personal-toolbar">
       <div class="personal-tabs">
-        ${vaultSections().map(s=>`<button type="button" data-ptab="${escapeHtml(s.id)}" class="${personalActiveTab===s.id?'active':''}">${VAULT_TYPE_ICON[s.type]||'📋'} ${escapeHtml(s.title||s.id)}</button>`).join("")}
+        ${vaultSections().map(s=>`<button type="button" data-ptab="${escapeHtml(s.id)}" class="${personalActiveTab===s.id?'active':''}">${VAULT_TYPE_ICON[s.type]||'<svg class="st-ic ic-check" aria-hidden="true"><use href="#i-check"></use></svg>'} ${escapeHtml(s.title||s.id)}</button>`).join("")}
       </div>
       <div style="display:flex; gap:8px;">
-        <button type="button" class="btn-lock-now" id="personalRecoveryBtn">${state.personalRecovery && state.personalRecovery.cipher ? "🔐 کد بازیابی تازه" : "🔐 ساختن کد بازیابی"}</button>
-        <button type="button" class="btn-lock-now" id="personalChangePwBtn">🔑 تغییر رمز</button>
-        <button type="button" class="btn-lock-now" id="personalLockBtn">🔒 قفل کن</button>
+        <button type="button" class="btn-lock-now" id="personalRecoveryBtn"><svg class="st-ic ic-key" aria-hidden="true"><use href="#i-key"></use></svg> ${state.personalRecovery && state.personalRecovery.cipher ? "کد بازیابی تازه" : "ساختن کد بازیابی"}</button>
+        <button type="button" class="btn-lock-now" id="personalChangePwBtn"><svg class="st-ic ic-key" aria-hidden="true"><use href="#i-key"></use></svg> تغییر رمز</button>
+        <button type="button" class="btn-lock-now" id="personalLockBtn"><svg class="st-ic ic-lock" aria-hidden="true"><use href="#i-lock"></use></svg> قفل کن</button>
       </div>
     </div>
     <div id="personalTabBody"></div>
@@ -464,7 +464,10 @@ const VAULT_DEFAULT_SECTIONS = [
   { id:"creds", type:"creds", title:"شرکت‌های من" },
   { id:"inst",  type:"inst",  title:"اقساط" }
 ];
-const VAULT_TYPE_ICON = { creds:"🏢", inst:"💳", contacts:"📞", exp:"🧾", table:"📋" };
+/* آیکنِ هر نوعِ بخش — برداری، مثلِ بقیهٔ کارتابل. کلیدها همان
+   نوع‌اند و دست نخورده‌اند؛ فقط تصویرشان عوض شده. */
+const VAULT_TYPE_ICON = { creds:'<svg class="st-ic ic-building" aria-hidden="true"><use href="#i-building"></use></svg>', inst:'<svg class="st-ic ic-card" aria-hidden="true"><use href="#i-card"></use></svg>',
+  contacts:'<svg class="st-ic ic-phone" aria-hidden="true"><use href="#i-phone"></use></svg>', exp:'<svg class="st-ic ic-receipt" aria-hidden="true"><use href="#i-receipt"></use></svg>', table:'<svg class="st-ic ic-check" aria-hidden="true"><use href="#i-check"></use></svg>' };
 const VAULT_CONTACT_COLS = ["نام", "سمت / نسبت", "تلفن", "تلفن دوم", "ایمیل", "یادداشت"];
 
 let personalCurrentSection = null;
@@ -717,7 +720,7 @@ function renderPersonalCreds(){
       <td>
         <div class="pw-cell">
           <input type="${shown?'text':'password'}" data-cred-idx="${idx}" data-cred-field="password" value="${escapeHtml(c.password||'')}" placeholder="پسورد">
-          <button type="button" class="pw-toggle-btn" data-toggle-pw="${idx}" title="نمایش/مخفی‌کردن">${shown?'🙈':'👁'}</button>
+          <button type="button" class="pw-toggle-btn" data-toggle-pw="${idx}" title="نمایش/مخفی‌کردن">${shown?'<svg class="st-ic ic-eye-off" aria-hidden="true"><use href="#i-eye-off"></use></svg>':'<svg class="st-ic ic-eye" aria-hidden="true"><use href="#i-eye"></use></svg>'}</button>
         </div>
       </td>
       <td><input type="text" data-cred-idx="${idx}" data-cred-field="ip" value="${escapeHtml(c.ip||'')}" placeholder="IP / آدرس"></td>
@@ -729,12 +732,12 @@ function renderPersonalCreds(){
   body.innerHTML = `
     ${xlsxOff() ? "" : `<div class="cred-import-bar">
       <p>📥 یک فایل اکسل بارگذاری کنید که هر برگه (Sheet) آن نام یک شرکت، و ردیف‌هایش به‌ترتیب عنوان/IP/یوزرنیم/پسورد باشد — همه‌چیز فقط در همین مرورگر پردازش و بلافاصله رمزنگاری می‌شود.</p>
-      <button type="button" class="btn btn-brass btn-sm" id="importCredBtn">📥 انتخاب فایل اکسل/CSV</button>
+      <button type="button" class="btn btn-brass btn-sm" id="importCredBtn"><svg class="st-ic ic-restore" aria-hidden="true"><use href="#i-restore"></use></svg> انتخاب فایل اکسل/CSV</button>
       <input type="file" id="importCredFile" accept=".xlsx,.xls,.csv" style="display:none;">
       <span class="cred-import-status" id="importCredStatus"></span>
     </div>`}
     <div class="cred-toolbar" style="flex-direction:column; align-items:stretch;">
-      <label style="font-size:12px; color:var(--ink-soft); white-space:nowrap; margin-bottom:8px;">🏢 شرکت‌ها:</label>
+      <label style="font-size:12px; color:var(--ink-soft); white-space:nowrap; margin-bottom:8px;"><svg class="st-ic ic-building" aria-hidden="true"><use href="#i-building"></use></svg> شرکت‌ها:</label>
       <div class="company-tabs" id="companyTabs">
         ${allCompanyNames.map(name=>{
           const cnt = credRows().filter(c=>String(c.company||"").trim()===name).length;
@@ -1116,7 +1119,7 @@ function renderPersonalInstallments(){
   const chqHtml = cheques.length ? `
     <div class="inst-card chq-card">
       <div class="inst-card-head">
-        <h4>🧾 چک‌ها</h4>
+        <h4><svg class="st-ic ic-receipt" aria-hidden="true"><use href="#i-receipt"></use></svg> چک‌ها</h4>
         <span class="chq-sum">${fa(cheques.length)} چک · پاس‌نشده: <b>${planMoney(chqLeft)}</b> تومان</span>
       </div>
       <table class="inst-schedule chq-table">
@@ -1141,7 +1144,7 @@ function renderPersonalInstallments(){
   const boxHtml = nextUp.length ? `
     <div class="inst-box">
       <div class="inst-box-head">
-        <h4>📋 خلاصهٔ اقساط</h4>
+        <h4><svg class="st-ic ic-check" aria-hidden="true"><use href="#i-check"></use></svg> خلاصهٔ اقساط</h4>
         <span class="inst-box-sum">
           <b>${fa(nextUp.length)}</b> مورد ·
           <b>${fa(sumLeftCount)}</b> قسط/چکِ مانده ·
@@ -1436,7 +1439,7 @@ function renderPersonalExpenses(sec){
     </div>
     <div class="inst-box">
       <div class="inst-box-head">
-        <h4>🧾 جمع${personalExpFilter ? "ِ همین فیلتر" : ""}</h4>
+        <h4><svg class="st-ic ic-receipt" aria-hidden="true"><use href="#i-receipt"></use></svg> جمع${personalExpFilter ? "ِ همین فیلتر" : ""}</h4>
         <span class="inst-box-sum" id="expSums"></span>
       </div>
     </div>

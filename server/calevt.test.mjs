@@ -96,12 +96,12 @@ t(!!(await p.$('#ceAdd')), 'و فرمِ افزودن دارد');
 await p.evaluate(() => {
   document.getElementById('ceTitle').value = 'تولدِ سارا';
   document.getElementById('ceNote').value = 'کادو بخر';
-  document.getElementById('ceYear').checked = false;
-  document.getElementById('ceYear').dispatchEvent(new Event('change'));
+  document.getElementById('ceRep').value = '0';
+  document.getElementById('ceRep').dispatchEvent(new Event('change'));
   document.getElementById('ceAdd').click();
 });
 await p.waitForTimeout(500);
-const one = await p.evaluate(() => (state.calEvt || []).map(e => ({ d: e.d, t: e.t, n: e.n, y: e.y, a: e.a })));
+const one = await p.evaluate(() => (state.calEvt || []).map(e => ({ d: e.d, t: e.t, n: e.n, r: e.r, a: e.a })));
 t(one.length === 1 && one[0].t === 'تولدِ سارا' && one[0].n === 'کادو بخر',
   'مناسبت با نام و یادداشت ثبت شد', JSON.stringify(one[0]));
 t(one[0].d === key(today.jy, today.jm, today.jd), 'و روی همان روزی که انتخاب شده بود');
@@ -116,7 +116,7 @@ t(chips === 5, 'پنج گزینهٔ «چند روز قبل» هست: همان ر
 /* ---------- ۳) حساب، نه نمایش ---------- */
 const calc = await p.evaluate(a => {
   /* یک مناسبتِ دست‌ساز روی دو روزِ دیگر، با خبرِ «۲ روز قبل» */
-  state.calEvt = [{ id: 'x1', d: a.k, t: 'جلسهٔ سالانه', n: '', y: 0, a: [2] }];
+  state.calEvt = [{ id: 'x1', d: a.k, t: 'جلسهٔ سالانه', n: '', r: 0, a: [2] }];
   const due = CALEVT.due();
   return { n: due.length, left: due[0] ? due[0].left : null };
 }, { k: key(jOf.jy, jOf.jm, jOf.jd) });
@@ -124,13 +124,13 @@ t(calc.n === 1 && calc.left === 2,
   '«۲ روز قبل» دقیقاً دو روز مانده خبر می‌دهد', JSON.stringify(calc));
 
 const notYet = await p.evaluate(k => {
-  state.calEvt = [{ id: 'x2', d: k, t: 'دور', n: '', y: 0, a: [1] }];
+  state.calEvt = [{ id: 'x2', d: k, t: 'دور', n: '', r: 0, a: [1] }];
   return CALEVT.due().length;
 }, key(jOf.jy, jOf.jm, jOf.jd));
 t(notYet === 0, 'و دو روز مانده، خبرِ «۱ روز قبل» نمی‌آید', notYet);
 
 const sameDay = await p.evaluate(k => {
-  state.calEvt = [{ id: 'x3', d: k, t: 'امروز', n: '', y: 0, a: [0] }];
+  state.calEvt = [{ id: 'x3', d: k, t: 'امروز', n: '', r: 0, a: [0] }];
   const d = CALEVT.due();
   return { n: d.length, left: d[0] ? d[0].left : null };
 }, key(today.jy, today.jm, today.jd));
@@ -140,7 +140,7 @@ t(sameDay.n === 1 && sameDay.left === 0, '«همان روز» خودِ روز م
 const yearly = await p.evaluate(a => {
   /* همان روز و ماه، ولی ده سالِ پیش ثبت شده */
   state.calEvt = [{ id: 'y1', d: (a.jy - 10) + '/' + String(a.jm).padStart(2, '0') + '/' +
-                        String(a.jd).padStart(2, '0'), t: 'تولد', n: '', y: 1, a: [0] }];
+                        String(a.jd).padStart(2, '0'), t: 'تولد', n: '', r: 12, a: [0] }];
   const occ = CALEVT.nextOcc(state.calEvt[0]);
   const d = CALEVT.due();
   return { occY: occ.jy, occM: occ.jm, occD: occ.jd, due: d.length };
@@ -156,7 +156,7 @@ const leap = await p.evaluate(() => {
   /* سالی پیدا کن که اسفندش ۲۹ روز است */
   let y = DatePick.today().jy;
   for (let i = 0; i < 8; i++) if (len(y + i, 12) === 29) { y = y + i; break; }
-  state.calEvt = [{ id: 'z1', d: (y - 4) + '/12/30', t: 'آخرِ سال', n: '', y: 1, a: [0] }];
+  state.calEvt = [{ id: 'z1', d: (y - 4) + '/12/30', t: 'آخرِ سال', n: '', r: 12, a: [0] }];
   const occ = CALEVT.nextOcc(state.calEvt[0]);
   return { len: len(occ.jy, 12), occD: occ.jd };
 });
@@ -165,7 +165,7 @@ t(leap.occD <= leap.len, 'مناسبتِ ۳۰ اسفند در سالِ غیرک�
 
 /* ---------- ۶) پاپ‌آپ ---------- */
 const pop = await p.evaluate(async k => {
-  state.calEvt = [{ id: 'p1', d: k, t: 'تولدِ سارا', n: 'کادو بخر', y: 0, a: [0] }];
+  state.calEvt = [{ id: 'p1', d: k, t: 'تولدِ سارا', n: 'کادو بخر', r: 0, a: [0] }];
   state.calEvtSeen = {};
   CALEVT.scan();
   await new Promise(r => setTimeout(r, 250));
@@ -213,7 +213,7 @@ t(!again, 'و آن‌چه یک بار دیده شد، دوباره نمی‌آی
    مهم‌ترین بخش: مناسبت باید از همان راهی برود که مهلتِ چک‌لیست
    می‌رود، وگرنه فقط وقتی می‌آید که خودت برنامه را باز کرده باشی. */
 const queue = await p.evaluate(a => {
-  state.calEvt = [{ id: 'q1', d: a.k, t: 'تولدِ سارا', n: 'کادو', y: 1, a: [2, 0], h: '08:30' }];
+  state.calEvt = [{ id: 'q1', d: a.k, t: 'تولدِ سارا', n: 'کادو', r: 12, a: [2, 0], h: '08:30' }];
   const now = Date.now() - 86400000 * 400;   /* از خیلی قبل، تا هر دو در بازه باشند */
   const cap = Date.now() + 86400000 * 400;
   const q = CALEVT.pushQueue(now, cap);
@@ -230,7 +230,7 @@ t(new Set(queue.map(x => x.tag)).size === 2,
 /* و مهم‌تر از خودِ تابع: آیا واقعاً به صفِ remind می‌رسد؟
    سنجیدنِ pushQueue به‌تنهایی یعنی سنجیدنِ کدِ خودم، نه اتصالش. */
 const inBuild = await p.evaluate(a => {
-  state.calEvt = [{ id: 'zz', d: a.k, t: 'تولدِ آزمون', n: 'کادو', y: 1, a: [2, 0], h: '09:00' }];
+  state.calEvt = [{ id: 'zz', d: a.k, t: 'تولدِ آزمون', n: 'کادو', r: 12, a: [2, 0], h: '09:00' }];
   if (!window.REMIND || !REMIND.build) return { no: true };
   const all = REMIND.build();
   const mine = all.filter(x => String(x.id).indexOf('ce|') === 0);
@@ -243,9 +243,69 @@ t(!inBuild.no && inBuild.n === 2,
 t(/تولدِ آزمون/.test(inBuild.title || ''),
   'یعنی با برنامهٔ بسته هم می‌رسد، مثلِ مهلتِ چک‌لیست', inBuild.title);
 
+/* ---------- ۷ب) زنجیره تا خودِ سرور ----------
+   تا این‌جا فقط دیدیم که صف ساخته می‌شود. ولی «اعلان می‌آید» یعنی
+   سرور هم گرفته باشدش. پس همان چیزی را که remind می‌فرستد، خودمان
+   می‌فرستیم و جوابِ سرور را می‌خوانیم. */
+const stored = await p.evaluate(async a => {
+  state.calEvt = [{ id: 'srv1', d: a.k, t: 'تولدِ آزمونِ سرور', n: '', r: 12, a: [2, 0], h: '09:00' }];
+  const items = REMIND.build().filter(x => String(x.id).indexOf('ce|') === 0);
+  /* همان راهی که خودِ برنامه می‌رود — KARTABL_API پیشوندِ کامل است */
+  const r = await apiCall('/reminders', {
+    method: 'PUT', body: JSON.stringify({ items: items })
+  });
+  return { sent: items.length, ok: r.ok, n: r.data && r.data.n };
+}, { k: key(jFuture.jy, jFuture.jm, jFuture.jd) });
+t(stored.ok && stored.sent === 2 && stored.n === 2,
+  'سرور هر دو خبرِ مناسبت را گرفت و ذخیره کرد', JSON.stringify(stored));
+
+/* ---------- ۷ج) تکرارِ ماهانه ---------- */
+const monthly = await p.evaluate(a => {
+  /* شش ماهِ پیش ثبت شده، هر ماه تکرار — رخدادِ بعدی باید همین
+     ماه یا ماهِ بعد باشد، نه شش ماهِ پیش. */
+  const back = (a.jy * 12 + (a.jm - 1)) - 6;
+  const by = Math.floor(back / 12), bm = (back % 12) + 1;
+  state.calEvt = [{ id: 'm1',
+    d: by + '/' + String(bm).padStart(2, '0') + '/' + String(a.jd).padStart(2, '0'),
+    t: 'اجارهٔ دفتر', n: '', r: 1, a: [0], h: '09:00' }];
+  const o = CALEVT.nextOcc(state.calEvt[0]);
+  return { y: o.jy, m: o.jm, d: o.jd, word: CALEVT.repWord(state.calEvt[0]) };
+}, today);
+t(monthly.y === today.jy && monthly.m === today.jm && monthly.d === today.jd,
+  'تکرارِ ماهانه رخدادِ بعدی را همین ماه می‌گذارد، نه ماهی که ثبت شده',
+  JSON.stringify(monthly));
+t(monthly.word === 'هر ماه', 'و با همان واژه‌ای که چک‌لیست به کار می‌برد', monthly.word);
+
+const quarter = await p.evaluate(a => {
+  const back = (a.jy * 12 + (a.jm - 1)) - 7;   /* ۷ ماه پیش، دورهٔ ۳ماهه */
+  const by = Math.floor(back / 12), bm = (back % 12) + 1;
+  const ev = { id: 'q2', d: by + '/' + String(bm).padStart(2, '0') + '/' +
+                           String(a.jd).padStart(2, '0'),
+               t: 'ممیزی', n: '', r: 3, a: [0] };
+  state.calEvt = [ev];
+  const o = CALEVT.nextOcc(ev);
+  const diff = (o.jy * 12 + (o.jm - 1)) - (by * 12 + (bm - 1));
+  return { diff: diff, mod: diff % 3, ahead: (o.jy * 12 + o.jm) >= (a.jy * 12 + a.jm) };
+}, today);
+t(quarter.mod === 0 && quarter.ahead,
+  'و دورهٔ ۳ماهه روی مضربِ درست می‌افتد، نه روی ماهِ دلخواه',
+  JSON.stringify(quarter));
+
+/* ---------- ۷د) وضعیتِ اعلان در فرم ---------- */
+await p.evaluate(k => CALEVT.mount(k), key(today.jy, today.jm, today.jd));
+await p.waitForTimeout(250);
+const note = await p.evaluate(() => {
+  const n = document.querySelector('.ce-note');
+  return { there: !!n, txt: n ? n.textContent.replace(/\s+/g, ' ').trim() : '',
+           on: n ? n.classList.contains('on') : null };
+});
+t(note.there, 'فرم می‌گوید اعلان روشن است یا نه');
+t(/خاموش|روشن/.test(note.txt),
+  'و همان را به زبانِ آدم می‌گوید، نه با سکوت', note.txt.slice(0, 80));
+
 /* ---------- ۸) ویرایش ---------- */
 await p.evaluate(k => {
-  state.calEvt = [{ id: 'ed1', d: k, t: 'نامِ قدیم', n: '', y: 0, a: [0], h: '09:00' }];
+  state.calEvt = [{ id: 'ed1', d: k, t: 'نامِ قدیم', n: '', r: 0, a: [0], h: '09:00' }];
   CALEVT.mount(k);
 }, key(today.jy, today.jm, today.jd));
 await p.waitForTimeout(300);
@@ -272,8 +332,8 @@ t(edited.length === 1 && edited[0].id === 'ed1' && edited[0].t === 'نامِ ت�
 /* ---------- ۹) «در راه» ---------- */
 const up = await p.evaluate(a => {
   state.calEvt = [
-    { id: 'u1', d: a.k, t: 'امروزی', n: '', y: 0, a: [0] },
-    { id: 'u2', d: a.k2, t: 'دوروزِ‌دیگر', n: '', y: 0, a: [0] }
+    { id: 'u1', d: a.k, t: 'امروزی', n: '', r: 0, a: [0] },
+    { id: 'u2', d: a.k2, t: 'دوروزِ‌دیگر', n: '', r: 0, a: [0] }
   ];
   CALEVT.mount(a.k);
   const rows = [...document.querySelectorAll('[data-ce-go]')].map(b => b.textContent);
@@ -309,7 +369,7 @@ await p.evaluate(async () => {
 
 /* ---------- ۱۱) حذف ---------- */
 await p.evaluate(k => {
-  state.calEvt = [{ id: 'd1', d: k, t: 'رفتنی', n: '', y: 0, a: [0] }];
+  state.calEvt = [{ id: 'd1', d: k, t: 'رفتنی', n: '', r: 0, a: [0] }];
   CALEVT.mount(k);
 }, key(today.jy, today.jm, today.jd));
 await p.waitForTimeout(250);

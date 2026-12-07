@@ -23,6 +23,15 @@
 (function () {
   "use strict";
 
+  /* همان واژگانِ تکرارِ چک‌لیست، عددش هم به ماه است — تا دو بخشِ یک
+     برنامه دو زبان نداشته باشند. «y:1»ِ قدیمی یعنی سالانه. */
+  var REPS = [
+    { v: 0,  t: "فقط همین یک بار" },
+    { v: 1,  t: "هر ماه" },
+    { v: 3,  t: "هر ۳ ماه" },
+    { v: 6,  t: "هر ۶ ماه" },
+    { v: 12, t: "سالانه" }
+  ];
   var AHEAD = [
     { v: 0, t: "همان روز" },
     { v: 1, t: "۱ روز قبل" },
@@ -100,25 +109,62 @@
     });
   }
 
-  /* نزدیک‌ترین رخدادِ پیشِ رو. سالانه: امسال، و اگر گذشته، سالِ بعد. */
+  /* دورهٔ تکرار به ماه. «y» مالِ نسخهٔ اولِ همین بخش است و سالانه
+     معنی می‌داد؛ داده‌ای که از آن مانده نباید بشکند. */
+  function repOf(ev) {
+    if (ev && ev.r != null) {
+      var r = Number(ev.r) || 0;
+      return REPS.some(function (x) { return x.v === r; }) ? r : 0;
+    }
+    return ev && ev.y ? 12 : 0;
+  }
+  function repWord(ev) {
+    var r = repOf(ev);
+    var row = REPS.filter(function (x) { return x.v === r; })[0];
+    return r ? (row ? row.t : "هر " + faN(r) + " ماه") : "";
+  }
+  /* n ماه جلوتر از یک تاریخِ شمسی */
+  function addMonths(p, n) {
+    var tot = p.jy * 12 + (p.jm - 1) + n;
+    var jy = Math.floor(tot / 12), jm = (tot % 12) + 1;
+    return { jy: jy, jm: jm, jd: clampDay(jy, jm, p.jd) };
+  }
+
+  /* نزدیک‌ترین رخدادِ پیشِ رو: از تاریخِ ثبت، گام‌به‌گام به اندازهٔ
+     دوره جلو می‌رویم تا به امروز یا بعدش برسیم. */
   function nextOcc(ev) {
     var p = parts(ev.d);
     if (!p.jy) return null;
-    if (!ev.y) return p;
+    var r = repOf(ev);
+    if (!r) return p;
     var t = todayJ();
     if (!t) return p;
-    var jd = clampDay(t.jy, p.jm, p.jd);
-    if (ms(t.jy, p.jm, jd) >= ms(t.jy, t.jm, t.jd)) return { jy: t.jy, jm: p.jm, jd: jd };
-    var ny = t.jy + 1;
-    return { jy: ny, jm: p.jm, jd: clampDay(ny, p.jm, p.jd) };
+    var now = ms(t.jy, t.jm, t.jd);
+    var base = { jy: p.jy, jm: p.jm, jd: p.jd };
+    if (ms(base.jy, base.jm, clampDay(base.jy, base.jm, base.jd)) >= now)
+      return { jy: base.jy, jm: base.jm, jd: clampDay(base.jy, base.jm, base.jd) };
+    /* چند دوره عقبیم را یک‌جا حساب می‌کنیم، بعد نهایتاً یکی‌دو گام
+       اصلاح — وگرنه برای تولدی که سی سال پیش ثبت شده، سیصد دور
+       می‌چرخد. */
+    var diff = (t.jy * 12 + (t.jm - 1)) - (p.jy * 12 + (p.jm - 1));
+    var k = Math.max(0, Math.floor(diff / r) * r);
+    var o = addMonths(p, k);
+    for (var i = 0; i < 24 && ms(o.jy, o.jm, o.jd) < now; i++) o = addMonths(p, k += r);
+    return o;
   }
 
+  /* آیا این مناسبت روی این روز می‌افتد؟ برای تکرارشونده‌ها یعنی
+     «فاصلهٔ ماه‌ها بر دوره بخش‌پذیر است و روزش همان». */
   function onDay(k) {
     var p = parts(k);
+    if (!p.jy) return [];
     return list().filter(function (e) {
       var q = parts(e.d);
-      if (e.y) return q.jm === p.jm && clampDay(p.jy, q.jm, q.jd) === p.jd;
-      return e.d === k;
+      var r = repOf(e);
+      if (!r) return e.d === k;
+      if (clampDay(p.jy, p.jm, q.jd) !== p.jd) return false;
+      var diff = (p.jy * 12 + (p.jm - 1)) - (q.jy * 12 + (q.jm - 1));
+      return diff >= 0 && diff % r === 0;
     });
   }
 
@@ -175,7 +221,7 @@
   }
   function dateWord(o, ev) {
     return faN(o.jd) + " " + MONTH(o.jm) + " " + faN(o.jy) +
-      (ev && ev.y ? " · هر سال" : "") +
+      (ev && repOf(ev) ? " · " + repWord(ev) : "") +
       (ev && ev.h ? " · ساعتِ " + faN(ev.h) : "");
   }
 
@@ -268,17 +314,16 @@
     if (!l.length) return "";
     var cap = long ? 4 : 2;
     return '<div class="c2-evts">' + l.slice(0, cap).map(function (e) {
-      return '<span class="c2-evt' + (e.y ? " yr" : "") + '" title="' + esc(e.t) + '">' +
+      return '<span class="c2-evt' + (repOf(e) ? " yr" : "") + '" title="' + esc(e.t) + '">' +
         esc(e.t) + "</span>";
     }).join("") +
     (l.length > cap ? '<span class="c2-more">' + faN(l.length - cap) + " مورد دیگر</span>" : "") +
     "</div>";
   }
-  function hasOn(jy, jm, jd) { return onDay(keyOf(jy, jm, jd)).length > 0; }
 
   /* ---------- ویرایشگر ---------- */
   var draft = null;
-  function blank(k) { return { id: "", d: k, t: "", n: "", y: 0, a: [1, 0], h: DEF_H }; }
+  function blank(k) { return { id: "", d: k, t: "", n: "", r: 0, a: [1, 0], h: DEF_H }; }
 
   function chips(sel) {
     return AHEAD.map(function (o) {
@@ -294,14 +339,14 @@
     if (!draft || draft.d !== k) draft = blank(k);
     var editing = !!draft.id;
     var l = onDay(k);
-    var up = upcoming(60).filter(function (x) { return x.left > 0; }).slice(0, 6);
+    var up = upcoming(180).filter(function (x) { return x.left > 0; }).slice(0, 10);
 
     box.innerHTML =
       '<div class="ce-head">مناسبت‌های این روز</div>' +
       '<div class="ce-list">' + (l.length ? l.map(function (e) {
         return '<div class="ce-item' + (e.id === draft.id ? " on" : "") + '">' +
           '<div class="ce-i1"><b>' + esc(e.t) + "</b>" +
-            (e.y ? '<span class="ce-badge">هر سال</span>' : "") +
+            (repOf(e) ? '<span class="ce-badge">' + esc(repWord(e)) + "</span>" : "") +
             '<span class="ce-ah">' + esc(aheadWords(e)) +
               (e.h ? " · " + faN(e.h) : "") + "</span>" +
             '<span class="ce-btns">' +
@@ -333,10 +378,26 @@
             '<input type="text" id="ceHour" class="ce-in" data-time value="' + esc(draft.h || DEF_H) + '"' +
               ' autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other"></label>' +
         "</div>" +
-        '<label class="ce-yr"><input type="checkbox" id="ceYear"' + (draft.y ? " checked" : "") +
-          "> هر سال تکرار شود</label>" +
+        '<label class="ce-fl ce-rep">تکرار' +
+          '<select id="ceRep" class="ce-in">' + REPS.map(function (o2) {
+            return '<option value="' + o2.v + '"' + (o2.v === draft.r ? " selected" : "") + ">" +
+              o2.t + "</option>";
+          }).join("") + "</select></label>" +
         '<div class="ce-ahl">کِی خبر بدهد؟</div>' +
         '<div class="ce-chips" id="ceChips">' + chips(draft.a) + "</div>" +
+        /* ---------- وضعیتِ اعلان ----------
+           «با برنامهٔ بسته هم می‌آید» فقط وقتی راست است که یادآورِ
+           مرورگر روشن باشد. تا دیروز این‌جا هیچ نمی‌گفت و کسی که
+           تیک را نزده بود، خیال می‌کرد کار تمام است. */
+        '<div class="ce-note' + (pushOn() ? " on" : "") + '">' +
+          (pushOn()
+            ? '<svg class="st-ic ic-done" aria-hidden="true"><use href="#i-done"></use></svg>' +
+              " اعلان روشن است — این خبر با برنامهٔ بسته هم می‌رسد."
+            : '<svg class="st-ic ic-bell" aria-hidden="true"><use href="#i-bell"></use></svg>' +
+              " یادآورِ مرورگر خاموش است؛ تا روشن نشود، این خبر فقط وقتی می‌آید که" +
+              " کارتابل باز باشد." +
+              (canPush() ? ' <button type="button" class="ce-pon" id="cePushOn">روشن کن</button>' : "")) +
+        "</div>" +
         '<div class="ce-acts">' +
           '<button type="button" class="btn btn-brass ce-save" id="ceAdd">' +
             (editing ? "ذخیرهٔ تغییر" : "+ افزودنِ مناسبت") + "</button>" +
@@ -371,8 +432,8 @@
     }
     bindChips();
 
-    var yr = document.getElementById("ceYear");
-    if (yr) yr.addEventListener("change", function () { draft.y = yr.checked ? 1 : 0; });
+    var rep = document.getElementById("ceRep");
+    if (rep) rep.addEventListener("change", function () { draft.r = Number(rep.value) || 0; });
 
     var add = document.getElementById("ceAdd");
     if (add) add.addEventListener("click", function () {
@@ -385,7 +446,7 @@
       var when = (p.jy && p.jm && p.jd) ? keyOf(p.jy, p.jm, clampDay(p.jy, p.jm, p.jd)) : k;
       var row = {
         t: t, n: (document.getElementById("ceNote").value || "").trim(),
-        d: when, y: draft.y ? 1 : 0, a: draft.a.slice(),
+        d: when, r: draft.r || 0, y: undefined, a: draft.a.slice(),
         h: /^\d{1,2}:\d{2}$/.test(toEn(hv)) ? toEn(hv) : DEF_H
       };
       if (draft.id) {
@@ -409,7 +470,7 @@
       b.addEventListener("click", function () {
         var e = list().filter(function (x) { return x.id === b.getAttribute("data-ce-edit"); })[0];
         if (!e) return;
-        draft = { id: e.id, d: e.d, t: e.t, n: e.n || "", y: e.y ? 1 : 0,
+        draft = { id: e.id, d: e.d, t: e.t, n: e.n || "", r: repOf(e),
                   a: aheadOf(e).slice(), h: e.h || DEF_H };
         mount(k);
         try { document.getElementById("ceTitle").focus(); } catch (x) { }
@@ -439,12 +500,33 @@
       });
     });
 
+    var pon = document.getElementById("cePushOn");
+    if (pon) pon.addEventListener("click", async function () {
+      pon.disabled = true;
+      pon.textContent = "…";
+      try { await REMIND.enable(); } catch (e) { }
+      mount(k);
+    });
+
     box.querySelectorAll("[data-ce-go]").forEach(function (b) {
       b.addEventListener("click", function () {
         var p = parts(b.getAttribute("data-ce-go"));
         try { if (window.CAL && CAL.show) CAL.show(p.jy, p.jm, p.jd); } catch (e) { }
       });
     });
+  }
+
+  /* یادآورِ مرورگر روشن است یا نه — از همان جایی که remind
+     می‌خواندش، تا دو جا دو جواب ندهند. */
+  function pushOn() {
+    try { return !!(window.REMIND && REMIND.on && REMIND.on()); } catch (e) { return false; }
+  }
+  function canPush() {
+    try {
+      return typeof Notification !== "undefined" &&
+             "serviceWorker" in navigator && "PushManager" in window &&
+             !!(window.REMIND && REMIND.enable);
+    } catch (e) { return false; }
   }
 
   /* ---------- زنگوله ---------- */
@@ -485,9 +567,10 @@
   }
 
   window.CALEVT = {
-    onDay: onDay, cellMark: cellMark, hasOn: hasOn, mount: mount,
+    onDay: onDay, cellMark: cellMark, mount: mount,
     due: due, scan: scan, list: list, nextOcc: nextOcc, aheadOf: aheadOf,
-    upcoming: upcoming, pushQueue: pushQueue, hourOf: hourOf, AHEAD: AHEAD
+    upcoming: upcoming, pushQueue: pushQueue, hourOf: hourOf,
+    repOf: repOf, repWord: repWord, AHEAD: AHEAD, REPS: REPS
   };
 
   function start() {

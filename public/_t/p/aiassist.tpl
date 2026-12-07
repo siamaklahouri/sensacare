@@ -25,7 +25,7 @@ function aiRenderLog(){
   const log = document.getElementById("aiLog");
   if(!log) return;
   if(!aiHistory.length){
-    log.innerHTML = '<div class="ai-empty"><span class="big">🤖</span>' +
+    log.innerHTML = '<div class="ai-empty"><span class="big"><svg class="st-ic ic-ai" aria-hidden="true"><use href="#i-ai"></use></svg></span>' +
       'سلام! هر چه می‌خواهید بپرسید.<br>هم از کارتابل می‌دانم، هم سؤال‌های دیگرتان را جواب می‌دهم.</div>';
     return;
   }

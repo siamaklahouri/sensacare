@@ -9,7 +9,7 @@
           <h3>فایل‌ها</h3>
 
           <div class="zp-drop" id="zpDrop">
-            <div class="zp-drop-ic">🗜️</div>
+            <div class="zp-drop-ic"><svg class="st-ic ic-zip" aria-hidden="true"><use href="#i-zip"></use></svg></div>
             <div class="zp-drop-t">فایل‌ها را بکشید و این‌جا رها کنید</div>
             <button type="button" class="btn btn-brass btn-sm" id="zpPick">انتخاب از دستگاه</button>
             <input type="file" id="zpFile" multiple hidden aria-label="انتخاب فایل برای فشرده‌سازی">

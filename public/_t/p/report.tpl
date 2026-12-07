@@ -11,7 +11,7 @@
 
   <div class="panel rp-drop" id="rpDrop">
     <input type="file" id="rpFile" accept=".xlsx,.xls,.xlsm,.csv" aria-label="فایلِ اکسل برای گزارش" hidden>
-    <div class="rp-ic">📄</div>
+    <div class="rp-ic"><svg class="st-ic ic-file" aria-hidden="true"><use href="#i-file"></use></svg></div>
     <button type="button" class="btn btn-brass" id="rpPick">⬆ انتخاب فایل اکسل</button>
     <div class="rp-hint">یا فایل را همین‌جا رها کنید — xlsx، xls یا csv</div>
     <div class="rp-note" id="rpNote"></div>

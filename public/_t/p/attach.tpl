@@ -119,7 +119,7 @@
     list.innerHTML = files.map(function (f) {
       return '<div class="at-row">' +
         (isPic(f) ? '<button type="button" class="at-eye" data-see="' + escapeHtml(f.id) +
-            '" data-nm="' + escapeHtml(f.name) + '" title="نمایش">👁</button>' : "") +
+            '" data-nm="' + escapeHtml(f.name) + '" title="نمایش"><svg class="st-ic ic-eye" aria-hidden="true"><use href="#i-eye"></use></svg></button>' : "") +
         '<a class="at-name" href="' + escapeHtml(KARTABL_API + "/files/" + f.id) + '" download>' +
         escapeHtml(f.name) + '</a>' +
         '<span class="at-size">' + escapeHtml(fmtSize(f.size)) + '</span>' +

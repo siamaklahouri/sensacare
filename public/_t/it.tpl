@@ -920,7 +920,7 @@ window.KARTABL_IDB      = "{{IDB}}";
     <!-- جست‌وجوی سراسری: بینِ همهٔ ماه‌ها و جدول‌ها. Ctrl+K هم همین را باز می‌کند. -->
     <button type="button" class="find-btn" id="findBtn" title="جست‌وجو (Ctrl+K)" aria-label="جست‌وجو"><span class="fb-ic"><svg class="st-ic ic-search" aria-hidden="true"><use href="#i-search"></use></svg></span><span class="fb-t">جست‌وجو در همهٔ ماه‌ها و جدول‌ها…</span><span class="fb-k">Ctrl K</span></button>
     <button type="button" class="month-btn" id="monthBtn" title="ماه‌ها">
-      <span class="ic">🗓</span><span id="monthBtnLabel">—</span><span class="caret">▾</span>
+      <span class="ic"><svg class="st-ic ic-cal" aria-hidden="true"><use href="#i-cal"></use></svg></span><span id="monthBtnLabel">—</span><span class="caret">▾</span>
     </button>
     <span class="topbar-date" id="topbarDate">—</span>
     <span class="topbar-clock" id="topbarClock">--:--:--</span>
@@ -1109,7 +1109,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       <!-- «بازنشانی» بالا می‌ماند: کارِ همهٔ جدول است، نه افزودنِ یک
            ردیف. دکمهٔ افزودن مثل بقیهٔ جدول‌ها پایین رفت. -->
       <div class="toolbar">
-        <button class="btn btn-brass btn-sm" id="bulkAddBtn" title="یک کار را روی چند روزِ ماه بگذارید — مثلاً هر چهارشنبه">🗓 کار روی چند روز</button>
+        <button class="btn btn-brass btn-sm" id="bulkAddBtn" title="یک کار را روی چند روزِ ماه بگذارید — مثلاً هر چهارشنبه"><svg class="st-ic ic-cal" aria-hidden="true"><use href="#i-cal"></use></svg> کار روی چند روز</button>
         <button class="btn btn-ghost btn-sm" id="sortTasksBtn" title="فهرست را به ترتیبِ مهلت بچین">↕ ترتیب بر اساس مهلت</button>
         <button class="btn btn-ghost" id="resetTasksBtn">بازنشانی چک‌لیست</button>
       </div>
@@ -1361,7 +1361,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       <div class="section-title">پینگ دستگاه‌ها</div>
       <div class="section-sub">نشانی‌های مهم را این‌جا نگه دارید و با یک کلیک ببینید زنده‌اند یا نه — همه با هم، یا تک‌تک</div>
       <div class="toolbar">
-        <button class="btn btn-brass btn-sm" id="pingAllBtn" title="همهٔ نشانی‌ها را با هم بررسی کن">⚡ پینگ همه</button>
+        <button class="btn btn-brass btn-sm" id="pingAllBtn" title="همهٔ نشانی‌ها را با هم بررسی کن"><svg class="st-ic ic-plug" aria-hidden="true"><use href="#i-plug"></use></svg> پینگ همه</button>
       </div>
       <div class="cards" id="pingCards"></div>
       <div class="panel">
@@ -1636,7 +1636,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       </div>
       <div class="ai-foot">
         <div class="ai-note">Enter می‌فرستد، Shift+Enter خط تازه می‌آورد. جواب‌ها را هوش مصنوعی می‌سازد و ممکن است اشتباه باشند — عددهای مهم را از خودِ کارتابل هم ببینید. «دیتای شخصی» رمزنگاری‌شده است و به دستیار داده نمی‌شود.</div>
-        <button type="button" class="btn btn-ghost" id="aiClear">🗑 پاک کردن گفتگو</button>
+        <button type="button" class="btn btn-ghost" id="aiClear"><svg class="st-ic ic-trash" aria-hidden="true"><use href="#i-trash"></use></svg> پاک کردن گفتگو</button>
       </div>
     </section>
 
@@ -1651,19 +1651,19 @@ window.KARTABL_IDB      = "{{IDB}}";
       </div>
       <div class="panel">
         <div class="guide-item">
-          <div class="ic">📊</div>
+          <div class="ic"><svg class="st-ic ic-report" aria-hidden="true"><use href="#i-report"></use></svg></div>
           <div><h4>داشبورد</h4><p>خلاصه‌ی وضعیت ماه را به‌صورت کارت، نمودار و مهر پیشرفت نشان می‌دهد — به‌طور خودکار از چک‌لیست محاسبه می‌شود.</p></div>
         </div>
         <div class="guide-item">
-          <div class="ic">✅</div>
+          <div class="ic"><svg class="st-ic ic-done" aria-hidden="true"><use href="#i-done"></use></svg></div>
           <div><h4>چک‌لیست وظایف ماهانه</h4><p>وظایف تکرارشونده را مدیریت کنید: وضعیت و اولویت را از منوی کشویی هر ردیف انتخاب نمایید، وظیفه اضافه یا حذف کنید.</p></div>
         </div>
         <div class="guide-item">
-          <div class="ic">🗓️</div>
+          <div class="ic"><svg class="st-ic ic-cal" aria-hidden="true"><use href="#i-cal"></use></svg></div>
           <div><h4>برنامه روزانه</h4><p>برای هر روز ماه، وظایف اصلی، جلسات و وضعیت پیشرفت را ثبت کنید. تا کاری «انجام شد» بخورد، تاریخِ انجامش خودش می‌افتد.</p></div>
         </div>
         <div class="guide-item">
-          <div class="ic">📆</div>
+          <div class="ic"><svg class="st-ic ic-cal" aria-hidden="true"><use href="#i-cal"></use></svg></div>
           <div><h4>تقویم</h4><p>همان کارها، این بار روی تقویمِ ماه: هر روز با وظیفه‌ها و مهلت‌های خودش.
             تعطیلی‌ها به‌رنگ‌اند — جمعه‌ها، تعطیلیِ رسمیِ شمسی، و قمری‌ها که کنارشان <b>*</b> دارد چون
             روزِ دقیقشان را هلال تعیین می‌کند؛ اگر اعلامِ رسمی یک روز آن‌طرف‌تر بود، از بالای همان صفحه
@@ -1672,24 +1672,24 @@ window.KARTABL_IDB      = "{{IDB}}";
         </div>
 <!--IT-->
         <div class="guide-item">
-          <div class="ic">📈</div>
+          <div class="ic"><svg class="st-ic ic-report" aria-hidden="true"><use href="#i-report"></use></svg></div>
           <div><h4>شاخص‌های کلیدی (KPI)</h4><p>هدف و مقدار واقعی هر شاخص فنی (مثل آپ‌تایم یا نرخ موفقیت بکاپ) را وارد کنید تا انحراف و درصد تحقق به‌طور خودکار محاسبه و نمودار آن رسم شود.</p></div>
         </div>
 <!--/IT-->
         <div class="guide-item" data-feat="view:servers">
-          <div class="ic">🖥️</div>
+          <div class="ic"><svg class="st-ic ic-monitor" aria-hidden="true"><use href="#i-monitor"></use></svg></div>
           <div><h4>سرورها و بکاپ</h4><p>فهرست سرورها، زمان‌بندی بکاپ و تقویم بکاپ روزانه. هر افزودن سرور، ویرایش سلول یا تیک‌زدنِ تقویم، همان لحظه روی سرور ذخیره می‌شود.</p></div>
         </div>
         <div class="guide-item" data-feat="view:companies">
-          <div class="ic">🏢</div>
+          <div class="ic"><svg class="st-ic ic-building" aria-hidden="true"><use href="#i-building"></use></svg></div>
           <div><h4>شرکت‌ها</h4><p>تاریخچهٔ بازدید و پشتیبانی هر شرکت. می‌توانید بازدید تازه اضافه کنید یا شرکت جدید بسازید؛ همه‌چیز خودکار ذخیره می‌شود.</p></div>
         </div>
         <div class="guide-item" data-feat="view:mvpn">
-          <div class="ic">📱</div>
+          <div class="ic"><svg class="st-ic ic-phone" aria-hidden="true"><use href="#i-phone"></use></svg></div>
           <div><h4>سرویس MVPN</h4><p>فهرست خطوط سازمانی. روی هر خانه کلیک کنید تا ویرایش شود، یا خط تازه اضافه کنید — خودکار ذخیره می‌شود.</p></div>
         </div>
         <div class="guide-item" data-feat="view:servers">
-          <div class="ic">🛰️</div>
+          <div class="ic"><svg class="st-ic ic-wifi" aria-hidden="true"><use href="#i-wifi"></use></svg></div>
           <div><h4>چک‌لیست بررسی ریموت روزانه</h4><p>روی هر روز کلیک کنید تا علامت «بررسی‌شده و موفق» بخورد، یا سرور و روزِ تازه اضافه کنید.</p></div>
         </div>
         <div class="legend-row">
@@ -1706,7 +1706,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 
 <div class="exp-ov" id="expOverlay" hidden>
   <div class="exp-box">
-    <div class="exp-ic">⏳</div>
+    <div class="exp-ic"><svg class="st-ic ic-clock" aria-hidden="true"><use href="#i-clock"></use></svg></div>
     <h3>مهلتِ این کارتابل رو به پایان است</h3>
     <div class="exp-n" id="expDays"></div>
     <p id="expNote"></p>
@@ -2170,8 +2170,8 @@ function renderTaskModalItem(t){
   return `<div class="cm-item">
     <div class="cm-item-title">${escapeHtml(t.task||"(بدون عنوان)")}</div>
     <div class="cm-item-meta">
-      ${t.category? `<span>📂 ${escapeHtml(t.category)}</span>`:""}
-      ${t.owner? `<span>👤 ${escapeHtml(t.owner)}</span>`:""}
+      ${t.category? `<span><svg class="st-ic ic-folder" aria-hidden="true"><use href="#i-folder"></use></svg> ${escapeHtml(t.category)}</span>`:""}
+      ${t.owner? `<span><svg class="st-ic ic-user" aria-hidden="true"><use href="#i-user"></use></svg> ${escapeHtml(t.owner)}</span>`:""}
       ${t.deadline!=null && t.deadline!==""? `<span>📅 روز ${fa(t.deadline)}</span>`:""}
       ${t.priority? `<span>🚦 ${escapeHtml(t.priority)}</span>`:""}
     </div>
@@ -2181,8 +2181,8 @@ function renderDayModalItem(d, idx){
   return `<div class="cm-item">
     <div class="cm-item-title">ردیف ${fa((idx!=null?idx:0)+1)}${d.main? " — "+escapeHtml(d.main):""}</div>
     <div class="cm-item-meta">
-      ${d.meet? `<span>🤝 ${escapeHtml(d.meet)}</span>`:""}
-      ${d.company? `<span>🏢 ${escapeHtml(d.company)}</span>`:""}
+      ${d.meet? `<span><svg class="st-ic ic-users" aria-hidden="true"><use href="#i-users"></use></svg> ${escapeHtml(d.meet)}</span>`:""}
+      ${d.company? `<span><svg class="st-ic ic-building" aria-hidden="true"><use href="#i-building"></use></svg> ${escapeHtml(d.company)}</span>`:""}
     </div>
   </div>`;
 }
@@ -2217,8 +2217,8 @@ function renderRemoteStatusModalItem(p){
   return `<div class="cm-item">
     <div class="cm-item-title">${escapeHtml(p.server)}</div>
     <div class="cm-item-meta">
-      <span>✅ ${fa(p.count)} روز بررسی‌شده</span>
-      <span>📊 ${fa(p.pct)}٪</span>
+      <span><svg class="st-ic ic-done" aria-hidden="true"><use href="#i-done"></use></svg> ${fa(p.count)} روز بررسی‌شده</span>
+      <span><svg class="st-ic ic-report" aria-hidden="true"><use href="#i-report"></use></svg> ${fa(p.pct)}٪</span>
     </div>
   </div>`;
 }
@@ -2255,7 +2255,7 @@ function renderCompanyLastVisits(){
   });
   el.innerHTML = rows.map(r=>`
     <div class="clv-row">
-      <span class="clv-name">🏢 ${escapeHtml(r.name)}</span>
+      <span class="clv-name"><svg class="st-ic ic-building" aria-hidden="true"><use href="#i-building"></use></svg> ${escapeHtml(r.name)}</span>
       ${r.last
         ? `<span class="clv-date">${escapeHtml(r.last.dateStr)}<span class="clv-type">${escapeHtml(TYPE_LABELS_FA[r.last.type]||r.last.type||"")}</span></span>`
         : `<span class="clv-date clv-empty">بدون بازدید ثبت‌شده</span>`}
@@ -2586,7 +2586,7 @@ function checkAndFireReminders(){
   const daily = computeDailyImportantReminders().filter(r=>r.overdue);
   daily.forEach(r=>{
     if(!alreadyNotified(r.key)){
-      fireBrowserNotification("⭐ یادآوری برنامه روزانه", r.text);
+      fireBrowserNotification("⭐ یادآوری برنامهٔ روزانه", r.text);
       enqueueReminderModal("یادآوری برنامهٔ روزانه", r.text, "i-flag");
       markNotified(r.key);
       if(state.days[r.idx]) state.days[r.idx].reminderFired = true;
@@ -2916,7 +2916,7 @@ function renderChecklist(){
       </td>
       <td class="editable-text col-hide-s"><input type="text" data-field="note" aria-label="توضیحات" value="${escapeHtml(t.note)}"></td>
       <td class="clip-cell col-hide-s" data-kind="task" data-i="${i}" data-nocp>
-        <button type="button" class="clip-btn" title="افزودن پیوست">📎</button>
+        <button type="button" class="clip-btn" title="افزودن پیوست"><svg class="st-ic ic-clip" aria-hidden="true"><use href="#i-clip"></use></svg></button>
       </td>
       <td class="rep-cell col-hide-s" data-nocp>
         <select class="rep-box" data-rep="${i}" title="${repeatLabel(t)}">
@@ -3051,10 +3051,10 @@ function renderDaily(){
           title="تاریخِ انجام — برای تغییر کلیک کنید">${escapeHtml(fa(d.doneDate||""))}</td>
       <td style="text-align:center;" class="col-hide-s">
         <button type="button" class="star-btn ${d.important?'is-important':''}" data-star-idx="${d.idx}"
-          title="${d.important && d.reminderAt ? 'یادآوری: '+formatReminderAtFa(d.reminderAt) : 'علامت‌گذاری به‌عنوان مهم برای یادآوری'}">${d.important?'⭐':'☆'}</button>
+          title="${d.important && d.reminderAt ? 'یادآوری: '+formatReminderAtFa(d.reminderAt) : 'علامت‌گذاری به‌عنوان مهم برای یادآوری'}">${d.important?'<svg class="st-ic ic-star-on" aria-hidden="true"><use href="#i-star-on"></use></svg>':'<svg class="st-ic ic-star" aria-hidden="true"><use href="#i-star"></use></svg>'}</button>
       </td>
       <td class="clip-cell col-hide-s" data-kind="day" data-i="${d.idx}" data-nocp>
-        <button type="button" class="clip-btn" title="افزودن پیوست">📎</button>
+        <button type="button" class="clip-btn" title="افزودن پیوست"><svg class="st-ic ic-clip" aria-hidden="true"><use href="#i-clip"></use></svg></button>
       </td>
       <td><button class="btn-del" data-remove-day="${d.idx}" title="حذف این ردیف">✕</button></td>
     </tr>

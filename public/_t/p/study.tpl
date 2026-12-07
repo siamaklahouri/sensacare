@@ -382,7 +382,7 @@ window.STUDY = (function () {
         '<button type="button" class="btn btn-ghost btn-sm" id="stPrev">روزِ قبل ›</button>' +
         '<button type="button" class="btn btn-ghost btn-sm" id="stToday">امروز</button>' +
         '<button type="button" class="btn btn-ghost btn-sm" id="stNext">‹ روزِ بعد</button>' +
-        '<button type="button" class="btn btn-ghost btn-sm" id="stGoWeek">🗓 هفتهٔ این روز</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm" id="stGoWeek"><svg class="st-ic ic-cal" aria-hidden="true"><use href="#i-cal"></use></svg> هفتهٔ این روز</button>' +
       '</div>' +
       cards([
         { ic: I('i-book'), lbl: 'جلسه‌های این روز', val: fa(list.length), tone: 1,

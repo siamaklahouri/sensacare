@@ -232,7 +232,7 @@ window.IBAN = (function () {
     if (!r.ok)
       return '<div class="ib-bad">✕ ' + esc(r.why || 'درست نیست') + '</div>';
     var who = r.bank
-      ? '<div class="ib-bank">🏦 بانکِ <b>' + esc(r.bank) + '</b></div>'
+      ? '<div class="ib-bank"><svg class="st-ic ic-bank" aria-hidden="true"><use href="#i-bank"></use></svg> بانکِ <b>' + esc(r.bank) + '</b></div>'
       : '<div class="ib-bank ib-unknown">بانکش در فهرستِ ما نیست — ' +
         (kind === 'card' ? 'شش رقمِ اول: ' + esc(r.bin) : 'کدِ بانک: ' + esc(r.code)) + '</div>';
     var extra = kind === 'card' ? ''
@@ -268,7 +268,7 @@ window.IBAN = (function () {
     if (r.same)
       return show('ibMakeOut',
         '<div class="ib-ok">✓ می‌خواند — شمارهٔ حسابِ داخلِ این شبا همین است</div>' +
-        '<div class="ib-bank">🏦 بانکِ <b>' + esc(r.bank || '—') + '</b></div>' +
+        '<div class="ib-bank"><svg class="st-ic ic-bank" aria-hidden="true"><use href="#i-bank"></use></svg> بانکِ <b>' + esc(r.bank || '—') + '</b></div>' +
         '<div class="ib-acts">' + copyBtn(r.iban) + '</div>');
     show('ibMakeOut',
       '<div class="ib-bad">✕ نمی‌خواند</div>' +

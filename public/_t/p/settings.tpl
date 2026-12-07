@@ -4,7 +4,7 @@
       <div class="section-sub">رمز ورود، ربات پشتیبان، و وضعیت همگام‌سازی</div>
 
       <div class="panel">
-        <h3 class="set-h">🕘 نسخه‌های پیشین</h3>
+        <h3 class="set-h"><svg class="st-ic ic-clock" aria-hidden="true"><use href="#i-clock"></use></svg> نسخه‌های پیشین</h3>
         <p class="set-p">کارتابل از خودش عکس نگه می‌دارد — دست‌کم ده دقیقه فاصله، و شصت تای آخر.
           اگر چیزی پاک شد یا اشتباهی از فایل بازنویسی شد، همین‌جا می‌شود برش گرداند.
           کنارِ هر نسخه نوشته شده داخلش چه بوده، تا لازم نباشد حدس بزنید.
@@ -17,7 +17,7 @@
       </div>
 
       <div class="panel" id="pwaBox">
-        <h3 class="set-h">📱 برنامهٔ گوشی</h3>
+        <h3 class="set-h"><svg class="st-ic ic-phone" aria-hidden="true"><use href="#i-phone"></use></svg> برنامهٔ گوشی</h3>
         <p class="set-p">کارتابل روی گوشی می‌تواند مثلِ یک برنامهٔ اندروید نصب شود:
           نشانهٔ SLTech روی صفحهٔ خانه می‌نشیند، بی‌نوارِ آدرس و بی‌تبِ مرورگر باز
           می‌شود، نوارِ دکمه‌های پایینی می‌آید، و بعد از اولین باز شدن، بی‌اینترنت هم
@@ -37,12 +37,13 @@
       </div>
 
       <div class="panel" id="remindBox">
-        <h3 class="set-h">🔔 یادآور، حتی وقتی کارتابل بسته است</h3>
+        <h3 class="set-h"><svg class="st-ic ic-bell" aria-hidden="true"><use href="#i-bell"></use></svg> یادآور، حتی وقتی کارتابل بسته است</h3>
         <p class="set-p">یادآورها تا حالا فقط وقتی می‌آمدند که کارتابل باز بود. با روشن
           کردنِ این، صفِ یادآورها روی سرور می‌نشیند و سرور خودش خبر می‌دهد — کارتابل
-          بسته باشد یا گوشی در جیب. سه چیز می‌آید: «فردا مهلتِ این وظیفه است» از
+          بسته باشد یا گوشی در جیب. چهار چیز می‌آید: «فردا مهلتِ این وظیفه است» از
           چک‌لیستِ هر ماه (نه فقط ماهِ جاری)، ساعتِ یادآورِ ردیف‌های مهمِ برنامهٔ روزانه،
-          و دو روز قبل از سررسیدهای دیتای شخصی.</p>
+          دو روز قبل از سررسیدهای دیتای شخصی، و مناسبت‌های تقویم — تولد و سالگرد و
+          هر چیزی که آن‌جا ثبت کرده‌اید، سرِ همان ساعتی که خودتان گفته‌اید.</p>
         <p class="set-p">دربارهٔ دیتای شخصی: آن‌چه بالا می‌رود فقط <b>تاریخ</b> است و متنِ
           اعلان کلی — «یک سررسید نزدیک است». رمزِ آن صندوق مثلِ همیشه به سرور نمی‌رسد
           و قرار هم نیست برسد. برای این‌که اعلان بیاید باید یک بار اجازهٔ اعلانِ مرورگر
@@ -72,7 +73,7 @@
       </div>
 
       <div class="panel">
-        <h3 class="set-h">🎨 تم کارتابل</h3>
+        <h3 class="set-h"><svg class="st-ic ic-palette" aria-hidden="true"><use href="#i-palette"></use></svg> تم کارتابل</h3>
         <p class="set-p">رنگِ کاغذ و رنگِ برندِ کارتابل را خودتان انتخاب کنید. تم روی
           همهٔ دستگاه‌هایتان یکی می‌ماند، و دکمهٔ شب/روزِ نوارِ بالا سرِ جایش است —
           هر تم، حالتِ شبِ خودش را هم دارد.</p>
@@ -80,7 +81,7 @@
       </div>
 
       <div class="panel">
-        <h3 class="set-h">☁️ همگام‌سازی</h3>
+        <h3 class="set-h"><svg class="st-ic ic-cloud" aria-hidden="true"><use href="#i-cloud"></use></svg> همگام‌سازی</h3>
         <p class="set-p">داده‌های کارتابل روی سرور می‌مانند، پس با هر مرورگر و هر دستگاهی که وارد شوید همین‌ها را می‌بینید. اگر اینترنت قطع شود کارتابل با نسخهٔ همین مرورگر کار می‌کند و به‌محض وصل شدن، تغییرها بالا می‌روند.</p>
         <div class="set-row">
           <span class="set-state" id="cloudStatus">در حال بررسی…</span>
@@ -91,7 +92,7 @@
       </div>
 
       <div class="panel" data-feat="pass">
-        <h3 class="set-h">🔑 رمز ورود</h3>
+        <h3 class="set-h"><svg class="st-ic ic-key" aria-hidden="true"><use href="#i-key"></use></svg> رمز ورود</h3>
         <p class="set-p">رمز روی سرور و به شکل PBKDF2 با ۱۰۰٬۰۰۰ دور نگه داشته می‌شود؛ نه در این صفحه هست و نه از روی چیزی که ذخیره شده درمی‌آید. با عوض کردنش، همهٔ دستگاه‌های دیگر که وارد مانده‌اند بیرون می‌افتند.</p>
         <form id="passForm" autocomplete="off">
           <div class="set-grid">
@@ -113,13 +114,13 @@
       </div>
 
       <div class="panel" data-feat="charts">
-        <h3 class="set-h">📊 نمودارهای داشبورد</h3>
+        <h3 class="set-h"><svg class="st-ic ic-report" aria-hidden="true"><use href="#i-report"></use></svg> نمودارهای داشبورد</h3>
         <p class="set-p">نمودارهای آمادهٔ داشبورد را می‌توانید خاموش کنید، و از روی همان جدول‌هایی که در کارتابل دارید نمودارِ تازه بسازید. چیدمان با خودِ کارتابل ذخیره و پشتیبان گرفته می‌شود، پس روی هر دستگاهی یکی است.</p>
         <div id="chartCfgBody"></div>
       </div>
 
       <div class="panel" data-feat="aikey">
-        <h3 class="set-h">🤖 موتور دستیار هوشمند</h3>
+        <h3 class="set-h"><svg class="st-ic ic-ai" aria-hidden="true"><use href="#i-ai"></use></svg> موتور دستیار هوشمند</h3>
         <p class="set-p">دستیار به‌طور پیش‌فرض روی هوش مصنوعیِ رایگانِ کلادفلر کار می‌کند — چیزی لازم ندارد، ولی کیفیتش متوسط است و گاهی در فارسی گیج می‌زند. اگر کلید API کلاد داشته باشید، این‌جا بگذاریدش تا دستیار از همان لحظه با کلاد کار کند. کلید را از <code dir="ltr">console.anthropic.com</code> می‌سازید و هزینه‌اش پای مصرف خودتان است.</p>
         <div class="set-row">
           <span class="set-state" id="aiProvider">در حال بررسی…</span>
@@ -137,7 +138,7 @@
       </div>
 
       <div class="panel" data-feat="backup">
-        <h3 class="set-h">🤖 پشتیبان شبانه در تلگرام</h3>
+        <h3 class="set-h"><svg class="st-ic ic-ai" aria-hidden="true"><use href="#i-ai"></use></svg> پشتیبان شبانه در تلگرام</h3>
         <p class="set-p">هر شب یک زیپ کامل — فایل داده، فایل اکسل، و خودِ صفحهٔ کارتابل — برای ربات شما فرستاده می‌شود. با همان زیپ، کارتابل بدون سرور و بدون اینترنت هم باز می‌شود.</p>
         <div class="set-grid">
           <label>توکن ربات تلگرام
@@ -156,7 +157,7 @@
         </div>
         <hr class="set-hr">
         <div class="set-row">
-          <button type="button" class="btn btn-ghost" id="backupNowBtn">📤 همین حالا یک پشتیبان بفرست</button>
+          <button type="button" class="btn btn-ghost" id="backupNowBtn"><svg class="st-ic ic-report" aria-hidden="true"><use href="#i-report"></use></svg> همین حالا یک پشتیبان بفرست</button>
           <button type="button" class="btn btn-ghost" id="backupDownloadBtn">⬇ دانلود زیپ پشتیبان</button>
           <span class="set-state" id="backupState"></span>
         </div>
@@ -167,7 +168,7 @@
 
       <!-- فقط در مرورگرهایی که File System Access دارند دیده می‌شود -->
       <div class="panel" id="folderPanel" data-feat="folder" hidden>
-        <h3 class="set-h">🗂️ آینهٔ اکسل روی سیستم (اختیاری)</h3>
+        <h3 class="set-h"><svg class="st-ic ic-folder" aria-hidden="true"><use href="#i-folder"></use></svg> آینهٔ اکسل روی سیستم (اختیاری)</h3>
         <p class="set-p">اگر بخواهید، کارتابل می‌تواند هم‌زمان یک فایل اکسل را در پوشه‌ای روی سیستم شما به‌روز نگه دارد. برای کار کردن با کارتابل لازم نیست — داده‌ها روی سرور هستند و پشتیبان شبانه هم می‌رود. این فقط برای وقتی است که بخواهید همان فایل اکسل همیشه روی دیسک خودتان تازه باشد. (فقط Chrome و Edge این امکان را دارند.)</p>
         <div class="set-row">
           <button type="button" class="btn btn-brass" id="connectFolderBtn">اتصال به پوشه روی سیستم</button>

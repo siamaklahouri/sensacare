@@ -100,6 +100,28 @@
   .ce-upn{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; }
   .ce-upd{ flex:0 0 auto; font-size:11px; color:var(--ink-faint); }
   .ce-plain{ font-size:13px; color:var(--ink-soft); line-height:1.9; text-align:center; }
+  .ce-rep select.ce-in{ cursor:pointer; }
+
+  /* ---------- وضعیتِ اعلان ---------- */
+  .ce-note{
+    display:flex; align-items:flex-start; gap:7px; flex-wrap:wrap;
+    font-size:11.5px; line-height:1.85; padding:8px 10px; border-radius:10px;
+    background:var(--amber-bg); color:var(--ink-soft);
+    box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--amber) 26%, transparent);
+  }
+  .ce-note.on{
+    background:color-mix(in srgb, #1E7A4A 9%, var(--white));
+    box-shadow:inset 0 0 0 1px color-mix(in srgb, #1E7A4A 24%, transparent);
+  }
+  [data-theme="dark"] .ce-note.on{ background:color-mix(in srgb, #5FB07E 14%, transparent); }
+  .ce-note svg{ flex:0 0 auto; margin-top:3px; }
+  .ce-pon{
+    font-family:var(--font-body); font-size:11.5px; font-weight:800; cursor:pointer;
+    padding:3px 10px; border-radius:20px; border:0;
+    background:var(--brass); color:#fff;
+  }
+  .ce-pon:hover{ filter:brightness(1.08); }
+  .ce-pon[disabled]{ opacity:.6; cursor:default; }
 
   /* ---------- پاپ‌آپِ یادآوری ---------- */
   .ce-ov{
