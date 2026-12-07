@@ -97,9 +97,9 @@
          «خواندم» است. پیش از این می‌بردشان سرِ تنظیمات، که نه کسی
          خواسته بود و نه کاری از آن‌جا پیش می‌رفت. */
       if (left <= 0)
-        add("bad", "⏳", "مهلتِ کارتابل تمام شد", "با مدیر تماس بگیرید.", "exp-over");
+        add("bad", '<svg class="st-ic ic-clock" aria-hidden="true"><use href="#i-clock"></use></svg>', "مهلتِ کارتابل تمام شد", "با مدیر تماس بگیرید.", "exp-over");
       else if (left <= 7)
-        add("warn", "⏳", "مهلتِ کارتابل نزدیک است", faN(left) + " روز مانده.", "exp-soon");
+        add("warn", '<svg class="st-ic ic-clock" aria-hidden="true"><use href="#i-clock"></use></svg>', "مهلتِ کارتابل نزدیک است", faN(left) + " روز مانده.", "exp-soon");
     }
 
     /* کارهای عقب‌افتادهٔ چک‌لیست */
@@ -110,7 +110,7 @@
         return d && td && d < td && !isDone(t.status);
       }).map(function (t) { return String(t.task || "").trim() || "بی‌عنوان"; });
       if (late.length)
-        add("bad", "⚠️", PLU.pick(late.length, "کارِ عقب‌افتاده", "کارهای عقب‌افتاده"),
+        add("bad", '<svg class="st-ic ic-warn" aria-hidden="true"><use href="#i-warn"></use></svg>', PLU.pick(late.length, "کارِ عقب‌افتاده", "کارهای عقب‌افتاده"),
           late.length === 1 ? late[0] : PLU.n(late.length, "کار") + " — " + late[0],
           "late|" + late.slice().sort().join("|"),
           function () { goView("checklist"); });
@@ -125,7 +125,7 @@
         return false;
       }).map(function (d) { return String(d.main || "").trim() || "بی‌عنوان"; });
       if (rem.length)
-        add("warn", "⭐", PLU.pick(rem.length, "یادآورِ برنامهٔ روزانه", "یادآورهای برنامهٔ روزانه"),
+        add("warn", '<svg class="st-ic ic-star" aria-hidden="true"><use href="#i-star"></use></svg>', PLU.pick(rem.length, "یادآورِ برنامهٔ روزانه", "یادآورهای برنامهٔ روزانه"),
           rem.length === 1 ? rem[0] : PLU.n(rem.length, "یادآور") + " — " + rem[0],
           "rem|" + rem.slice().sort().join("|"),
           function () { goView("daily"); });
@@ -136,7 +136,7 @@
     if (bp && Number(bp.n)) {
       var when = "";
       try { when = faDateTime(Number(bp.at)); } catch (e) { }
-      add("bad", "🔐", "رمزِ اشتباه زده شده",
+      add("bad", '<svg class="st-ic ic-lock" aria-hidden="true"><use href="#i-lock"></use></svg>', "رمزِ اشتباه زده شده",
         PLU.n(bp.n, "بار") + (when ? " — " + when : ""), "badpass|" + bp.n);
     }
 
@@ -159,10 +159,10 @@
 
     /* نخوانده‌های گفت‌وگو و بخش‌های مشترک — این دو خودشان خبر می‌دهند */
     var ch = Number(window.CHAT_UNREAD || 0);
-    if (ch) add("info", "💬", PLU.pick(ch, "پیامِ خوانده‌نشده", "پیام‌های خوانده‌نشده"),
+    if (ch) add("info", '<svg class="st-ic ic-chat" aria-hidden="true"><use href="#i-chat"></use></svg>', PLU.pick(ch, "پیامِ خوانده‌نشده", "پیام‌های خوانده‌نشده"),
       PLU.n(ch, "پیامِ تازه"), "chat|" + ch, goChat);
     var sh = Number(window.SHARED_UNREAD || 0);
-    if (sh) add("info", "✅", PLU.pick(sh, "تغییر در بخش‌های مشترک", "تغییرها در بخش‌های مشترک"),
+    if (sh) add("info", '<svg class="st-ic ic-done" aria-hidden="true"><use href="#i-done"></use></svg>', PLU.pick(sh, "تغییر در بخش‌های مشترک", "تغییرها در بخش‌های مشترک"),
       PLU.n(sh, "تغییرِ تازه"), "shared|" + sh, goShared);
 
     /* منبع‌های دیگری که خودشان را ثبت کرده‌اند — اگر «برو» نداده

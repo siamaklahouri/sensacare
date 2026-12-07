@@ -1934,6 +1934,12 @@ const worker = {
         html = html.split('{{LD}}').join(
           '<script type="application/ld+json">' +
           jsonForScript(homeLd(siteBase(env, url, site), slSt)) + '</script>');
+        /* نقشِ یکجای آیکن‌ها هم یک پارهٔ معمولی است و باید مثلِ صفحهٔ
+           کارتابل و پنل از withParts رد شود — وگرنه <use href="#i-…">ها
+           به هیچ‌چیز اشاره می‌کنند و همهٔ نشانه‌های صفحهٔ خانه خالی
+           می‌مانند. یک بار همین شد و سی‌وهفت آیکن نیامد. */
+        html = await withParts(env, req, html);
+        if (html == null) return Response.redirect(new URL(ADMIN_PAGE, req.url).toString(), 302);
         html = await liftAssets(html, 'home');
         return withSecurity(new Response(html, { headers: {
           'Content-Type': 'text/html; charset=utf-8',

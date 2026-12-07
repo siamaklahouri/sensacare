@@ -316,11 +316,17 @@ a{ color:var(--brass-ink); }
   transition:box-shadow .2s, transform .15s, border-color .2s; }
 .stat:hover{ box-shadow:var(--sh-2); transform:translateY(-2px);
   border-color:color-mix(in srgb, var(--sc, var(--brass)) 45%, var(--line)); }
-/* نوارِ رنگی لبهٔ «شروع» است، پس در راست‌چین سمتِ راست می‌نشیند.
-   محو می‌شود تا مثلِ یک خطِ چسبیده به نظر نیاید. */
-.stat::before{ content:""; position:absolute; inset-block:0; inset-inline-start:0;
-  width:4px; background:linear-gradient(to bottom,
-    var(--sc, var(--brass)), color-mix(in srgb, var(--sc, var(--brass)) 25%, transparent)); }
+/* همان نوارِ کارتابل، نه یک نوارِ دیگر: سه پیکسل، بالای کارت، تمامِ
+   عرض، و گرادیان «to left» چون صفحه راست‌به‌چپ است و نوار باید از
+   لبهٔ شروع بیاید. پیش از این پنل نوارِ عمودیِ چهارپیکسلیِ کنارِ کارت
+   داشت — یعنی دو زبان برای یک چیز، و پنل از کارتابل عقب به نظر
+   می‌آمد. */
+.stat::before{ content:""; position:absolute;
+  top:0; right:0; left:0; bottom:auto; width:auto; height:3px;
+  background:linear-gradient(to left,
+    var(--sc, var(--brass)),
+    color-mix(in srgb, var(--sc, var(--brass)) 30%, transparent) 78%,
+    transparent); }
 /* هالهٔ خیلی کم‌رنگِ هم‌رنگِ کارت، پشتِ عدد — کارت را از یک کادرِ
    سفیدِ ساده درمی‌آورد بی‌آنکه متن را کم‌سو کند. */
 .stat::after{ content:""; position:absolute; inset-block-start:-34px; inset-inline-start:-30px;
@@ -863,7 +869,16 @@ table.inv-tab td.desc{ text-align:right; }
 {{PART:updowncss}}
   /* آیکنِ برداری — پنل شیوه‌نامهٔ مشترکِ کارتابل را ندارد، پس
      اندازه‌اش همین‌جا نوشته می‌شود. */
-  svg.st-ic{ width:15px; height:15px; flex:0 0 auto; vertical-align:-2px; }
+  /* قلمِ همهٔ نشانه‌ها یک‌جا. این‌ها داخلِ <use> کپی می‌شوند و انتخابگرِ
+   CSS به درونِ آن کپی نمی‌رسد — ولی ویژگی‌های ارث‌بر (fill و stroke)
+   می‌رسند. پس به‌جای نوشتنِ پنج صفت روی دویست‌وپنجاه شکل در نقشِ
+   آیکن‌ها، یک بار این‌جا نوشته می‌شود؛ نقش نصف شد.
+   (شکلِ پُر صفتِ خودش را دارد و بر ارث می‌چربد.) */
+svg:has(> use){
+  fill:none; stroke:currentColor; stroke-width:1.6;
+  stroke-linecap:round; stroke-linejoin:round;
+}
+svg.st-ic{ width:15px; height:15px; flex:0 0 auto; vertical-align:-2px; }
   .icon-btn svg.st-ic{ width:17px; height:17px; }
   .h .ic svg.st-ic, .ic svg.st-ic{ width:15px; height:15px; }
   .chip svg.st-ic{ width:12px; height:12px; vertical-align:-2px; }
@@ -948,8 +963,8 @@ table.inv-tab td.desc{ text-align:right; }
       <!-- پشتیبانِ همه با هم. فهرست همان لحظه از پایگاه‌داده خوانده
            می‌شود، پس کارتابلی که همین امروز ساخته شده هم داخلش هست. -->
       <button class="btn btn-sm" id="bkAll" title="یک زیپ با یک پوشه برای هر کارتابل">
-        🗂 پشتیبان همه، همین حالا</button>
-      <button class="btn btn-sm" id="bkAllDl" title="همان زیپ، روی همین دستگاه">⬇</button>
+        <svg class="st-ic ic-zip" aria-hidden="true"><use href="#i-zip"></use></svg> پشتیبان همه، همین حالا</button>
+      <button class="btn btn-sm" id="bkAllDl" title="همان زیپ، روی همین دستگاه"><svg class="st-ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg></button>
       <span class="n" id="opsLine" title="از گزارشِ خودِ سرور">…</span>
     </div>
     <div class="bk-note" id="bkAllNote"></div>
@@ -1394,7 +1409,7 @@ table.inv-tab td.desc{ text-align:right; }
           <input type="password" id="ekPass" autocomplete="current-password" data-lpignore="true" data-1p-ignore data-form-type="other"></div>
         <div><button class="btn btn-main" id="ekGo">ساختن کلید</button></div>
       </div>
-      <div class="hint">⚠️ از این به بعد رمزِ ادمین دو کار می‌کند: هم درِ این پنل را باز
+      <div class="hint"><svg class="st-ic ic-warn" aria-hidden="true"><use href="#i-warn"></use></svg> از این به بعد رمزِ ادمین دو کار می‌کند: هم درِ این پنل را باز
         می‌کند، هم این کلید را. وقتی رمزِ ادمین را عوض کنید، کلید همان‌جا خودش با
         رمزِ تازه دوباره پیچیده می‌شود. ساختنِ کلیدِ تازه اما بسته‌های قدیمی را باز
         نمی‌کند — ولی دسترسی‌تان خودش برمی‌گردد: دفعهٔ بعد که هر کاربر صندوقش را باز
@@ -1730,6 +1745,13 @@ const ICON = {
                '<path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/>')
 };
 
+
+/* نشانه‌های تازه از نقشِ یکجای آیکن‌ها می‌آیند (navicons) — همان نقشی
+   که کارتابل هم از آن می‌خواند. پس پنل و کارتابل یک دست آیکن دارند و
+   هیچ شکلکی به قلمِ سیستم وابسته نیست. */
+const SP = id => /^\s*</.test(String(id)) ? String(id) :
+  '<svg class="st-ic ic-' + id + '" aria-hidden="true"><use href="#i-' + id + '"></use></svg>';
+
 function openApp(lastLogin){
   /* پنهان‌کردن کافی نیست، باید از صفحه برود.
      دلیلش یک ایرادِ واقعی بود که کاربر دید: تا وقتی کادرِ رمزِ این فرم
@@ -1810,7 +1832,10 @@ async function loadOps(){
   const r = await api("/ops");
   if(!r.ok){ el.textContent = ""; return; }
   const b = r.data.backup;
-  if(!b || !b.at){ el.innerHTML = '<b style="color:var(--bad,#A6222B)">پشتیبانِ خودکار: خبری نیست</b>'; return; }
+  /* «هنوز خبری نیست» یک وضعیتِ خنثی است، نه خرابی. قرمزش می‌کردیم و
+     ادمین فکر می‌کرد چیزی شکسته. رنگِ هشدار برای وقتی می‌ماند که
+     پشتیبان واقعاً نرفته باشد. */
+  if(!b || !b.at){ el.innerHTML = '<b style="color:var(--ink-soft)">پشتیبانِ خودکار: هنوز خبری نیست</b>'; return; }
   const mins = Math.round((r.data.now - b.at) / 60000);
   const late = mins > 200 || b.ok === false;
   el.innerHTML = (late ? '<b style="color:var(--bad,#A6222B)">' : '<b>') +
@@ -1818,7 +1843,7 @@ async function loadOps(){
     (b.size ? " — " + esc(b.size) : "") +
     (b.hourly != null ? "، " + fa(b.hourly) + " نسخهٔ ساعتی" : "") +
     (b.files ? "، " + fa(b.files) + " پیوست" : "") +
-    (late ? " ⚠️" : "");
+    (late ? ' <svg class="st-ic ic-warn" aria-hidden="true"><use href="#i-warn"></use></svg>' : '');
 }
 
 /* ---------- خبرهای کارتابل ----------
@@ -1992,7 +2017,7 @@ function bellItems(){
   const ae = DATA.appErrors;
   if(ae && Number(ae.kinds)){
     const t = (ae.top || [])[0] || {};
-    add("warn", "⚠️", "خطای سرور در ۲۴ ساعت گذشته",
+    add("warn", "warn", "خطای سرور در ۲۴ ساعت گذشته",
       PLU.n(ae.kinds, "جور خطا") + "، " + PLU.n(ae.total, "بار") +
       (t.path ? " — بیشترین: " + t.method + " " + t.path : "") +
       (t.msg ? " (" + t.msg + ")" : ""),
@@ -2016,25 +2041,25 @@ function bellItems(){
         "bk-stale|" + nights, goBk);
     }
     if(b.ok){
-      add("ok", ICON.archive, "پشتیبان رفت",
+      add("ok", "zip", "پشتیبان رفت",
         when + " — " + fa(b.count || 0) + " کارتابل، " +
         fa(Math.round((b.size || 0) / 1024)) + " کیلوبایت",
         "bk-ok|" + b.at, goBk);
       if((b.failed || []).length)
-        add("warn", "⚠️", PLU.pick((b.failed || []).length,
+        add("warn", "warn", PLU.pick((b.failed || []).length,
               "یکی از ربات‌ها نگرفت", "چند ربات نگرفتند"),
           (b.failed || []).join(" و "), "bk-failed|" + b.at,
           ()=> goBellTab("site"));
       if((b.noHtml || []).length)
-        add("warn", "⚠️", PLU.pick((b.noHtml || []).length,
+        add("warn", "warn", PLU.pick((b.noHtml || []).length,
               "این کارتابل صفحهٔ HTML نداشت", "این کارتابل‌ها صفحهٔ HTML نداشتند"),
           (b.noHtml || []).join("، "), "bk-nohtml|" + b.at, goBk);
     } else {
-      add("bad", "⛔", "پشتیبان نرفت",
+      add("bad", "ban", "پشتیبان نرفت",
         when + " — " + (b.error || "بی‌دلیلِ ثبت‌شده"), "bk-bad|" + b.at, goBk);
     }
   } else {
-    add("warn", ICON.archive, "هنوز پشتیبانی ثبت نشده",
+    add("warn", "zip", "هنوز پشتیبانی ثبت نشده",
       "اولین نوبت که برود، همین‌جا می‌آید.", "bk-none", goBk);
   }
 
@@ -2046,11 +2071,11 @@ function bellItems(){
     if(!lb || !lb.at) return;
     const who = p.name || p.slug;
     if(lb.ok === false)
-      add("bad", "⛔", "پشتیبانِ " + who + " نرفت",
+      add("bad", "ban", "پشتیبانِ " + who + " نرفت",
         faDateTime(lb.at) + " — " + (lb.error || "بی‌دلیلِ ثبت‌شده"),
         "pbk-bad|" + p.slug + "|" + lb.at, ()=> goBellTab("site"));
     else if((lb.failed || []).length)
-      add("warn", "⚠️", "پشتیبانِ " + who + " به همهٔ ربات‌ها نرسید",
+      add("warn", "warn", "پشتیبانِ " + who + " به همهٔ ربات‌ها نرسید",
         "نرسید به: " + (lb.failed || []).join(" و ") + " — " + faDateTime(lb.at),
         "pbk-part|" + p.slug + "|" + lb.at, ()=> goBellTab("site"));
   });
@@ -2091,12 +2116,12 @@ function bellItems(){
 
   /* کلیدِ اضطراری */
   if(!DATA.escrowReady)
-    add("warn", "🔑", "کلیدِ اضطراری گذاشته نشده",
+    add("warn", "key", "کلیدِ اضطراری گذاشته نشده",
         "بی آن، رمزِ فراموش‌شدهٔ کاربر باز نمی‌شود.",
         "escrow-missing", ()=> goBellTab("keys", "escrowState"));
 
   /* ورودِ قبلی — خبرِ محض است و جایی برای رفتن ندارد */
-  if(BELL_LOGIN) add("info", "🔓", "ورودِ قبلی شما", faDateTime(BELL_LOGIN),
+  if(BELL_LOGIN) add("info", "unlock", "ورودِ قبلی شما", faDateTime(BELL_LOGIN),
     "login|" + BELL_LOGIN);
 
   return out;
@@ -2218,7 +2243,7 @@ function bellPaint(){
   list.innerHTML = items.length ? items.map((i, n)=>`
     <div class="bell-item b-${i.kind}${seen.indexOf(i.key) < 0 ? "" : " b-seen"}${i.go ? " b-go" : ""}"
          data-bi="${n}" role="button" tabindex="0">
-      <span class="bi">${i.icon}</span>
+      <span class="bi">${SP(i.icon)}</span>
       <div class="bt"><b>${esc(i.title)}</b><p>${esc(i.body)}</p></div>
       ${i.go ? `<span class="bar">›</span>` : ""}
     </div>`).join("")
@@ -2324,7 +2349,7 @@ function fillSelect(id, items){
 }
 
 function kindLabel(k){ const f = DATA.kinds.find(x=>x.id===k); return f ? f.label : k; }
-function kindIcon(k){ const f = DATA.kinds.find(x=>x.id===k); return (f && f.icon) || ICON.folder; }
+function kindIcon(k){ const f = DATA.kinds.find(x=>x.id===k); return SP((f && f.icon) || 'folder'); }
 function featLabel(id){
   if(id.startsWith("view:")){
     const v = Object.values(DATA.views||{}).flat().find(x=>x.id===id.slice(5));
@@ -3174,7 +3199,7 @@ function renderKindPicker(){
   const cur = document.getElementById("nKind").value;
   box.innerHTML = DATA.kinds.map(k=>`
     <button type="button" class="kind${k.id===cur?' on':''}" data-kind="${esc(k.id)}">
-      <div class="kt">${k.icon||ICON.folder} ${esc(k.label)}</div>
+      <div class="kt">${SP(k.icon||'folder')} ${esc(k.label)}</div>
       <div class="kn">${esc(k.note||"")}</div>
     </button>`).join("");
   box.querySelectorAll("[data-kind]").forEach(b=> b.onclick = ()=>{
@@ -4461,10 +4486,10 @@ function paintBots(bots, live){
   if(el){
     const n = (live || []).length;
     el.innerHTML = n
-      ? "🔑 کدِ ورودِ دومرحله‌ای، رمزِ تازهٔ کارتابل‌ها، و کدِ بازیابیِ «دیتای شخصی» " +
+      ? SP('key') + " کدِ ورودِ دومرحله‌ای، رمزِ تازهٔ کارتابل‌ها، و کدِ بازیابیِ «دیتای شخصی» " +
         "فقط به <b>" + (live || []).map(esc).join("</b> و <b>") + "</b> می‌روند." +
         (n === 1 ? " تنها همین یک کانال — اگر بیفتد، هیچ‌کدامِ این کدها نمی‌رسند." : "")
-      : "⛔ هیچ کانالِ زنده‌ای نیست: پشتیبان ساخته می‌شود ولی جایی نمی‌رود، و کدِ " +
+      : SP('ban') + " هیچ کانالِ زنده‌ای نیست: پشتیبان ساخته می‌شود ولی جایی نمی‌رود، و کدِ " +
         "ورود و رمزِ تازه و کدِ بازیابی هم به دستِ کسی نمی‌رسد.";
     el.style.color = n ? "" : "var(--bad-ink, var(--red))";
   }
@@ -4698,9 +4723,9 @@ async function setupSite(){
 /* ---------- کلیدها ---------- */
 function renderEscrowState(){
   document.getElementById("escrowState").innerHTML = DATA.escrowReady
-    ? "✅ کلید ساخته شده. کارتابل‌هایی که رمزِ دیتای شخصی‌شان نزد شماست: <b>" +
+    ? SP('done') + " کلید ساخته شده. کارتابل‌هایی که رمزِ دیتای شخصی‌شان نزد شماست: <b>" +
       DATA.items.filter(p=>p.hasEscrow).length + "</b> از " + DATA.items.length + "."
-    : "⚠️ هنوز کلیدی نیست. تا وقتی نباشد، رمزِ فراموش‌شدهٔ دیتای شخصی هیچ راهِ بازگشتی ندارد.";
+    : SP('warn') + " هنوز کلیدی نیست. تا وقتی نباشد، رمزِ فراموش‌شدهٔ دیتای شخصی هیچ راهِ بازگشتی ندارد.";
   document.getElementById("ekGo").textContent = DATA.escrowReady ? "ساختن کلید تازه" : "ساختن کلید";
 }
 

@@ -429,7 +429,7 @@
     var slice = SLICE[$("rpKind").value];
     box.hidden = !slice;
     if(!slice){ box.innerHTML = ""; RP.legend = null; return; }
-    /* همین فهرست سرِ «⬇ تصویر» دوباره روی خودِ عکس کشیده می‌شود */
+    /* همین فهرست سرِ «تصویر» دوباره روی خودِ عکس کشیده می‌شود */
     RP.legend = d.list.map(function(x, i){
       return { k: x.k, v: fmt(x.n), c: colors[i % colors.length],
                pc: faD(Math.round((total ? x.n * 100 / total : 0) * 10) / 10) + "٪" };

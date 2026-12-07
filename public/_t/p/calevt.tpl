@@ -532,7 +532,7 @@
   /* ---------- زنگوله ---------- */
   function bellRows(add) {
     upcoming(7).forEach(function (x) {
-      add(x.left <= 1 ? "warn" : "info", "📅", x.ev.t,
+      add(x.left <= 1 ? "warn" : "info", '<svg class="st-ic ic-cal" aria-hidden="true"><use href="#i-cal"></use></svg>', x.ev.t,
         whenWord(x.left) + " · " + faN(x.occ.jd) + " " + MONTH(x.occ.jm),
         "cale|" + x.ev.id + "|" + x.occ.jy + "|" + x.left,
         function () { try { if (window.CAL && CAL.show) CAL.show(x.occ.jy, x.occ.jm, x.occ.jd); } catch (e) { } });

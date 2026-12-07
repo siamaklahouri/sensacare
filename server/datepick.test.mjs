@@ -10,6 +10,16 @@ const b = await launch();
 /* وسطِ خانه را می‌زند، نه لبه‌اش: کاربر گفت «بارِ اول که تاریخ را
    می‌زنم باید تقویم را ببینم»، پس هر جای خانه باید بازش کند. */
 const tap = async (p, sel) => {
+  /* اول خانه را به دیدِ صفحه بیاور. پیش از این مختصاتِ خامِ پنجره زده
+     می‌شد، پس خانه‌ای که یک پیکسل پایین‌ترِ لبه بود اصلاً کلیک نمی‌شد و
+     آزمون می‌گفت «تاریخ پاک نشد» — انگار تقویم خراب است، در حالی که
+     هیچ کلیکی نخورده بود. هر تغییری که صفحه را یک پیکسل جابه‌جا کند
+     همین را می‌داد. کاربر هم تا چیزی را نبیند رویش نمی‌زند. */
+  await p.evaluate(s => {
+    const el = document.querySelector(s);
+    if (el) el.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }, sel);
+  await p.waitForTimeout(250);
   const box = await p.evaluate(s => {
     const el = document.querySelector(s);
     if (!el) return null;
@@ -80,7 +90,15 @@ console.log('— کارتابل IT —');
   const look = await p.evaluate(() => {
     const td = document.querySelector('#view-companies [data-field="dateStr"]');
     const other = document.querySelector('#view-companies [data-field="type"]');
-    const icon = e => e && getComputedStyle(e, '::after').content.indexOf('📅') >= 0;
+    /* نشانهٔ تقویم دیگر شکلکِ «۱۲۴۵» نیست — یک SVG است که با mask روی
+       ::after می‌نشیند، تا به قلمِ سیستم وابسته نباشد. پس چیزی که
+       می‌سنجیم همان است: خانه ::afterای دارد که ماسکِ تصویر دارد. */
+    const icon = e => {
+      if (!e) return false;
+      const c = getComputedStyle(e, '::after');
+      const m = c.maskImage || c.webkitMaskImage || '';
+      return c.content === '""' && m.indexOf('data:image/svg+xml') >= 0;
+    };
     return { on: !!td && td.classList.contains('dp-host') && icon(td),
              off: !!other && other.classList.contains('dp-host'),
              txt: td ? td.textContent.trim() : null };

@@ -699,11 +699,11 @@ export async function handleAdminPlaner(env, req, p, m, body, helpers) {
     return json({
       items,
       kinds: [
-        { id: 'gen', label: 'عمومی', icon: '🗂',
+        { id: 'gen', label: 'عمومی', icon: 'folder',
           note: 'داشبورد، چک‌لیست ماهانه، برنامهٔ روزانه، دیتای شخصی، دستیار — برای هر شغلی' },
-        { id: 'it', label: 'مدیر IT', icon: '🖥',
+        { id: 'it', label: 'مدیر IT', icon: 'monitor',
           note: 'همهٔ بخش‌های عمومی، به‌علاوهٔ سرورها و بکاپ، شرکت‌ها، MVPN و تبدیل تاریخ' },
-        { id: 'fin', label: 'مالی', icon: '💰',
+        { id: 'fin', label: 'مالی', icon: 'money',
           note: 'اسناد دریافتنی و پرداختنی، بدهی‌ها، منابع و مصارف، بانک، بودجه و طرف‌حساب‌ها' }
       ],
       /* پیشنهادِ هر شغل هم می‌رود، تا پنل با انتخابِ شغل تیک‌ها را

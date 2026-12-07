@@ -343,6 +343,11 @@ window.KARTABL_IDB      = "{{IDB}}";
     display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
     box-shadow:var(--shadow); position:relative; overflow:hidden;
   }
+  /* کارتابلِ مالی نوارِ پیشرفت ندارد، پس کارت فقط یک خوش‌آمد و یک
+     تاریخ دارد. با بلندیِ قبلی یک کادرِ بزرگِ تقریباً خالی می‌شد. */
+  .dash-hero:not(:has(.dh-pace)){ padding:12px 20px; }
+  .dash-hero:not(:has(.dh-pace)) .dh-sub{ margin-top:2px; }
+  .dash-hero:not(:has(.dh-pace)) .dh-date{ padding:6px 16px; }
   .dash-hero::after{
     content:""; position:absolute; inset-block:0; inset-inline-start:0;
     width:3px; background:var(--brass); pointer-events:none;
@@ -357,16 +362,6 @@ window.KARTABL_IDB      = "{{IDB}}";
   .dash-hero .dh-date b{
     display:block; font-family:var(--font-display); font-size:14.5px; margin-top:4px;
     font-weight:700; color:var(--ink);
-  }
-  .dash-hero .dh-clock{
-    background:var(--brass-bg); border:1px solid transparent; border-radius:12px;
-    padding:9px 18px; font-size:11px; font-weight:600; color:var(--brass-ink);
-    text-align:center; position:relative; z-index:1; width:132px; box-sizing:border-box;
-  }
-  .dash-hero .dh-clock b{
-    display:block; font-family:var(--font-display); font-size:19px; margin-top:4px;
-    letter-spacing:1.5px; font-variant-numeric:tabular-nums; color:var(--brass-ink); font-weight:700;
-    white-space:nowrap;
   }
   .topbar-clock{
     font-family:var(--font-display); font-size:13.5px; font-weight:700; color:var(--brass-ink);
@@ -1017,8 +1012,8 @@ window.KARTABL_IDB      = "{{IDB}}";
     <div class="sidebar-foot">
       <div class="save-hint" id="saveHint"></div>
       <div class="foot-actions">
-        <button class="btn btn-ghost" id="exportBtn" data-feat="files">⬇ پشتیبان</button>
-        <button class="btn btn-ghost" id="importBtn" data-feat="files">⬆ بازیابی</button>
+        <button class="btn btn-ghost" id="exportBtn" data-feat="files"><svg class="st-ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg> پشتیبان</button>
+        <button class="btn btn-ghost" id="importBtn" data-feat="files"><svg class="st-ic ic-up" aria-hidden="true"><use href="#i-up"></use></svg> بازیابی</button>
       </div>
       <input type="file" id="importFile" accept="application/json" aria-label="فایلِ پشتیبان برای بازیابی" style="display:none;">
       <button class="btn btn-ghost foot-lock" id="lockBtn"><svg class="st-ic ic-lock" aria-hidden="true"><use href="#i-lock"></use></svg> خروج از کارتابل</button>
@@ -1138,8 +1133,8 @@ window.KARTABL_IDB      = "{{IDB}}";
       <!-- خروجیِ برنامهٔ ماه. ادمین می‌تواند این دو دکمه را بدهد یا
            پس بگیرد؛ بی‌اجازه، همین‌جا از صفحه برداشته می‌شوند. -->
       <div class="day-ex" data-feat="export">
-        <button type="button" class="btn btn-ghost btn-sm" id="dayXlsxBtn">⬇ خروجی اکسل</button>
-        <button type="button" class="btn btn-ghost btn-sm" id="dayPdfBtn">⬇ خروجی PDF</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="dayXlsxBtn"><svg class="st-ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg> خروجی اکسل</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="dayPdfBtn"><svg class="st-ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg> خروجی PDF</button>
       </div>
       <div class="tbl-wrap">
         <table class="daily-plan-table">
@@ -1211,8 +1206,8 @@ window.KARTABL_IDB      = "{{IDB}}";
       <div class="section-sub">فهرست سرورها و وضعیت بکاپ‌گیری بر اساس دیتای شما</div>
 
       <div class="toolbar" data-feat="xlsx">
-        <button class="btn btn-brass" id="refreshExcelBtn">⬆ خواندن از فایل اکسل</button>
-        <button class="btn btn-ghost" id="sampleServersBtn" title="یک فایلِ آماده با همین ستون‌ها">⬇ نمونهٔ اکسل</button>
+        <button class="btn btn-brass" id="refreshExcelBtn"><svg class="st-ic ic-up" aria-hidden="true"><use href="#i-up"></use></svg> خواندن از فایل اکسل</button>
+        <button class="btn btn-ghost" id="sampleServersBtn" title="یک فایلِ آماده با همین ستون‌ها"><svg class="st-ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg> نمونهٔ اکسل</button>
         <span class="save-hint" id="backupSyncStatus" style="font-size:11.5px;"></span>
       </div>
 
@@ -1277,8 +1272,8 @@ window.KARTABL_IDB      = "{{IDB}}";
           روی هر روز کلیک کنید تا به‌عنوان «بررسی‌شده و موفق» علامت بخورد.
         </p>
         <div class="toolbar" data-feat="xlsx" style="margin-bottom:12px;">
-          <button class="btn btn-brass" id="refreshRemoteBtn">⬆ خواندن از فایل اکسل</button>
-        <button class="btn btn-ghost" id="sampleRemoteBtn" title="یک فایلِ آماده با همین ستون‌ها">⬇ نمونهٔ اکسل</button>
+          <button class="btn btn-brass" id="refreshRemoteBtn"><svg class="st-ic ic-up" aria-hidden="true"><use href="#i-up"></use></svg> خواندن از فایل اکسل</button>
+        <button class="btn btn-ghost" id="sampleRemoteBtn" title="یک فایلِ آماده با همین ستون‌ها"><svg class="st-ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg> نمونهٔ اکسل</button>
           <span class="save-hint" id="remoteSyncStatus" style="font-size:11.5px;"></span>
         </div>
         <div id="remoteChecklistWrap"></div>
@@ -1304,8 +1299,8 @@ window.KARTABL_IDB      = "{{IDB}}";
       <div class="section-sub">تاریخچه‌ی بازدید/پشتیبانی شرکت‌ها</div>
 
       <div class="toolbar" data-feat="xlsx">
-        <button class="btn btn-brass" id="refreshDateBtn">⬆ خواندن از فایل اکسل</button>
-        <button class="btn btn-ghost" id="sampleCompaniesBtn" title="یک فایلِ آماده با همین ستون‌ها">⬇ نمونهٔ اکسل</button>
+        <button class="btn btn-brass" id="refreshDateBtn"><svg class="st-ic ic-up" aria-hidden="true"><use href="#i-up"></use></svg> خواندن از فایل اکسل</button>
+        <button class="btn btn-ghost" id="sampleCompaniesBtn" title="یک فایلِ آماده با همین ستون‌ها"><svg class="st-ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg> نمونهٔ اکسل</button>
         <span class="save-hint" id="dateSyncStatus" style="font-size:11.5px;"></span>
       </div>
 
@@ -1318,8 +1313,8 @@ window.KARTABL_IDB      = "{{IDB}}";
       <div class="section-sub">فهرست خطوط سازمانی</div>
 
       <div class="toolbar" data-feat="xlsx">
-        <button class="btn btn-brass" id="refreshMvpnBtn">⬆ خواندن از فایل اکسل</button>
-        <button class="btn btn-ghost" id="sampleMvpnBtn" title="یک فایلِ آماده با همین ستون‌ها">⬇ نمونهٔ اکسل</button>
+        <button class="btn btn-brass" id="refreshMvpnBtn"><svg class="st-ic ic-up" aria-hidden="true"><use href="#i-up"></use></svg> خواندن از فایل اکسل</button>
+        <button class="btn btn-ghost" id="sampleMvpnBtn" title="یک فایلِ آماده با همین ستون‌ها"><svg class="st-ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg> نمونهٔ اکسل</button>
         <span class="save-hint" id="mvpnSyncStatus" style="font-size:11.5px;"></span>
       </div>
 
@@ -1446,7 +1441,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 
       <div class="sp-bar">
         <button class="btn btn-brass" id="spAddBtn">＋ دستورِ تازه</button>
-        <button class="btn btn-ghost" id="spSeedBtn" title="فهرستِ آمادهٔ دستورهای پرکاربرد را کنارِ دستورهای خودت می‌گذارد">⬇ دستورهای آماده</button>
+        <button class="btn btn-ghost" id="spSeedBtn" title="فهرستِ آمادهٔ دستورهای پرکاربرد را کنارِ دستورهای خودت می‌گذارد"><svg class="st-ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg> دستورهای آماده</button>
         <input type="text" id="spFind" placeholder="جست‌وجو در عنوان، دسته و خودِ دستور…"
                autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
         <span class="sp-count" id="spCount"></span>
@@ -1463,8 +1458,8 @@ window.KARTABL_IDB      = "{{IDB}}";
       <div class="section-sub">پشتِ هر سیستم چه کسی می‌نشیند، با چه یوزری، و زیرش چه سخت‌افزاری هست</div>
 
       <div class="toolbar" data-feat="xlsx">
-        <button class="btn btn-brass" id="syXlsxBtn">⬆ خواندن از فایل اکسل</button>
-        <button class="btn btn-ghost" id="sySampleBtn" title="یک فایلِ آماده با همین ستون‌ها">⬇ نمونهٔ اکسل</button>
+        <button class="btn btn-brass" id="syXlsxBtn"><svg class="st-ic ic-up" aria-hidden="true"><use href="#i-up"></use></svg> خواندن از فایل اکسل</button>
+        <button class="btn btn-ghost" id="sySampleBtn" title="یک فایلِ آماده با همین ستون‌ها"><svg class="st-ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg> نمونهٔ اکسل</button>
         <input type="file" id="syFile" accept=".xlsx,.xlsm,.xls,.csv" aria-label="فایلِ اکسلِ سیستم‌ها" style="display:none;">
         <span class="save-hint" id="syXStatus" style="font-size:11.5px;"></span>
       </div>
@@ -2309,7 +2304,6 @@ function renderDashHero(){
     </div>
     ${pace}
     <div class="dh-date">امروز<b>${parts[2]?fa(parts[2]):""} ${monthName} ${parts[0]?fa(parts[0]):""}</b></div>
-    <div class="dh-clock">ساعت اکنون<b id="dashHeroClock">--:--:--</b></div>
   `;
   updateLiveClocks();
 }
@@ -5153,7 +5147,7 @@ async function downloadSample(id){
   try{
     XMap.sample(spec.sheet, spec.schema(), spec.rows, spec.file);
     updateDbStatus("✓ «" + spec.file + "» دانلود شد. ردیف‌های نمونه را پاک کنید، " +
-      "دادهٔ خودتان را بنویسید و با «⬆ خواندن از فایل اکسل» برگردانید." +
+      "دادهٔ خودتان را بنویسید و با «خواندن از فایل اکسل» برگردانید." +
       (spec.note ? " — " + spec.note : ""));
   }catch(e){
     console.error(e);

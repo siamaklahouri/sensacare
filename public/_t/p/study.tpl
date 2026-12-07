@@ -288,7 +288,7 @@ window.STUDY = (function () {
       body = '<tr class="tbl-empty"><td colspan="' + (DAYS.length + 2) + '">' +
         '<span class="te-ic"><svg class="st-ic ic-study" aria-hidden="true"><use href="#i-study"></use></svg></span>' +
         '<div class="te-h">هنوز بازهٔ ساعتی‌ای ساخته نشده</div>' +
-        '<div class="te-p">با «＋ بازهٔ ساعتی» یکی بسازید، یا «⬇ برنامهٔ نمونه» را بزنید ' +
+        '<div class="te-p">با «＋ بازهٔ ساعتی» یکی بسازید، یا «برنامهٔ نمونه» را بزنید ' +
         'تا پنج بازهٔ معمول بیاید و فقط درس‌هایش را بنویسید.</div></td></tr>';
 
     /* حسابِ همین هفته: برنامه، خوانده‌شده، و پرکارترین روز */
@@ -326,7 +326,7 @@ window.STUDY = (function () {
         '<div class="st-bar addrow">' +
           '<button type="button" class="btn btn-brass btn-sm" id="stAddSlot">＋ بازهٔ ساعتی</button>' +
           '<button type="button" class="btn btn-ghost btn-sm" id="stSeed" ' +
-            'title="پنج بازهٔ ساعتیِ معمول را می‌گذارد؛ درس‌ها را خودتان بنویسید">⬇ برنامهٔ نمونه</button>' +
+            'title="پنج بازهٔ ساعتیِ معمول را می‌گذارد؛ درس‌ها را خودتان بنویسید"><svg class="st-ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg> برنامهٔ نمونه</button>' +
         '</div>' +
         '<div class="save-hint" style="margin-top:9px;">درس‌ها قالبِ هفته‌اند و در همهٔ هفته‌ها یکی‌اند؛ ' +
           'تیکِ ✓ مالِ همین هفته است و همان چیزی است که در نمای روزانه و ماهانه هم دیده می‌شود. ' +

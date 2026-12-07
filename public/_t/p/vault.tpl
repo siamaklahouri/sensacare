@@ -657,7 +657,7 @@ function renderPersonalGrid(sec){
         <button type="button" class="btn btn-brass btn-sm" id="pgAddRow">＋ افزودن ردیف</button>
         <button type="button" class="btn btn-ghost btn-sm" id="pgAutoW"
                 title="پهنای ستون‌ها را دوباره از روی محتوا حساب کن">↔ پهنای خودکار</button>
-        ${xlsxOff() ? "" : '<button type="button" class="btn btn-ghost btn-sm" id="pgImportXlsx" title="ستون‌ها به ترتیب می‌نشینند">⬆ خواندن از اکسل</button>'}
+        ${xlsxOff() ? "" : '<button type="button" class="btn btn-ghost btn-sm" id="pgImportXlsx" title="ستون‌ها به ترتیب می‌نشینند"><svg class="st-ic ic-up" aria-hidden="true"><use href="#i-up"></use></svg> خواندن از اکسل</button>'}
       </div>
     </div>`;
 

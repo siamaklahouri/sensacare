@@ -35,7 +35,7 @@ export function hasJobPage(id) {
 export function jobTiles() {
   return jobList().map(j =>
     `<a class="job" href="/kar/${esc(j.id)}/">` +
-    `<span class="e">${j.icon}</span>` +
+    `<span class="e"><svg class="st-ic ic-${esc(j.icon)}" aria-hidden="true"><use href="#i-${esc(j.icon)}"></use></svg></span>` +
     `<span class="n">${esc(j.label)}</span>` +
     `<span class="c">${fa(j.tasks)} وظیفه</span></a>`
   ).join('\n      ');

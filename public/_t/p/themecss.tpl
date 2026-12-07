@@ -137,11 +137,25 @@ body{
     color-mix(in srgb, var(--tone, var(--brass)) 30%, transparent) 78%,
     transparent);
 }
+/* کارتِ بی‌رنگ هم باید نوارش دیده شود. پیش از این ۳۰٪ِ «ink-faint»
+   روی سفید بود — یعنی سه پیکسل که در CSS وجود داشت و روی صفحه نه.
+   نواری که دیده نمی‌شود یا باید خوانا شود یا باید برداشته شود. */
 .stat.plain::before{
   background:linear-gradient(to left,
-    color-mix(in srgb, var(--ink-faint) 30%, transparent),
-    transparent 70%);
+    color-mix(in srgb, var(--ink-faint) 88%, transparent),
+    color-mix(in srgb, var(--ink-faint) 34%, transparent) 72%,
+    transparent);
 }
+
+  /* قلمِ همهٔ نشانه‌ها یک‌جا. این‌ها داخلِ <use> کپی می‌شوند و انتخابگرِ
+     CSS به درونِ آن کپی نمی‌رسد — ولی ویژگی‌های ارث‌بر (fill و stroke)
+     می‌رسند. پس به‌جای نوشتنِ پنج صفت روی دویست‌وپنجاه شکل در نقشِ
+     آیکن‌ها، یک بار این‌جا نوشته می‌شود؛ نقش نصف شد.
+     (شکلِ پُر صفتِ خودش را دارد و بر ارث می‌چربد.) */
+  svg:has(> use){
+    fill:none; stroke:currentColor; stroke-width:1.6;
+    stroke-linecap:round; stroke-linejoin:round;
+  }
 
 /* آیکنِ برداریِ روی کارت‌ها، هم‌اندازه در هر دو قالب */
 .stat .lbl svg.st-ic, .stat-head svg.st-ic, .stat-ic svg.st-ic{

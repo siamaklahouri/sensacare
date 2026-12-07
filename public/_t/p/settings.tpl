@@ -24,7 +24,7 @@
           باز می‌شود (داده‌ها البته با اینترنت تازه می‌شوند).</p>
         <div class="pwa-row">
           <button type="button" class="btn btn-brass" id="pwaInstall" hidden>نصب روی گوشی</button>
-          <a class="btn btn-ghost" href="/sltech.apk" download>⬇ فایل نصبِ اندروید (APK)</a>
+          <a class="btn btn-ghost" href="/sltech.apk" download><svg class="st-ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg> فایل نصبِ اندروید (APK)</a>
           <span class="set-state" id="pwaState"></span>
         </div>
         <div class="pwa-how" id="pwaHow" hidden>
@@ -158,7 +158,7 @@
         <hr class="set-hr">
         <div class="set-row">
           <button type="button" class="btn btn-ghost" id="backupNowBtn"><svg class="st-ic ic-report" aria-hidden="true"><use href="#i-report"></use></svg> همین حالا یک پشتیبان بفرست</button>
-          <button type="button" class="btn btn-ghost" id="backupDownloadBtn">⬇ دانلود زیپ پشتیبان</button>
+          <button type="button" class="btn btn-ghost" id="backupDownloadBtn"><svg class="st-ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg> دانلود زیپ پشتیبان</button>
           <span class="set-state" id="backupState"></span>
         </div>
         <div class="set-row">

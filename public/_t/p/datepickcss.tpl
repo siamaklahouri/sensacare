@@ -4,9 +4,11 @@
      با نوشتنِ تاریخ پاک می‌شود. */
   .dp-host{ position:relative; }
   .dp-host::after{
-    content:"📅"; position:absolute; inset-inline-end:4px; top:50%;
-    transform:translateY(-50%); font-size:11.5px; line-height:1;
-    opacity:.42; pointer-events:none; transition:opacity .14s;
+    content:""; display:block; position:absolute; inset-inline-end:5px; top:50%;
+    transform:translateY(-50%); width:13px; height:13px;
+    background:currentColor; opacity:.42; pointer-events:none; transition:opacity .14s;
+    -webkit-mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='5' width='18' height='16' rx='2.5'/><path d='M3 10h18M8 3v4M16 3v4'/></svg>") center/contain no-repeat;
+            mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='5' width='18' height='16' rx='2.5'/><path d='M3 10h18M8 3v4M16 3v4'/></svg>") center/contain no-repeat;
   }
   .dp-host:hover::after{ opacity:1; }
   /* جا برای نشانه، وگرنه روی رقم‌های تاریخ می‌افتد */

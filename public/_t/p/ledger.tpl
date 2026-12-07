@@ -307,11 +307,11 @@ window.LEDGER = (function () {
       h.innerHTML =
         (spec.xlsx === false ? '' :
         '<div class="toolbar lg-xbar" data-feat="xlsx">' +
-          '<button type="button" class="btn btn-brass" id="' + P + '_xin">⬆ خواندن از فایل اکسل</button>' +
+          '<button type="button" class="btn btn-brass" id="' + P + '_xin"><svg class="st-ic ic-up" aria-hidden="true"><use href="#i-up"></use></svg> خواندن از فایل اکسل</button>' +
           '<button type="button" class="btn btn-ghost" id="' + P + '_xout" ' +
-            'title="همین جدول، با همین ستون‌ها، در یک فایلِ اکسل">⬇ خروجیِ اکسل</button>' +
+            'title="همین جدول، با همین ستون‌ها، در یک فایلِ اکسل"><svg class="st-ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg> خروجیِ اکسل</button>' +
           '<button type="button" class="btn btn-ghost" id="' + P + '_xsamp" ' +
-            'title="یک فایلِ خالی با همین ستون‌ها">⬇ نمونهٔ اکسل</button>' +
+            'title="یک فایلِ خالی با همین ستون‌ها"><svg class="st-ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg> نمونهٔ اکسل</button>' +
           '<input type="file" id="' + P + '_xfile" accept=".xlsx,.xlsm,.xls,.csv" ' +
             'aria-label="فایلِ اکسل" style="display:none;">' +
           '<span class="save-hint" id="' + P + '_xst" style="font-size:11.5px;"></span>' +
@@ -462,7 +462,7 @@ window.LEDGER = (function () {
         /* یک ستونِ شناخته‌شده کافی نیست: نامِ یک‌حرفی یا بی‌ربط هم
            گاهی تصادفی می‌خورد. دو ستون یعنی این واقعاً همین جدول است. */
         if (r.matched < 2) {
-          xsay('⚠️ سرستون‌های «' + r.sheet + '» شناخته نشد. با «⬇ نمونهٔ اکسل» ' +
+          xsay('⚠️ سرستون‌های «' + r.sheet + '» شناخته نشد. با «نمونهٔ اکسل» ' +
                'یک فایلِ آماده بگیرید و دادهٔ خودتان را در همان بنویسید.');
           return;
         }
@@ -512,7 +512,7 @@ window.LEDGER = (function () {
           (withRows ? '' : 'نمونه-') + name + '.xlsx');
         xsay(withRows
           ? '✓ فایل با ' + fa(data.length) + ' ردیف دانلود شد.'
-          : '✓ فایلِ نمونه دانلود شد. ردیف‌هایتان را در همان بنویسید و با «⬆ خواندن از فایل اکسل» برگردانید.');
+          : '✓ فایلِ نمونه دانلود شد. ردیف‌هایتان را در همان بنویسید و با «خواندن از فایل اکسل» برگردانید.');
       } catch (e) {
         console.error('[' + id + ']', e);
         xsay('⚠️ ساختنِ فایل نشد.');

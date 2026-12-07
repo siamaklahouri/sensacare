@@ -12,7 +12,7 @@
   <div class="panel rp-drop" id="rpDrop">
     <input type="file" id="rpFile" accept=".xlsx,.xls,.xlsm,.csv" aria-label="فایلِ اکسل برای گزارش" hidden>
     <div class="rp-ic"><svg class="st-ic ic-file" aria-hidden="true"><use href="#i-file"></use></svg></div>
-    <button type="button" class="btn btn-brass" id="rpPick">⬆ انتخاب فایل اکسل</button>
+    <button type="button" class="btn btn-brass" id="rpPick"><svg class="st-ic ic-up" aria-hidden="true"><use href="#i-up"></use></svg> انتخاب فایل اکسل</button>
     <div class="rp-hint">یا فایل را همین‌جا رها کنید — xlsx، xls یا csv</div>
     <div class="rp-note" id="rpNote"></div>
   </div>
@@ -117,8 +117,8 @@
             <option value="l">بزرگ</option>
             <option value="xl">خیلی بزرگ</option>
           </select>
-          <button type="button" class="btn btn-sm" id="rpPng">⬇ تصویر</button>
-          <button type="button" class="btn btn-sm" id="rpXlsx">⬇ اکسلِ خلاصه</button>
+          <button type="button" class="btn btn-sm" id="rpPng"><svg class="st-ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg> تصویر</button>
+          <button type="button" class="btn btn-sm" id="rpXlsx"><svg class="st-ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg> اکسلِ خلاصه</button>
           <button type="button" class="btn btn-sm" id="rpPrint" data-print-ic>چاپ</button>
         </span>
       </div>

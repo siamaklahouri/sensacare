@@ -723,10 +723,10 @@ window.ZIPPER = (function () {
     var fileBtn = r.single
       ? '<a class="btn ' + (r.first === 'file' ? 'btn-brass' : 'btn-ghost btn-sm') + ' zp-dl2" ' +
         'id="zpDl2" href="' + r.singleUrl + '" download="' + escapeHtml(r.singleName) + '">' +
-        (r.first === 'file' ? '⬇ دانلودِ فایلِ کوچک‌شده' : '⬇ فقط خودِ فایلِ کوچک‌شده') + '</a>'
+        (r.first === 'file' ? '<svg class="st-ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg> دانلودِ فایلِ کوچک‌شده' : '<svg class="st-ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg> فقط خودِ فایلِ کوچک‌شده') + '</a>'
       : '';
     var zipBtn = '<a class="btn ' + (r.first === 'file' ? 'btn-ghost btn-sm' : 'btn-brass') + ' zp-dl" ' +
-      'id="zpDl" href="' + r.url + '" download="' + escapeHtml(r.name) + '">⬇ دانلودِ بسته</a>';
+      'id="zpDl" href="' + r.url + '" download="' + escapeHtml(r.name) + '"><svg class="st-ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg> دانلودِ بسته</a>';
 
     var el = $('zpOut');
     if (!el) return;

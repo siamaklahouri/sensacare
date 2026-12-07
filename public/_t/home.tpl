@@ -336,6 +336,23 @@ section{ padding:52px 0; scroll-margin-top:calc(var(--barh, 86px) + 8px); }
 /* ایموجیِ تنها روی کارتِ سفید گم می‌شد. حالا داخلِ یک مربعِ رنگی
    می‌نشیند و هر کارت رنگِ خودش را دارد — رنگ‌ها از همان پالتی که
    داخلِ کارتابل هم هست، نه چیزی تازه. */
+/* هر SVGای که از نقشِ آیکن‌ها می‌آید باید اندازه داشته باشد. اگر
+   نداشته باشد مرورگر آن را تا هرجا که جا هست بزرگ می‌کند — یک بار
+   همین شد و ماهِ دکمهٔ شب/روز به اندازهٔ نصفِ سربرگ درآمد. پس اول یک
+   اندازهٔ پیش‌فرض برای همه، بعد استثناها. */
+/* قلمِ همهٔ نشانه‌ها یک‌جا. این‌ها داخلِ <use> کپی می‌شوند و انتخابگرِ
+   CSS به درونِ آن کپی نمی‌رسد — ولی ویژگی‌های ارث‌بر (fill و stroke)
+   می‌رسند. پس به‌جای نوشتنِ پنج صفت روی دویست‌وپنجاه شکل در نقشِ
+   آیکن‌ها، یک بار این‌جا نوشته می‌شود؛ نقش نصف شد.
+   (شکلِ پُر صفتِ خودش را دارد و بر ارث می‌چربد.) */
+svg:has(> use){
+  fill:none; stroke:currentColor; stroke-width:1.6;
+  stroke-linecap:round; stroke-linejoin:round;
+}
+svg.st-ic{ width:16px; height:16px; flex:0 0 auto; vertical-align:-2px; }
+.icon-btn svg.st-ic{ width:17px; height:17px; display:block; }
+.card .ic svg.st-ic{ width:19px; height:19px; display:block; color:var(--tone, var(--brand)); }
+.job .e svg.st-ic{ width:17px; height:17px; display:block; color:var(--tone, var(--brand)); }
 .card .ic{ font-size:17px; line-height:1; flex:0 0 auto;
   width:36px; height:36px; border-radius:11px; display:grid; place-items:center;
   background:linear-gradient(145deg,
@@ -827,6 +844,7 @@ html.anim details[open] summary::after{
 </style>
 </head>
 <body>
+{{PART:navicons}}
 
 <div class="top"><div class="wrap">
   <a class="brand" href="/">
@@ -854,7 +872,7 @@ html.anim details[open] summary::after{
     <a href="/maghale/">مقاله‌ها</a>
   </nav>
   <div class="sp"></div>
-  <button class="icon-btn" id="themeBtn" title="تم روز و شب" aria-label="تم روز و شب">🌙</button>
+  <button class="icon-btn" id="themeBtn" title="تم روز و شب" aria-label="تم روز و شب"><svg class="st-ic ic-moon" aria-hidden="true"><use href="#i-moon"></use></svg></button>
   <a class="btn btn-main" href="/login">ورود به کارتابل</a>
 </div><div class="prog" id="prog" aria-hidden="true"></div></div>
 
@@ -906,31 +924,31 @@ html.anim details[open] summary::after{
     </div>
     <div class="grid g3">
       <div class="card pain">
-        <h3><span class="ic">🧠</span> کارها در سرتان است</h3>
+        <h3><span class="ic"><svg class="st-ic ic-ai" aria-hidden="true"><use href="#i-ai"></use></svg></span> کارها در سرتان است</h3>
         <p>کارِ ماه جایی نوشته نشده. یادتان می‌آید، ولی آخرِ ماه یکی‌شان یادتان نمی‌آید — و
            همان یکی معمولاً همانی است که نباید فراموش می‌شد.</p>
       </div>
       <div class="card pain">
-        <h3><span class="ic">💬</span> پخش است بین چند جا</h3>
+        <h3><span class="ic"><svg class="st-ic ic-chat" aria-hidden="true"><use href="#i-chat"></use></svg></span> پخش است بین چند جا</h3>
         <p>چند تا در پیام‌ها، چند تا روی کاغذ، چند تا در یک اکسل روی لپ‌تاپ. هیچ‌کدام
            نمی‌داند آن یکی چه خبر دارد.</p>
       </div>
       <div class="card pain">
-        <h3><span class="ic">📉</span> گزارش دادن سخت است</h3>
+        <h3><span class="ic"><svg class="st-ic ic-trend-down" aria-hidden="true"><use href="#i-trend-down"></use></svg></span> گزارش دادن سخت است</h3>
         <p>مدیر می‌پرسد «ماه چطور پیش رفت؟» و شما باید از حافظه جواب بدهید یا نیم ساعت
            دنبال ردِ کارها بگردید.</p>
       </div>
       <div class="card pain">
-        <h3><span class="ic">🔑</span> رمزها در یادداشتِ گوشی‌اند</h3>
+        <h3><span class="ic"><svg class="st-ic ic-key" aria-hidden="true"><use href="#i-key"></use></svg></span> رمزها در یادداشتِ گوشی‌اند</h3>
         <p>رمزِ پنلِ شرکت‌ها، شمارهٔ قسط‌ها، دفترِ تلفنِ کاری — همه در جایی که اگر گوشی
            دست کسی بیفتد، همه‌اش را دارد.</p>
       </div>
       <div class="card pain">
-        <h3><span class="ic">💾</span> یک نسخه بیشتر ندارد</h3>
+        <h3><span class="ic"><svg class="st-ic ic-save" aria-hidden="true"><use href="#i-save"></use></svg></span> یک نسخه بیشتر ندارد</h3>
         <p>آن فایل اکسل روی یک لپ‌تاپ است. اگر لپ‌تاپ برود، هرچه در آن بوده هم رفته.</p>
       </div>
       <div class="card pain">
-        <h3><span class="ic">🔁</span> هر ماه از صفر</h3>
+        <h3><span class="ic"><svg class="st-ic ic-repeat" aria-hidden="true"><use href="#i-repeat"></use></svg></span> هر ماه از صفر</h3>
         <p>اولِ هر ماه دوباره می‌نشینید و فهرستِ کارها را از نو می‌نویسید — همان فهرستی
            که ماه قبل هم نوشته بودید.</p>
       </div>
@@ -943,19 +961,19 @@ html.anim details[open] summary::after{
       <p>این شش‌تا ستون‌فقرات‌اند و در همهٔ کارتابل‌ها هستند.</p>
     </div>
     <div class="grid g3">
-      <div class="card"><h3><span class="ic">📊</span> داشبورد</h3>
+      <div class="card"><h3><span class="ic"><svg class="st-ic ic-dash" aria-hidden="true"><use href="#i-dash"></use></svg></span> داشبورد</h3>
         <p>یک نگاه و می‌فهمید ماه چطور پیش می‌رود: چند کار مانده، چند تا سررسیدش نزدیک است،
            کدام دسته عقب افتاده.</p></div>
-      <div class="card"><h3><span class="ic">✅</span> چک‌لیست ماهانه</h3>
+      <div class="card"><h3><span class="ic"><svg class="st-ic ic-done" aria-hidden="true"><use href="#i-done"></use></svg></span> چک‌لیست ماهانه</h3>
         <p>کارهای ماه با دسته، مسئول، روزِ مهلت و اولویت. ماهِ بعد از صفر شروع نمی‌کنید.</p></div>
-      <div class="card"><h3><span class="ic">🗓️</span> برنامهٔ روزانه</h3>
+      <div class="card"><h3><span class="ic"><svg class="st-ic ic-cal" aria-hidden="true"><use href="#i-cal"></use></svg></span> برنامهٔ روزانه</h3>
         <p>بیست‌وپنج روزِ کاری، هر روز کارِ اصلی و جلسه و شرکتِ مربوطه‌اش.</p></div>
-      <div class="card"><h3><span class="ic">🔒</span> دیتای شخصی</h3>
+      <div class="card"><h3><span class="ic"><svg class="st-ic ic-lock" aria-hidden="true"><use href="#i-lock"></use></svg></span> دیتای شخصی</h3>
         <p>بخشی با رمزِ جداگانهٔ خودتان: رمزِ شرکت‌ها، اقساط، دفتر تلفن، یا هر جدولی که
            خودتان تعریف کنید.</p></div>
-      <div class="card"><h3><span class="ic">🤖</span> دستیار هوشمند</h3>
+      <div class="card"><h3><span class="ic"><svg class="st-ic ic-bot" aria-hidden="true"><use href="#i-bot"></use></svg></span> دستیار هوشمند</h3>
         <p>از دادهٔ خودِ کارتابلتان می‌پرسید: «این ماه چه چیزهایی عقب است؟» و جواب می‌گیرید.</p></div>
-      <div class="card"><h3><span class="ic">📘</span> راهنما و تنظیمات</h3>
+      <div class="card"><h3><span class="ic"><svg class="st-ic ic-book" aria-hidden="true"><use href="#i-book"></use></svg></span> راهنما و تنظیمات</h3>
         <p>راهنمای داخلِ خودِ صفحه، و تنظیماتی مثل رمز ورود و تم روز و شب.</p></div>
     </div>
   </section>
@@ -1188,7 +1206,7 @@ html.anim details[open] summary::after{
     <div class="grid g3">
 
       <div class="card">
-        <h3><span class="ic">📦</span> اندروید — با فایلِ نصب</h3>
+        <h3><span class="ic"><svg class="st-ic ic-box" aria-hidden="true"><use href="#i-box"></use></svg></span> اندروید — با فایلِ نصب</h3>
         <p>اگر دوست دارید مثلِ هر برنامهٔ دیگری یک فایل بگیرید و نصب کنید:</p>
         <ol class="howto">
           <li>دکمهٔ پایین را بزنید تا فایل دانلود شود.</li>
@@ -1196,12 +1214,12 @@ html.anim details[open] summary::after{
           <li>نشانهٔ <b>SLTech</b> روی صفحهٔ خانه می‌نشیند؛ از همان‌جا باز کنید.</li>
         </ol>
         <a class="btn btn-apk" href="/sltech.apk" download>
-          <span aria-hidden="true">⬇</span> دانلودِ فایلِ نصب
+          <svg class="st-ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg> دانلودِ فایلِ نصب
         </a>
       </div>
 
       <div class="card">
-        <h3><span class="ic">🌐</span> اندروید — بی‌دانلود</h3>
+        <h3><span class="ic"><svg class="st-ic ic-globe" aria-hidden="true"><use href="#i-globe"></use></svg></span> اندروید — بی‌دانلود</h3>
         <p>اگر نمی‌خواهید فایلی دانلود کنید، خودِ کروم همین کار را می‌کند:</p>
         <ol class="howto">
           <li>با <b>Chrome</b> وارد <b>sltech.ir</b> شوید.</li>
@@ -1212,7 +1230,7 @@ html.anim details[open] summary::after{
       </div>
 
       <div class="card">
-        <h3><span class="ic">📱</span> آیفون</h3>
+        <h3><span class="ic"><svg class="st-ic ic-phone" aria-hidden="true"><use href="#i-phone"></use></svg></span> آیفون</h3>
         <p>برای آیفون نیازی به دانلود یا نصبِ برنامه نیست؛ فقط کافی است کارتابل را به
            صفحهٔ اصلیِ گوشی اضافه کنید:</p>
         <ol class="howto">
@@ -1306,7 +1324,9 @@ html.anim details[open] summary::after{
 (function(){
   const root = document.documentElement;
   const btn = document.getElementById("themeBtn");
-  const paint = ()=>{ btn.textContent = root.getAttribute("data-theme") === "dark" ? "☀️" : "🌙"; };
+  const paint = ()=>{ const d = root.getAttribute("data-theme") === "dark";
+    btn.innerHTML = '<svg class="st-ic ic-' + (d ? "sun" : "moon") + '" aria-hidden="true">'
+      + '<use href="#i-' + (d ? "sun" : "moon") + '"></use></svg>'; };
   paint();
   btn.addEventListener("click", ()=>{
     const dark = root.getAttribute("data-theme") === "dark";

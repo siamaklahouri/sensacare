@@ -14,7 +14,7 @@ const t = (category, task, owner, deadline, priority) =>
 export const JOBS = {
   hr: {
     label: 'منابع انسانی',
-    icon: '👥',
+    icon: 'users',
     kind: 'gen',
     views: ['companies', 'datetools', 'report'],
     extras: ['contracts', 'training', 'meetings', 'feedback'],
@@ -41,7 +41,7 @@ export const JOBS = {
 
   sales: {
     label: 'فروش و بازاریابی',
-    icon: '📈',
+    icon: 'trend-up',
     kind: 'gen',
     views: ['companies', 'datetools', 'report'],
     extras: ['contracts', 'meetings', 'feedback'],
@@ -67,7 +67,7 @@ export const JOBS = {
 
   wh: {
     label: 'انبار و تدارکات',
-    icon: '📦',
+    icon: 'box',
     kind: 'gen',
     views: ['companies', 'datetools', 'report'],
     extras: ['vendors', 'assets'],
@@ -93,7 +93,7 @@ export const JOBS = {
 
   ceo: {
     label: 'مدیرعامل / مدیریت کلان',
-    icon: '🏢',
+    icon: 'building',
     kind: 'gen',
     views: ['companies', 'servers', 'datetools', 'report'],
     extras: ['contracts', 'meetings', 'assets'],
@@ -119,7 +119,7 @@ export const JOBS = {
 
   acc: {
     label: 'حسابداری',
-    icon: '🧾',
+    icon: 'receipt',
     kind: 'fin',
     views: ['invoices', 'payables', 'payablenotes', 'receivablenotes', 'expenses', 'bank', 'budget', 'parties', 'datetools', 'report'],
     extras: ['contracts', 'vendors'],
@@ -146,7 +146,7 @@ export const JOBS = {
 
   support: {
     label: 'پشتیبانی فنی و هلپ‌دسک',
-    icon: '🛠️',
+    icon: 'tools',
     kind: 'gen',
     views: ['servers', 'companies', 'mvpn', 'datetools', 'report'],
     extras: ['assets', 'feedback', 'vendors', 'vpn'],
@@ -171,7 +171,7 @@ export const JOBS = {
 
   marketing: {
     label: 'بازاریابی دیجیتال و محتوا',
-    icon: '📣',
+    icon: 'mega',
     kind: 'gen',
     views: ['companies', 'datetools', 'report'],
     extras: ['contracts', 'meetings', 'feedback'],
@@ -197,7 +197,7 @@ export const JOBS = {
 
   pm: {
     label: 'مدیریت پروژه',
-    icon: '📋',
+    icon: 'report',
     kind: 'gen',
     views: ['companies', 'datetools', 'report'],
     extras: ['contracts', 'meetings', 'vendors'],
@@ -223,7 +223,7 @@ export const JOBS = {
 
   prod: {
     label: 'تولید و کارخانه',
-    icon: '🏭',
+    icon: 'factory',
     kind: 'gen',
     views: ['servers', 'companies', 'datetools', 'report'],
     extras: ['assets', 'vendors', 'training'],
@@ -249,7 +249,7 @@ export const JOBS = {
 
   qc: {
     label: 'کنترل کیفیت',
-    icon: '🔬',
+    icon: 'lab',
     kind: 'gen',
     views: ['servers', 'companies', 'datetools', 'report'],
     extras: ['assets', 'feedback', 'training'],
@@ -274,7 +274,7 @@ export const JOBS = {
 
   logistics: {
     label: 'حمل‌ونقل و توزیع',
-    icon: '🚚',
+    icon: 'truck',
     kind: 'gen',
     views: ['companies', 'datetools', 'report'],
     extras: ['vendors', 'assets', 'contracts'],
@@ -298,7 +298,7 @@ export const JOBS = {
 
   procure: {
     label: 'خرید خارجی و ترخیص',
-    icon: '🌍',
+    icon: 'globe',
     kind: 'gen',
     views: ['companies', 'datetools', 'report'],
     extras: ['vendors', 'contracts', 'assets'],
@@ -322,7 +322,7 @@ export const JOBS = {
 
   clinic: {
     label: 'مطب و کلینیک',
-    icon: '🩺',
+    icon: 'health',
     kind: 'fin',
     views: ['invoices', 'receivablenotes', 'expenses', 'bank', 'parties', 'datetools', 'report'],
     extras: ['assets', 'feedback', 'training'],
@@ -347,7 +347,7 @@ export const JOBS = {
 
   retail: {
     label: 'فروشگاه و خرده‌فروشی',
-    icon: '🛒',
+    icon: 'cart',
     kind: 'fin',
     views: ['invoices', 'expenses', 'bank', 'budget', 'parties', 'datetools', 'report'],
     extras: ['vendors', 'feedback', 'assets'],
@@ -371,7 +371,7 @@ export const JOBS = {
 
   legal: {
     label: 'حقوقی و قراردادها',
-    icon: '⚖️',
+    icon: 'scale',
     kind: 'gen',
     views: ['companies', 'datetools', 'report'],
     extras: ['contracts', 'meetings'],
@@ -395,7 +395,7 @@ export const JOBS = {
 
   office: {
     label: 'امور اداری و دفتری',
-    icon: '🗂️',
+    icon: 'folder',
     kind: 'gen',
     views: ['companies', 'datetools', 'report'],
     extras: ['contracts', 'assets', 'meetings'],
@@ -419,7 +419,7 @@ export const JOBS = {
 
   it: {
     label: 'مدیر IT و زیرساخت',
-    icon: '🖥️',
+    icon: 'monitor',
     kind: 'gen',
     views: ['servers', 'companies', 'mvpn', 'datetools', 'report'],
     extras: ['assets', 'vendors', 'contracts', 'vpn'],
@@ -441,7 +441,7 @@ export const JOBS = {
 
   edu: {
     label: 'آموزشگاه و مدرسه',
-    icon: '🎓',
+    icon: 'cap',
     kind: 'gen',
     views: ['companies', 'datetools', 'report'],
     extras: ['training', 'meetings', 'feedback', 'contracts'],
@@ -459,7 +459,7 @@ export const JOBS = {
 
   estate: {
     label: 'املاک و مستغلات',
-    icon: '🏘️',
+    icon: 'homes',
     kind: 'fin',
     views: ['invoices', 'receivablenotes', 'parties', 'bank', 'datetools', 'report'],
     extras: ['contracts', 'meetings', 'feedback'],
@@ -477,7 +477,7 @@ export const JOBS = {
 
   rest: {
     label: 'رستوران و کافه',
-    icon: '🍽️',
+    icon: 'food',
     kind: 'fin',
     views: ['expenses', 'bank', 'parties', 'budget', 'datetools', 'report'],
     extras: ['vendors', 'assets', 'feedback'],
@@ -496,7 +496,7 @@ export const JOBS = {
 
   build: {
     label: 'پیمانکاری و ساختمان',
-    icon: '🏗️',
+    icon: 'crane',
     kind: 'fin',
     views: ['payables', 'payablenotes', 'parties', 'budget', 'expenses',
             'datetools', 'report'],
@@ -515,7 +515,7 @@ export const JOBS = {
 
   freelance: {
     label: 'فریلنسر و کسب‌وکار تک‌نفره',
-    icon: '💻',
+    icon: 'laptop',
     kind: 'fin',
     views: ['invoices', 'receivablenotes', 'expenses', 'parties',
             'datetools', 'report'],
@@ -534,7 +534,7 @@ export const JOBS = {
 
   blank: {
     label: 'بدون چک‌لیست آماده',
-    icon: '⬜',
+    icon: 'file',
     kind: 'gen',
     views: ['datetools', 'report'],
     extras: ['contracts', 'assets', 'vendors', 'meetings', 'feedback', 'training'],
