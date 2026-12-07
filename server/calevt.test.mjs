@@ -55,6 +55,23 @@ const jOf = await p.evaluate(g => {
   return { jy: 0, jm: 0, jd: 0 };
 }, plus);
 
+/* پنج روزِ دیگر — تا خبرِ «۲ روز قبل» هم هنوز در آینده باشد و
+   صفِ remind که فقط آینده را می‌گیرد، ردش نکند. */
+const gFuture = await p.evaluate(n => {
+  const g = DatePick.toG(DatePick.today().jy, DatePick.today().jm, DatePick.today().jd);
+  const d = new Date(g.gy, g.gm - 1, g.gd + n);
+  return { gy: d.getFullYear(), gm: d.getMonth() + 1, gd: d.getDate() };
+}, 5);
+const jFuture = await p.evaluate(g => {
+  for (let y = g.gy - 622; y <= g.gy - 620; y++)
+    for (let m = 1; m <= 12; m++)
+      for (let d = 1; d <= 31; d++) {
+        const x = DatePick.toG(y, m, d);
+        if (x && x.gy === g.gy && x.gm === g.gm && x.gd === g.gd) return { jy: y, jm: m, jd: d };
+      }
+  return { jy: 0, jm: 0, jd: 0 };
+}, gFuture);
+
 /* ---------- ۱) ساختن از راهِ خودِ صفحه ---------- */
 await openNavGroups(p);
 await p.evaluate(() => document.querySelector('.nav-list .navbtn[data-view="cal"]').click());
@@ -210,12 +227,21 @@ t(new Set(queue.map(x => x.tag)).size === 2,
   'و برچسبشان فرق می‌کند، وگرنه دومی جای اولی را می‌گیرد',
   queue.map(x => x.tag).join(' | '));
 
-const inBuild = await p.evaluate(() => {
-  /* همان تابعی که remind برای ساختِ صف صدا می‌زند، از بیرون دیده
-     می‌شود — پس یادآورِ تقویم واقعاً به آن راه وصل است. */
-  return typeof CALEVT.pushQueue === 'function';
-});
-t(inBuild, 'و remind از همین‌جا می‌خواندش');
+/* و مهم‌تر از خودِ تابع: آیا واقعاً به صفِ remind می‌رسد؟
+   سنجیدنِ pushQueue به‌تنهایی یعنی سنجیدنِ کدِ خودم، نه اتصالش. */
+const inBuild = await p.evaluate(a => {
+  state.calEvt = [{ id: 'zz', d: a.k, t: 'تولدِ آزمون', n: 'کادو', y: 1, a: [2, 0], h: '09:00' }];
+  if (!window.REMIND || !REMIND.build) return { no: true };
+  const all = REMIND.build();
+  const mine = all.filter(x => String(x.id).indexOf('ce|') === 0);
+  return { total: all.length, n: mine.length,
+           tags: mine.map(x => x.tag), title: mine[0] ? mine[0].title : '' };
+}, { k: key(jFuture.jy, jFuture.jm, jFuture.jd) });
+t(!inBuild.no && inBuild.n === 2,
+  'و همان صفی که remind برای سرور می‌سازد، مناسبت را در خود دارد',
+  JSON.stringify(inBuild));
+t(/تولدِ آزمون/.test(inBuild.title || ''),
+  'یعنی با برنامهٔ بسته هم می‌رسد، مثلِ مهلتِ چک‌لیست', inBuild.title);
 
 /* ---------- ۸) ویرایش ---------- */
 await p.evaluate(k => {
