@@ -861,9 +861,16 @@ table.inv-tab td.desc{ text-align:right; }
 }
 {{PART:datepickcss}}
 {{PART:updowncss}}
+  /* آیکنِ برداری — پنل شیوه‌نامهٔ مشترکِ کارتابل را ندارد، پس
+     اندازه‌اش همین‌جا نوشته می‌شود. */
+  svg.st-ic{ width:15px; height:15px; flex:0 0 auto; vertical-align:-2px; }
+  .icon-btn svg.st-ic{ width:17px; height:17px; }
+  .h .ic svg.st-ic, .ic svg.st-ic{ width:15px; height:15px; }
+  .chip svg.st-ic{ width:12px; height:12px; vertical-align:-2px; }
 </style>
 </head>
 <body>
+{{PART:navicons}}
 
 <div id="loading">در حال بارگذاری…</div>
 
@@ -896,7 +903,7 @@ table.inv-tab td.desc{ text-align:right; }
     </div>
     <div class="bell-wrap">
       <button class="icon-btn bell-btn" id="bellBtn" title="خبرها" aria-expanded="false">
-        🔔<span class="bell-dot" id="bellDot" hidden></span>
+        <svg class="st-ic ic-bell" aria-hidden="true"><use href="#i-bell"></use></svg><span class="bell-dot" id="bellDot" hidden></span>
       </button>
       <div class="bell-pop" id="bellPop" hidden>
         <div class="bell-head">
@@ -909,7 +916,7 @@ table.inv-tab td.desc{ text-align:right; }
         </div>
       </div>
     </div>
-    <button class="icon-btn" id="themeBtn" title="تم روز و شب">🌙</button>
+    <button class="icon-btn" id="themeBtn" title="تم روز و شب"><svg class="st-ic ic-moon" aria-hidden="true"><use href="#i-moon"></use></svg></button>
     <button class="btn" id="logoutBtn">خروج</button>
   </div></div>
 
@@ -1758,7 +1765,10 @@ function setupTheme(){
   const btn = document.getElementById("themeBtn");
   const cur = ()=> document.documentElement.getAttribute("data-theme")
     || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  const paint = ()=> btn.textContent = cur()==="dark" ? "☀️" : "🌙";
+  /* آیکنِ برداری، پس innerHTML نه textContent */
+    const paint = ()=> btn.innerHTML = cur()==="dark"
+      ? '<svg class="st-ic ic-sun" aria-hidden="true"><use href="#i-sun"></use></svg>'
+      : '<svg class="st-ic ic-moon" aria-hidden="true"><use href="#i-moon"></use></svg>';
   paint();
   btn.addEventListener("click", ()=>{
     const next = cur()==="dark" ? "light" : "dark";
@@ -3295,7 +3305,7 @@ async function loadOrders(){
       </div>
       ${o.note ? `<div class="hint">توضیح خریدار: ${esc(o.note)}</div>` : ``}
       <div class="acts">
-        <button class="btn" data-oinv="${esc(o.id)}">🧾 فاکتور</button>
+        <button class="btn" data-oinv="${esc(o.id)}"><svg class="st-ic ic-receipt" aria-hidden="true"><use href="#i-receipt"></use></svg> فاکتور</button>
         ${o.status === "new" ? `<button class="btn" data-ost="${esc(o.id)}|paid">پرداخت شد</button>` : ``}
         ${o.status !== "done" && o.status !== "canceled"
           ? `<button class="btn btn-main" data-omake="${esc(o.id)}">ساختن کارتابل</button>` : ``}
@@ -3375,7 +3385,7 @@ async function loadOrgs(){
       ? o.members.map(m=> '<span class="p">' + esc(nameOf(m)) + '</span>').join("")
       : '<span class="p none">هنوز کسی داخلش نیست</span>';
     return '<div class="orgrow" style="margin-inline-start:' + (depth * 22) + 'px">' +
-      '<div class="h">' + (depth ? '<span class="branch">└</span>' : '<span class="ic">🏢</span>') +
+      '<div class="h">' + (depth ? '<span class="branch">└</span>' : '<span class="ic"><svg class="st-ic ic-building" aria-hidden="true"><use href="#i-building"></use></svg></span>') +
         '<b>' + esc(o.name) + '</b>' +
         '<span class="hint2">' + fa(o.members.length) + ' نفر</span>' +
         (o.boxes ? '<span class="hint2">' + fa(o.boxes) + ' بخش مشترک</span>' : '') +
@@ -3633,7 +3643,7 @@ async function loadChat(){
       : '<span class="p none">هیچ کارتابلی عضو نیست — کسی این گفت‌وگو را نمی‌بیند</span>';
     return `<div class="shbox">
       <div class="h">
-        <span class="ic">💬</span>
+        <span class="ic"><svg class="st-ic ic-chat" aria-hidden="true"><use href="#i-chat"></use></svg></span>
         <b>${esc(c.title)}</b>
         <span class="hint2">${fa(c.msgs)} پیام</span>
         <span class="hint2" dir="ltr">${esc(c.id)}</span>
@@ -4931,7 +4941,7 @@ function renderReportTable(){
         <td>${p.disabled
           ? `<span class="chip chip-warn">⏸ غیرفعال</span>`
           : p.expired
-            ? `<span class="chip chip-warn">⏳ مهلت تمام</span>`
+            ? `<span class="chip chip-warn"><svg class="st-ic ic-clock" aria-hidden="true"><use href="#i-clock"></use></svg> مهلت تمام</span>`
             : `<span class="chip chip-ok">✓ فعال</span>`}</td>
         <td>${kb(p.bytes)}</td>
         <td>${fa(p.rev)}${p.snapshots ? ` <span style="color:var(--ink-faint)">(${

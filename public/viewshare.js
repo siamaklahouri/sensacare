@@ -23,6 +23,17 @@
   var ST = {};         /* id → { rows, rev, open, timer, busy } */
   var POLL_MS = 10000;
 
+  /* آیکنِ بخشِ مشترک از همان سپرِ برداریِ کارتابل می‌آید. در رجیستری
+     دیگر شکلک نیست، شناسهٔ نماد است — پس باید کشیده شود، نه چاپ.
+     دادهٔ قدیمی (شکلک) هم نباید خام بیرون بزند، پس اگر شناسه نبود
+     چیزی نشان داده نمی‌شود. */
+  var shIcon = function (id) {
+    var s = String(id == null ? "" : id);
+    if (s.indexOf("i-") !== 0) return "";
+    return '<svg class="st-ic ic-' + s.slice(2) + '" aria-hidden="true">' +
+           '<use href="#' + s + '"></use></svg>';
+  };
+
   var esc = function (t) {
     return String(t == null ? "" : t)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -181,7 +192,7 @@
     /* نامِ بخش و نامِ صاحبش زیرِ هم، نه کنارِ هم: دکمهٔ نوار یک ردیفِ
        flex است، پس تا وقتی هر دو مستقیماً زیرِ خودش بودند، «سیامک»
        کنارِ عنوان می‌نشست و با نامِ بلند نصفه می‌شد. */
-    btn.innerHTML = '<span class="ic">' + esc(sh.icon) + "</span>" +
+    btn.innerHTML = '<span class="ic">' + shIcon(sh.icon) + "</span>" +
                     '<span class="vs-t">' + esc(sh.label) +
                     '<span class="vs-who">' + esc(sh.ownerName) + "</span></span>";
     btn.title = sh.label + " — کارتابلِ " + sh.ownerName;
@@ -220,11 +231,11 @@
         : '. فقط می‌توانید ببینید.');
 
     sec.innerHTML =
-      '<div class="section-title">' + esc(sh.icon) + " " + esc(sh.label) + "</div>" +
+      '<div class="section-title">' + shIcon(sh.icon) + " " + esc(sh.label) + "</div>" +
       '<div class="section-sub">' + sub + "</div>" +
       '<div class="panel">' +
         '<div class="vm-head">' +
-          "<h3>" + esc(sh.icon) + " " + esc(sh.label) + "</h3>" +
+          "<h3>" + shIcon(sh.icon) + " " + esc(sh.label) + "</h3>" +
           '<span class="save-hint vs-note" data-vsnote="' + esc(sh.id) + '"></span>' +
         "</div>" +
         '<div class="vs-tools">' +

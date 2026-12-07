@@ -4493,7 +4493,7 @@ function renderCompanies(){
 
   wrap.innerHTML = panels + `
     <div class="new-company-card">
-      <span style="font-size:13px; color:var(--ink-soft);">🏢 شرکت جدید:</span>
+      <span style="font-size:13px; color:var(--ink-soft);"><svg class="st-ic ic-building" aria-hidden="true"><use href="#i-building"></use></svg> شرکت جدید:</span>
       <input type="text" id="newCompanyName" placeholder="نام شرکت را وارد کنید...">
       <button class="btn btn-brass btn-sm" id="addCompanyBtn">＋ افزودن شرکت</button>
     </div>`;

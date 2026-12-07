@@ -23,6 +23,11 @@
    عوض شده باشد. */
 const ROWNOTE = (function(){
   "use strict";
+
+  /* دو آیکنِ دکمهٔ یادداشت. از نقشِ یکجای آیکن‌ها می‌آیند، پس
+     همان قلم و همان اندازهٔ بقیهٔ صفحه را دارند. */
+  const ICON_NOTE_HAS = '<svg class="st-ic ic-file" aria-hidden="true"><use href="#i-file"></use></svg>';
+  const ICON_NOTE_ADD = '<svg class="st-ic ic-report" aria-hidden="true"><use href="#i-report"></use></svg>';
   let box = null, ta = null, titleEl = null, cur = null, startVal = "";
 
   function build(){
@@ -92,7 +97,7 @@ const ROWNOTE = (function(){
       .map(k => ` ${k}="${String(attrs[k]).replace(/"/g, "&quot;")}"`).join("");
     return `<button type="button" class="rn-btn${has ? " has" : ""}"${a} ` +
       `title="${has ? "توضیحات دارد — برای دیدن یا تغییر بزنید" : (title || "افزودن توضیحات")}" ` +
-      `aria-label="توضیحات">${has ? "📝" : "✏️"}</button>`;
+      `aria-label="توضیحات">${has ? ICON_NOTE_HAS : ICON_NOTE_ADD}</button>`;
   }
 
   return { open, btn, close };

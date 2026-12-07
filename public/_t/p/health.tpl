@@ -615,7 +615,7 @@ window.HEALTH = (function () {
       .slice(0, 4).map(function (x) { return [escapeHtml(x), fa(m.by[x]) + ' خط']; });
 
     var grid =
-      block('💾 بکاپ و سرورها', !vms().length ? [] : [
+      block('<svg class="st-ic ic-server" aria-hidden="true"><use href="#i-server"></use></svg> بکاپ و سرورها', !vms().length ? [] : [
         ['تعداد سرورها', fa(vms().length)],
         size ? ['حجمِ کل', fa(Math.round(size)) + ' گیگابایت'] : null,
         Object.keys(sched).length ? ['گروه‌های زمان‌بندی', fa(Object.keys(sched).length)] : null,
@@ -624,7 +624,7 @@ window.HEALTH = (function () {
         f.none.length ? ['بی‌تاریخِ بکاپِ کامل', fa(f.none.length)] : null,
         f.old.length ? ['بکاپِ کاملِ کهنه (بیش از یک ماه)', fa(f.old.length)] : null
       ]) +
-      block('♻️ تستِ ری‌استور', !r.has ? [] : [
+      block('<svg class="st-ic ic-restore" aria-hidden="true"><use href="#i-restore"></use></svg> تستِ ری‌استور', !r.has ? [] : [
         ['موعد', 'هر ' + fa(r.lim) + ' روز'],
         ['به‌موقع', fa(r.ok)],
         ['نزدیکِ موعد', fa(r.soon)],
@@ -632,7 +632,7 @@ window.HEALTH = (function () {
         ['هیچ‌وقت تست نشده', fa(r.never.length)],
         r.oldest ? ['قدیمی‌ترین تست', escapeHtml(T(r.oldest.v.server)) + ' — ' + fa(r.oldest.d) + ' روز پیش'] : null
       ]) +
-      block('🖥️ چک‌لیستِ ریموت', !rm.n ? [] : [
+      block('<svg class="st-ic ic-monitor" aria-hidden="true"><use href="#i-monitor"></use></svg> چک‌لیستِ ریموت', !rm.n ? [] : [
         ['سرورهای زیرِ بررسی', fa(rm.n)],
         rm.days ? ['روزهای ثبت‌شده', fa(rm.days)] : null,
         rm.pct != null ? ['خانه‌های پُرشده', fa(rm.marks) + ' از ' + fa(rm.slots) + '  (' + fa(rm.pct) + '٪)'] : null
@@ -645,7 +645,7 @@ window.HEALTH = (function () {
         s.dupUser.length ? ['یوزرِ تکراری', fa(s.dupUser.length)] : null,
         s.half.length ? ['ردیفِ ناقص', fa(s.half.length)] : null
       ]) +
-      block('✅ چک‌لیستِ ماهانه', !t.n ? [] : [
+      block('<svg class="st-ic ic-done" aria-hidden="true"><use href="#i-done"></use></svg> چک‌لیستِ ماهانه', !t.n ? [] : [
         ['کلِ کارها', fa(t.n)],
         ['انجام‌شده', fa(t.done) + '  (' + pctTxt(t.pct) + ')'],
         t.doing ? ['در حالِ انجام', fa(t.doing)] : null,
@@ -659,7 +659,7 @@ window.HEALTH = (function () {
         dy.imp ? ['روزهای مهم', fa(dy.imp)] : null
       ]) +
       block('📱 خطوطِ MVPN', !m.n ? [] : [['کلِ خطوط', fa(m.n)]].concat(stages)) +
-      block('🏢 بازدیدها', !v.n ? [] : [
+      block('<svg class="st-ic ic-building" aria-hidden="true"><use href="#i-building"></use></svg> بازدیدها', !v.n ? [] : [
         ['تعدادِ بازدید/پشتیبانی', fa(v.n)],
         ['شرکت‌ها', fa(v.firms)]
       ]) +

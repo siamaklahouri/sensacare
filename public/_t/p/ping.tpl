@@ -255,7 +255,7 @@ var PING = (function () {
     var all = document.getElementById('pingAllBtn');
     if (all) {
       all.disabled = !list.length || busy;
-      all.textContent = busy ? 'در حال بررسی…' : '⚡ پینگ همه';
+      all.innerHTML = busy ? 'در حال بررسی…' : '<svg class="st-ic ic-plug" aria-hidden="true"><use href="#i-plug"></use></svg> پینگ همه';
     }
   }
 

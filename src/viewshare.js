@@ -72,7 +72,7 @@ const EXPENSE_CATEGORIES = ['اجاره', 'حقوق و دستمزد', 'قبوض 
 export const SHAREABLE = {
   /* --- هر دو قالب --- */
   checklist: {
-    kinds: ['it', 'fin', 'gen'], label: 'چک‌لیست ماهانه', icon: '✅',
+    kinds: ['it', 'fin', 'gen'], label: 'چک‌لیست ماهانه', icon: 'i-done',
     src: 'state', path: 'tasks', month: true,
     cols: [
       { k: 'category', t: 'دسته‌بندی', kind: 'text' },
@@ -84,7 +84,7 @@ export const SHAREABLE = {
     ]
   },
   daily: {
-    kinds: ['it', 'fin', 'gen'], label: 'برنامه روزانه', icon: '🗓️',
+    kinds: ['it', 'fin', 'gen'], label: 'برنامه روزانه', icon: 'i-cal',
     src: 'state', path: 'days', month: true,
     cols: [
       { k: 'createdDate', t: 'تاریخ',       kind: 'date', edit: 'never' },
@@ -97,7 +97,7 @@ export const SHAREABLE = {
 
   /* --- قالبِ IT --- */
   servers: {
-    kinds: ['it', 'gen'], label: 'سرورها و بکاپ', icon: '🖥️',
+    kinds: ['it', 'gen'], label: 'سرورها و بکاپ', icon: 'i-monitor',
     src: 'db', path: 'vm',
     cols: [
       { k: 'server',         t: 'نام سرور',          kind: 'text' },
@@ -113,7 +113,7 @@ export const SHAREABLE = {
   /* نشانی‌های پینگ: جدولِ خودِ صفحه است و در state می‌نشیند، پس مثلِ
      بقیه به اشتراک می‌رود. */
   ping: {
-    kinds: ['it', 'fin', 'gen'], label: 'پینگ دستگاه‌ها', icon: '📡',
+    kinds: ['it', 'fin', 'gen'], label: 'پینگ دستگاه‌ها', icon: 'i-wifi',
     src: 'state', path: 'pingHosts',
     cols: [
       { k: 'name', t: 'نام',   kind: 'text' },
@@ -126,7 +126,7 @@ export const SHAREABLE = {
      رانبوک آرایه‌اند و در جدولِ بیننده جا نمی‌شوند، پس فقط عنوان و
      دسته‌اش می‌رود — خودِ گام‌ها مالِ کسی است که کار را می‌کند. */
   runbooks: {
-    kinds: ['it', 'gen'], label: 'رانبوک‌ها', icon: '📗',
+    kinds: ['it', 'gen'], label: 'رانبوک‌ها', icon: 'i-book',
     src: 'state', path: 'runbooks',
     cols: [
       { k: 't',   t: 'عنوان', kind: 'text' },
@@ -135,7 +135,7 @@ export const SHAREABLE = {
   },
 
   snippets: {
-    kinds: ['it', 'gen'], label: 'اسکریپت‌خانه', icon: '📜',
+    kinds: ['it', 'gen'], label: 'اسکریپت‌خانه', icon: 'i-term',
     src: 'state', path: 'snippets',
     cols: [
       { k: 't',    t: 'عنوان', kind: 'text' },
@@ -146,7 +146,7 @@ export const SHAREABLE = {
 
   /* سیستم‌ها: جدولِ خودِ صفحه است و در state می‌نشیند. */
   systems: {
-    kinds: ['it', 'gen'], label: 'سیستم‌ها', icon: '💻',
+    kinds: ['it', 'gen'], label: 'سیستم‌ها', icon: 'i-monitor',
     src: 'state', path: 'systems',
     cols: [
       { k: 'person', t: 'شخص',          kind: 'text' },
@@ -160,7 +160,7 @@ export const SHAREABLE = {
   },
 
   mvpn: {
-    kinds: ['it', 'gen'], label: 'سرویس MVPN', icon: '📱',
+    kinds: ['it', 'gen'], label: 'سرویس MVPN', icon: 'i-phone',
     src: 'db', path: 'lines',
     cols: [
       { k: 'phone', t: 'شماره',  kind: 'text' },
@@ -171,7 +171,7 @@ export const SHAREABLE = {
     ]
   },
   companies: {
-    kinds: ['it', 'gen'], label: 'شرکت‌ها', icon: '🏢',
+    kinds: ['it', 'gen'], label: 'شرکت‌ها', icon: 'i-building',
     /* این یکی آرایه نیست: نقشه‌ای است از نامِ شرکت به فهرستِ
        مراجعه‌ها. برای نمایش صاف می‌شود و برای نوشتن از نو نقشه
        می‌شود — نامِ شرکت خودش یک ستون است. */
@@ -186,7 +186,7 @@ export const SHAREABLE = {
 
   /* --- قالبِ مالی --- */
   invoices: {
-    kinds: ['fin'], label: 'سررسید اسناد دریافتنی', icon: '🧾',
+    kinds: ['fin'], label: 'سررسید اسناد دریافتنی', icon: 'i-receipt',
     src: 'db', path: 'invoices',
     cols: [
       { k: 'invoiceNo',  t: 'شماره فاکتور', kind: 'text' },
@@ -200,7 +200,7 @@ export const SHAREABLE = {
     ]
   },
   payables: {
-    kinds: ['fin'], label: 'بدهی‌ها و پرداخت‌ها', icon: '💳',
+    kinds: ['fin'], label: 'بدهی‌ها و پرداخت‌ها', icon: 'i-card',
     src: 'db', path: 'payables',
     cols: [
       { k: 'beneficiary', t: 'ذینفع/تامین‌کننده', kind: 'text' },
@@ -212,7 +212,7 @@ export const SHAREABLE = {
     ]
   },
   payablenotes: {
-    kinds: ['fin'], label: 'اسناد پرداختنی', icon: '📄',
+    kinds: ['fin'], label: 'اسناد پرداختنی', icon: 'i-file',
     src: 'db', path: 'payableNotes',
     cols: [
       { k: 'checkNo',     t: 'شماره چک',        kind: 'text' },
@@ -224,7 +224,7 @@ export const SHAREABLE = {
     ]
   },
   receivablenotes: {
-    kinds: ['fin'], label: 'اسناد دریافتنی', icon: '📃',
+    kinds: ['fin'], label: 'اسناد دریافتنی', icon: 'i-file',
     src: 'db', path: 'receivableNotes',
     cols: [
       { k: 'checkNo',   t: 'شماره چک',        kind: 'text' },
@@ -236,7 +236,7 @@ export const SHAREABLE = {
     ]
   },
   expenses: {
-    kinds: ['fin'], label: 'منابع و مصارف', icon: '🧮',
+    kinds: ['fin'], label: 'منابع و مصارف', icon: 'i-calc',
     src: 'db', path: 'expenses',
     cols: [
       { k: 'date',          t: 'تاریخ',       kind: 'date' },
@@ -249,7 +249,7 @@ export const SHAREABLE = {
     ]
   },
   bank: {
-    kinds: ['fin'], label: 'حساب‌های بانکی', icon: '🏦',
+    kinds: ['fin'], label: 'حساب‌های بانکی', icon: 'i-bank',
     src: 'db', path: 'bank',
     cols: [
       { k: 'accountName',   t: 'نام حساب',    kind: 'text' },
@@ -261,7 +261,7 @@ export const SHAREABLE = {
     ]
   },
   budget: {
-    kinds: ['fin'], label: 'بودجه‌بندی ماهانه', icon: '📐',
+    kinds: ['fin'], label: 'بودجه‌بندی ماهانه', icon: 'i-scale',
     src: 'db', path: 'budget',
     cols: [
       { k: 'period',       t: 'دوره',          kind: 'text' },
@@ -272,7 +272,7 @@ export const SHAREABLE = {
     ]
   },
   parties: {
-    kinds: ['fin'], label: 'طرف‌حساب‌ها', icon: '👥',
+    kinds: ['fin'], label: 'طرف‌حساب‌ها', icon: 'i-users',
     src: 'db', path: 'parties',
     cols: [
       { k: 'name',      t: 'نام',          kind: 'text' },
@@ -290,7 +290,7 @@ export const SHAREABLE = {
      رانبوک‌هاست. کلیدِ این‌ها عمداً همان شناسهٔ نماست («vpn» نه
      «vpns»)، چون shareableFor همین را با فهرستِ بسته‌ها می‌سنجد. */
   vpn: {
-    kinds: ['it', 'gen'], label: 'وی‌پی‌ان‌های سازمان', icon: '🔐',
+    kinds: ['it', 'gen'], label: 'وی‌پی‌ان‌های سازمان', icon: 'i-vpn',
     src: 'state', path: 'vpns',
     cols: [
       { k: 'name', t: 'نام یا کاربرد', kind: 'text' },
@@ -307,7 +307,7 @@ export const SHAREABLE = {
   },
 
   contracts: {
-    kinds: ['it', 'fin', 'gen'], label: 'قراردادها', icon: '📑',
+    kinds: ['it', 'fin', 'gen'], label: 'قراردادها', icon: 'i-file',
     src: 'state', path: 'contracts',
     cols: [
       { k: 'party',  t: 'طرفِ قرارداد', kind: 'text' },
@@ -321,7 +321,7 @@ export const SHAREABLE = {
   },
 
   vendors: {
-    kinds: ['it', 'fin', 'gen'], label: 'تأمین‌کننده‌ها', icon: '🤝',
+    kinds: ['it', 'fin', 'gen'], label: 'تأمین‌کننده‌ها', icon: 'i-users',
     src: 'state', path: 'vendors',
     cols: [
       { k: 'name',    t: 'نام',       kind: 'text' },
@@ -336,7 +336,7 @@ export const SHAREABLE = {
   },
 
   assets: {
-    kinds: ['it', 'fin', 'gen'], label: 'دارایی‌ها و امانت', icon: '🧰',
+    kinds: ['it', 'fin', 'gen'], label: 'دارایی‌ها و امانت', icon: 'i-box',
     src: 'state', path: 'assets',
     cols: [
       { k: 'item',   t: 'دارایی',      kind: 'text' },
@@ -351,7 +351,7 @@ export const SHAREABLE = {
   },
 
   meetings: {
-    kinds: ['it', 'fin', 'gen'], label: 'جلسات و صورت‌جلسه', icon: '🗣',
+    kinds: ['it', 'fin', 'gen'], label: 'جلسات و صورت‌جلسه', icon: 'i-talk',
     src: 'state', path: 'meetings',
     cols: [
       { k: 'subj',  t: 'موضوع',        kind: 'text' },
@@ -365,7 +365,7 @@ export const SHAREABLE = {
   },
 
   training: {
-    kinds: ['it', 'fin', 'gen'], label: 'آموزش', icon: '🎓',
+    kinds: ['it', 'fin', 'gen'], label: 'آموزش', icon: 'i-cap',
     src: 'state', path: 'training',
     cols: [
       { k: 'title', t: 'دوره',          kind: 'text' },
@@ -380,7 +380,7 @@ export const SHAREABLE = {
   },
 
   feedback: {
-    kinds: ['it', 'fin', 'gen'], label: 'بازخوردها', icon: '💬',
+    kinds: ['it', 'fin', 'gen'], label: 'بازخوردها', icon: 'i-chat',
     src: 'state', path: 'feedback',
     cols: [
       { k: 'from',  t: 'از طرفِ', kind: 'text' },

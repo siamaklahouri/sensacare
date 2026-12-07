@@ -67,7 +67,7 @@
       var b = td.querySelector(".clip-btn");
       if (!b) return;
       b.classList.toggle("has", n > 0);
-      b.textContent = n > 0 ? "📎 " + fa(n) : "📎";
+      b.innerHTML = '<svg class="st-ic ic-clip" aria-hidden="true"><use href="#i-clip"></use></svg>' + (n > 0 ? " " + fa(n) : "");
       b.title = n > 0 ? fa(n) + " پیوست" : "افزودن پیوست";
     });
   }
