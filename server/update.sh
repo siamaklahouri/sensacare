@@ -26,7 +26,9 @@ die()  { printf '\n\033[31m%s\033[0m\n\n' "$*"; exit 1; }
 [ -d "$APP/.git" ] || die "برنامه در $APP نیست."
 
 say "۱ · کدِ تازه"
-BEFORE=$(git -C "$APP" rev-parse --short HEAD 2>/dev/null)
+# اگر خودِ این اسکریپت را pull عوض کرده باشد، دورِ دوم با نسخهٔ تازه
+# اجرا می‌شود و نقطهٔ شروع را از این‌جا تحویل می‌گیرد (پایین‌تر).
+BEFORE=${UPD_BEFORE:-$(git -C "$APP" rev-parse --short HEAD 2>/dev/null)}
 BRANCH=$(git -C "$APP" rev-parse --abbrev-ref HEAD 2>/dev/null)
 echo "   شاخه: $BRANCH"
 
@@ -51,6 +53,22 @@ fi
 
 git -C "$APP" pull --ff-only || die "git pull نشد. خروجی‌اش را بفرست."
 AFTER=$(git -C "$APP" rev-parse --short HEAD)
+
+# bash اسکریپت را تکه‌تکه از روی دیسک می‌خواند، نه یک‌جا توی حافظه. و
+# همین pull که همین الان انجام شد، می‌تواند خودِ همین فایل را عوض کرده
+# باشد — یعنی ادامهٔ اجرا از جای غلطِ فایلِ تازه خوانده شود. تا امروز
+# شانس آوردیم چون فایل کوچک بود؛ ولی هر قدمِ تازه‌ای که این بالا اضافه
+# شود، شانس را کمتر می‌کند.
+#
+# پس اگر خودِ update.sh عوض شده، همین‌جا با نسخهٔ تازه از نو شروع
+# می‌کنیم. pullِ دورِ دوم چیزی برای آوردن ندارد و فقط می‌گوید «از قبل
+# به‌روز بود»، پس تکرارش بی‌خطر است.
+if [ -z "${UPD_REEXEC:-}" ] && [ "$BEFORE" != "$AFTER" ] &&
+   git -C "$APP" diff --name-only "$BEFORE" "$AFTER" 2>/dev/null | grep -q '^server/update\.sh$'; then
+  ok "خودِ این اسکریپت هم تازه شد — با نسخهٔ تازه از نو"
+  UPD_REEXEC=1 UPD_BEFORE="$BEFORE" exec bash "$APP/server/update.sh"
+fi
+
 if [ "$BEFORE" = "$AFTER" ]; then
   ok "از قبل به‌روز بود ($AFTER)"
 else
