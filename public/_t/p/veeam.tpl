@@ -8,7 +8,7 @@
 
      پس این‌جا هیچ خانه‌ای نوشتنی نیست و هیچ دکمهٔ «افزودن» ندارد —
      آینه است، نه دفتر. -->
-<section class="view" id="view-veeam">
+<section class="view" id="view-veeam" data-feat="view:veeam">
   <div class="section-title">VeeamBackup</div>
   <div class="section-sub">وضعیتِ جاب‌های Veeam Backup &amp; Replication —
     گزارش را اسکریپتِ روی شبکهٔ شرکت می‌فرستد و این‌جا فقط دیده می‌شود.</div>

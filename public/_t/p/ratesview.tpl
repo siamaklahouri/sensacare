@@ -1,6 +1,6 @@
     <section class="view" id="view-rates" data-feat="view:rates">
       <div class="section-title">قیمت بازار</div>
-      <div class="section-sub">طلا، سکه، ارز و اونس — تا وقتی این صفحه باز است هر دقیقه تازه می‌شود</div>
+      <div class="section-sub">طلا، سکه، ارز و اونس — تا وقتی این صفحه باز است هر ۵ ثانیه خودش تازه می‌شود</div>
       <div class="rt-head">
         <button type="button" class="btn btn-brass btn-sm" id="ratesGo"
                 title="همین حالا از بازار بگیر"><svg class="st-ic ic-restore" aria-hidden="true"><use href="#i-restore"></use></svg> به‌روزرسانی</button>

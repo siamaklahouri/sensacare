@@ -6,7 +6,7 @@
    دارد و خرابیِ شبکه را از خرابیِ کد جدا می‌کند.
    سرورِ محلی را با server/ci-setup.sh بالا بیاورید. */
 import { launch, calm } from './pw.mjs';
-import { IT, FIN, signIn, IT_API, IT_PASS, FIN_API, FIN_PASS, openNavGroups } from './where.mjs';
+import { IT, FIN, ADMIN, signIn, IT_API, IT_PASS, FIN_API, FIN_PASS, openNavGroups } from './where.mjs';
 import { getRates } from './../src/rates.js';
 
 let ok = 0, bad = 0;
@@ -128,6 +128,78 @@ console.log('===== کشِ سرور =====');
     t(!rial || (rial.p > 10000 && rial.p < 10000000),
       'دلار در محدودهٔ باورپذیرِ تومان است، نه ریال', rial ? Math.round(rial.p) + '' : '—');
   }
+}
+
+/* ---------- تایمرِ ۵ ثانیه‌ای: شروع، و مهم‌تر، ایستادن ---------- */
+console.log('===== تایمر =====');
+{
+  const p = await b.newPage({ viewport: { width: 1440, height: 960 } });
+  let hits = 0;
+  await p.route('**/rates*', r => { hits++; r.fulfill({ status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ ok: true, at: Date.now(), rows: [Object.assign({}, FAKE.rows[0], { p: 292000 + hits })] }) }); });
+  await signIn(p, IT, IT_API, IT_PASS); await calm(p); await openNavGroups(p);
+  await p.waitForTimeout(400);
+  hits = 0;
+  await p.click('.navbtn[data-view="rates"]');
+  await p.waitForSelector('#ratesBody .rt-row', { timeout: 15000 });
+  const first = hits;
+  t(first >= 1, 'با باز شدنِ بخش یک بار می‌پرسد', first + '');
+  await p.waitForTimeout(11000);
+  const open2 = hits;
+  t(open2 - first >= 1 && open2 - first <= 4,
+    'و تا باز است هر ۵ ثانیه دوباره — نه بیشتر، نه کمتر',
+    (open2 - first) + ' بار در ۱۱ ثانیه');
+  /* مهم‌ترین سنجهٔ این بخش. */
+  await p.click('.navbtn[data-view="dashboard"]');
+  await p.waitForTimeout(12000);
+  t(hits === open2, 'با رفتن از بخش، تایمر کاملاً می‌ایستد',
+    hits === open2 ? 'هیچ درخواستی نرفت' : (hits - open2) + ' درخواستِ اضافه');
+  await p.click('.navbtn[data-view="rates"]');
+  await p.waitForTimeout(1200);
+  t(hits > open2, 'و با برگشتن دوباره شروع می‌شود');
+  await p.close();
+}
+
+/* ---------- ادمین باید بتواند این بخش را ببندد ---------- */
+console.log('===== باز و بستنِ بخش =====');
+{
+  const a = await b.newPage();
+  await a.goto(ADMIN, { waitUntil: 'domcontentloaded' });
+  const info = await a.evaluate(async () => {
+    await fetch('/api/admin.planer/signin', { method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user: 'admin', password: 'adminadminadmin' }) });
+    const d = await (await fetch('/api/admin.planer/planners', { credentials: 'same-origin' })).json();
+    const it = (d.views && d.views.it) || [];
+    return { all: it.map(v => v.id), row: it.find(v => v.id === 'rates') || null };
+  });
+  t(!!info.row, 'در فهرستِ بخش‌های پنل هست', info.row ? info.row.label : 'نیست');
+
+  const set = async views => a.evaluate(async v =>
+    (await fetch('/api/admin.planer/planners/siamak', { method: 'PUT', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ views: v }) })).status, views);
+  const look = async () => {
+    const p = await b.newPage({ viewport: { width: 1440, height: 960 } });
+    await signIn(p, IT, IT_API, IT_PASS); await calm(p); await openNavGroups(p);
+    await p.waitForTimeout(500);
+    const r = await p.evaluate(() => ({
+      nav: !!document.querySelector('.navbtn[data-view="rates"]'),
+      sec: !!document.getElementById('view-rates'),
+      other: !!document.querySelector('.navbtn[data-view="iban"]') }));
+    await p.close(); return r;
+  };
+
+  t(await set(info.all.filter(v => v !== 'rates')) === 200, 'ادمین می‌تواند ببنددش');
+  const offv = await look();
+  t(!offv.nav, 'بسته: دکمه‌اش از نوار می‌رود');
+  t(!offv.sec, 'و خودِ قاب هم از صفحه برداشته می‌شود');
+  t(offv.other, 'و بقیهٔ بخش‌ها دست‌نخورده می‌مانند');
+
+  t(await set(info.all) === 200, 'و دوباره بازش کند');
+  const onv = await look();
+  t(onv.nav && onv.sec, 'باز: دکمه و قاب هر دو برمی‌گردند');
+  await a.close();
 }
 
 await b.close();

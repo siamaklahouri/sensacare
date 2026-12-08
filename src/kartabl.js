@@ -145,6 +145,7 @@ export const VIEWS = {
     { id: 'snip',      label: 'اسکریپت‌خانه' },
     { id: 'zip',       label: 'فشرده‌ساز فایل' },
     { id: 'iban',      label: 'شبا و بانک' },
+    { id: 'rates',     label: 'قیمت بازار' },
     { id: 'study',     label: 'برنامهٔ درسی' },
     { id: 'vpn',       label: 'وی‌پی‌ان‌های سازمان' },
     /* شش بخشِ زیر تا دیروز فقط در فهرستِ «extras»ِ شغل‌ها وعده داده
@@ -175,6 +176,7 @@ export const VIEWS = {
     { id: 'portcheck',       label: 'پورت‌چکر' },
     { id: 'zip',             label: 'فشرده‌ساز فایل' },
     { id: 'iban',            label: 'شبا و بانک' },
+    { id: 'rates',           label: 'قیمت بازار' },
     { id: 'study',           label: 'برنامهٔ درسی' },
     { id: 'contracts',       label: 'قراردادها' },
     { id: 'vendors',         label: 'تأمین‌کننده‌ها' },

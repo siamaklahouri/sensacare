@@ -160,10 +160,47 @@ export function checkRegistered() {
   return bad;
 }
 
+/* ---------- هر بخش باید قابلِ باز و بستن باشد ----------
+   قاعده: هر بخشی که به کارتابل اضافه می‌شود، ادمین باید بتواند برای
+   هر کاربر بازش بگذارد یا ببندد. این با دو چیز کار می‌کند — صفت
+   data-feat="view:x" روی خودِ بخش و دکمه‌اش، و نامِ x در فهرستِ VIEWS
+   در src/kartabl.js. اگر دومی جا بیفتد، بخش برای همه باز می‌ماند و
+   هیچ‌جا تیکی برایش پیدا نمی‌شود. «قیمت بازار» یک بار همین‌طور آمد.
+
+   این‌جا هر سه حالت سنجیده می‌شود: بخشی که در VIEWS نیست، بخشی که
+   دکمه و قابش دو صفتِ ناهمخوان دارند، و بخشی که اصلاً data-feat
+   ندارد (مگر ستون‌فقرات‌ها، که پایین نام برده شده‌اند). */
+const SPINE = new Set(['dashboard', 'checklist', 'daily', 'cal', 'settings',
+                       'guide', 'assistant', 'personal', 'news', 'chat', 'shared']);
+
+export function checkToggles() {
+  const bad = [];
+  const src = readFileSync(join(ROOT, 'src', 'kartabl.js'), 'utf8');
+  const blk = src.slice(src.indexOf('export const VIEWS'), src.indexOf('const ALL_VIEWS'));
+  const known = new Set([...blk.matchAll(/id:\s*'([a-z0-9_-]+)'/g)].map(m => m[1]));
+
+  for (const pg of ['it.tpl', 'fin.tpl']) {
+    const { html } = assemble(pg);
+    const navs = [...html.matchAll(/<button[^>]*class="navbtn"[^>]*>/g)].map(m => m[0]);
+    for (const b of navs) {
+      const v = (b.match(/data-view="([a-z0-9_-]+)"/) || [])[1];
+      if (!v || SPINE.has(v)) continue;
+      const f = (b.match(/data-feat="view:([a-z0-9_-]+)"/) || [])[1];
+      if (!f) { bad.push(`${pg}: بخشِ «${v}» data-feat ندارد — برای همه باز می‌ماند`); continue; }
+      if (f !== v) bad.push(`${pg}: دکمهٔ «${v}» صفتِ «view:${f}» دارد — ناهمخوان`);
+      if (!known.has(f)) bad.push(`${pg}: «${f}» در فهرستِ VIEWS نیست — ادمین نمی‌تواند ببندَدش`);
+      const sec = new RegExp('id="view-' + v + '"[^>]*data-feat="view:' + v + '"').test(html);
+      if (!sec) bad.push(`${pg}: خودِ قابِ «${v}» صفتِ data-feat="view:${v}" ندارد`);
+    }
+  }
+  return bad;
+}
+
 export function checkAll() {
   const out = PAGES.map(checkPage);
   out.push({ page: 'نامِ نشانه‌ها', parts: 0, bad: checkIconNames() });
   out.push({ page: 'ثبتِ پاره‌ها', parts: 0, bad: checkRegistered() });
+  out.push({ page: 'باز و بستنِ بخش‌ها', parts: 0, bad: checkToggles() });
   return out;
 }
 

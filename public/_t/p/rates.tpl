@@ -17,7 +17,11 @@
 var RATES = (function () {
   "use strict";
 
-  var EVERY_MS = 60 * 1000;
+  /* هر ۵ ثانیه — ولی فقط تا وقتی این بخش روی صفحه باز باشد و تبِ
+     مرورگر هم دیده شود. بخش که بسته شد یا تب که رفت پشت، تایمر
+     می‌ایستد؛ نه کند می‌شود، می‌ایستد. کارتابلی که همهٔ روز باز
+     می‌ماند نباید همهٔ روز به بیرون درخواست بدهد. */
+  var EVERY_MS = 5 * 1000;
   var timer = null, busy = false, lastAt = 0, rows = [];
 
   function $(id) { return document.getElementById(id); }
