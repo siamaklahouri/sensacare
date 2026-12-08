@@ -68,6 +68,11 @@ import p_snipcss from '../public/_t/p/snipcss.tpl';
 import p_runbook from '../public/_t/p/runbook.tpl';
 import p_plural from '../public/_t/p/plural.tpl';
 import p_iban from '../public/_t/p/iban.tpl';
+import p_firstrun from '../public/_t/p/firstrun.tpl';
+import p_firstruncss from '../public/_t/p/firstruncss.tpl';
+import p_rates from '../public/_t/p/rates.tpl';
+import p_ratescss from '../public/_t/p/ratescss.tpl';
+import p_ratesview from '../public/_t/p/ratesview.tpl';
 import p_ibanjs from '../public/_t/p/ibanjs.tpl';
 import p_ibancss from '../public/_t/p/ibancss.tpl';
 import p_zipper from '../public/_t/p/zipper.tpl';
@@ -230,6 +235,11 @@ export const PARTS = new Map([
   ['runbook', p_runbook],
   ['plural', p_plural],
   ['iban', p_iban],
+  ['firstrun', p_firstrun],
+  ['firstruncss', p_firstruncss],
+  ['rates', p_rates],
+  ['ratescss', p_ratescss],
+  ['ratesview', p_ratesview],
   ['ibanjs', p_ibanjs],
   ['ibancss', p_ibancss],
   ['zipper', p_zipper],

@@ -164,6 +164,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 {{PART:pingcss}}
 {{PART:zippercss}}
 {{PART:ibancss}}
+{{PART:ratescss}}
 {{PART:ledgercss}}
 {{PART:studycss}}
 {{PART:timepickcss}}
@@ -717,6 +718,7 @@ window.KARTABL_IDB      = "{{IDB}}";
           <button class="navbtn" data-view="datetools" data-feat="view:datetools"><svg class="ic ic-calc" aria-hidden="true"><use href="#i-calc"></use></svg> تبدیل</button>
           <button class="navbtn" data-view="report" data-feat="view:report"><svg class="ic ic-report" aria-hidden="true"><use href="#i-report"></use></svg> گزارش‌ساز</button>
           <button class="navbtn" data-view="zip" data-feat="view:zip"><svg class="ic ic-zip" aria-hidden="true"><use href="#i-zip"></use></svg> فشرده‌ساز فایل</button>
+          <button class="navbtn" data-view="rates" data-feat="view:rates"><svg class="ic ic-money" aria-hidden="true"><use href="#i-money"></use></svg> قیمت بازار</button>
           <button class="navbtn" data-view="iban" data-feat="view:iban"><svg class="ic ic-bank" aria-hidden="true"><use href="#i-bank"></use></svg> شبا و بانک</button>
           <button class="navbtn navbtn-lock" data-view="personal" data-feat="vault"><svg class="ic ic-lock" aria-hidden="true"><use href="#i-lock"></use></svg> دیتای شخصی</button>
           <button class="navbtn" data-view="assistant" data-feat="ai"><svg class="ic ic-ai" aria-hidden="true"><use href="#i-ai"></use></svg> دستیار هوشمند</button>
@@ -1259,6 +1261,7 @@ window.KARTABL_IDB      = "{{IDB}}";
     </section>
 
 {{PART:settings}}
+    {{PART:ratesview}}
     {{PART:iban}}
     {{PART:zipper}}
 {{PART:ledgerviews}}
@@ -4305,6 +4308,10 @@ function setupNav(){
       if(view==="cal"){ try{ CAL.init(); CAL.render(); }catch(e){} }
       if(view==="zip"){ try{ ZIPPER.wire(); }catch(e){} }
       if(view==="iban"){ try{ IBAN.wire(); }catch(e){} }
+      /* قیمت‌ها فقط وقتی بیرون را می‌زنند که همین بخش باز باشد؛
+         با رفتن از این‌جا تایمر همان لحظه می‌ایستد. */
+      if(view==="rates"){ try{ RATES.open(); }catch(e){} }
+      else { try{ RATES.stop(); }catch(e){} }
       /* شش دفترِ تازه همه یک موتور دارند، پس یک خط بس است */
       if(window.LEDGER && LEDGER.has(view)) LEDGER.wire(view);
       if(view==="study"){ try{ STUDY.wire(); }catch(e){} }
@@ -4568,6 +4575,7 @@ window.SEARCH_MAP = [
 {{PART:bulkadd}}
 {{PART:ping}}
 {{PART:ibanjs}}
+{{PART:rates}}
 {{PART:zipperjs}}
 {{PART:ledger}}
 {{PART:ledgers}}

@@ -1,0 +1,135 @@
+/* بخشِ قیمتِ بازار.
+
+   رندر با دادهٔ ساختگی سنجیده می‌شود، نه با قیمتِ واقعی: آزمونی که به
+   بالا بودنِ یک سایتِ بیرونی بند باشد، روزی که آن سایت پایین است
+   دروغ می‌گوید و حواس را پرت می‌کند. تنها یک سنجه به اینترنت کار
+   دارد و خرابیِ شبکه را از خرابیِ کد جدا می‌کند.
+   سرورِ محلی را با server/ci-setup.sh بالا بیاورید. */
+import { launch, calm } from './pw.mjs';
+import { IT, FIN, signIn, IT_API, IT_PASS, FIN_API, FIN_PASS, openNavGroups } from './where.mjs';
+import { getRates } from './../src/rates.js';
+
+let ok = 0, bad = 0;
+const t = (c, m, d) => { console.log((c ? '   ok  ' : '   BAD ') + ' ' + m + (d !== undefined ? '  — ' + d : '')); c ? ok++ : bad++; };
+
+/* ---------- دادهٔ ساختگی: یکی بالا، یکی پایین، یکی بی‌تغییر ---------- */
+const FAKE = {
+  ok: true, cached: false, age: 0, at: Date.UTC(2026, 0, 1, 9, 30, 0),
+  rows: [
+    { k: 'price_dollar_rl', t: 'دلار آمریکا', g: 'ارز', unit: 'تومان',
+      p: 292000, d: 1500, dp: 0.52, dir: 1, h: 293000, l: 291000 },
+    { k: 'sekee', t: 'سکه امامی', g: 'سکه', unit: 'تومان',
+      p: 262000000, d: -450000, dp: 0.17, dir: -1, h: 263000000, l: 261500000 },
+    { k: 'ons', t: 'اونس جهانی', g: 'طلا', unit: 'دلار',
+      p: 3776.3, d: 0, dp: 0, dir: 0, h: 3794.81, l: 3761.85 }
+  ]
+};
+
+const b = await launch();
+
+async function page(url, api, pass, tag) {
+  const p = await b.newPage({ viewport: { width: 1440, height: 960 } });
+  const errs = [];
+  p.on('pageerror', e => errs.push(String(e).slice(0, 160)));
+  /* قیمت از بیرون نمی‌آید — همین‌جا جوابِ ثابت می‌دهیم. */
+  await p.route('**/rates*', r => r.fulfill({
+    status: 200, contentType: 'application/json', body: JSON.stringify(FAKE) }));
+  await signIn(p, url, api, pass); await calm(p); await openNavGroups(p);
+  await p.waitForTimeout(400);
+  const nav = await p.$('.navbtn[data-view="rates"]');
+  t(!!nav, tag + ': دکمهٔ «قیمت بازار» در نوار هست');
+  if (!nav) { await p.close(); return; }
+  await nav.click();
+  await p.waitForSelector('#ratesBody .rt-row', { timeout: 15000 });
+  await p.waitForTimeout(300);
+
+  const r = await p.evaluate(() => {
+    const rows = [...document.querySelectorAll('.rt-row')];
+    const by = n => rows.find(x => x.querySelector('.rt-nm').textContent.includes(n));
+    const read = e => e && ({
+      cls: e.className,
+      pr: e.querySelector('.rt-pr').firstChild.textContent.trim(),
+      unit: (e.querySelector('.rt-u') || {}).textContent,
+      dl: e.querySelector('.rt-dl').textContent.trim(),
+      bar: getComputedStyle(e, '::before').backgroundColor
+    });
+    return {
+      n: rows.length,
+      groups: [...document.querySelectorAll('.rt-gh')].map(x => x.textContent.trim()),
+      dollar: read(by('دلار')), coin: read(by('سکه امامی')), ons: read(by('اونس')),
+      when: document.getElementById('ratesWhen').textContent,
+      msgHidden: document.getElementById('ratesMsg').hidden
+    };
+  });
+
+  t(r.n === 3, tag + ': هر سه قیمت آمد', r.n + '');
+  t(r.groups.join('|') === 'ارز|طلا|سکه', tag + ': گروه‌ها به ترتیبِ خودشان‌اند', r.groups.join('|'));
+  t(/۲۹۲,۰۰۰/.test(r.dollar.pr), tag + ': عدد فارسی و سه‌رقم‌سه‌رقم', r.dollar.pr);
+  t(r.dollar.unit === 'تومان', tag + ': واحدِ ایرانی تومان است، نه ریال', r.dollar.unit);
+  t(r.ons.unit === 'دلار', tag + ': و اونس دلار می‌ماند', r.ons.unit);
+  t(/۳,۷۷۶\.۳۰/.test(r.ons.pr), tag + ': اعشارِ اونس می‌ماند، سکه گرد می‌شود', r.ons.pr);
+  t(/۲۶۲,۰۰۰,۰۰۰/.test(r.coin.pr), tag + ': سکه بی‌اعشار', r.coin.pr);
+
+  t(/up/.test(r.dollar.cls) && /\+/.test(r.dollar.dl), tag + ': بالا رفته، با علامتِ مثبت', r.dollar.dl);
+  t(/down/.test(r.coin.cls) && /−/.test(r.coin.dl), tag + ': پایین آمده، با علامتِ منفی', r.coin.dl);
+  t(/flat/.test(r.ons.cls) && /بدون تغییر/.test(r.ons.dl), tag + ': بی‌تغییر، بی‌رنگ', r.ons.dl);
+  t(r.dollar.bar !== r.coin.bar, tag + ': نوارِ بالا و پایین یک رنگ نیستند',
+    r.dollar.bar + ' / ' + r.coin.bar);
+  t(/۰۹:۳۰|۱۳:۰۰|:/.test(r.when), tag + ': ساعتِ آخرین به‌روزرسانی نوشته شده', r.when.trim());
+  t(r.msgHidden, tag + ': پیامِ خطا نیامده');
+  t(errs.length === 0, tag + ': بی‌خطا', errs.join(' | ') || 'بی‌خطا');
+  await p.close();
+}
+
+console.log('===== رندر (دادهٔ ساختگی) =====');
+await page(IT, IT_API, IT_PASS, 'فنی');
+await page(FIN, FIN_API, FIN_PASS, 'مالی');
+
+/* ---------- خطا را خطا نشان بده، نه صفحهٔ سفید ---------- */
+console.log('===== وقتی بازار جواب نمی‌دهد =====');
+{
+  const p = await b.newPage({ viewport: { width: 1440, height: 960 } });
+  await p.route('**/rates*', r => r.fulfill({
+    status: 503, contentType: 'application/json',
+    body: JSON.stringify({ error: 'قیمت‌ها از بازار گرفته نشد: خطای شبکه' }) }));
+  await signIn(p, IT, IT_API, IT_PASS); await calm(p); await openNavGroups(p);
+  await p.waitForTimeout(300);
+  await p.click('.navbtn[data-view="rates"]');
+  await p.waitForTimeout(1500);
+  const r = await p.evaluate(() => ({
+    msg: document.getElementById('ratesMsg').textContent,
+    hidden: document.getElementById('ratesMsg').hidden,
+    bad: document.getElementById('ratesMsg').className.includes('bad'),
+    body: document.getElementById('ratesBody').innerHTML.trim().length
+  }));
+  t(!r.hidden && r.bad, 'پیامِ قرمز می‌آید');
+  t(/گرفته نشد/.test(r.msg), 'و می‌گوید چه شده', r.msg.trim());
+  t(r.body === 0, 'و جدولِ نصفه‌نیمه‌ای نشان نمی‌دهد');
+  await p.close();
+}
+
+/* ---------- کش: ده نفر هم‌زمان، یک درخواستِ بیرونی ---------- */
+console.log('===== کشِ سرور =====');
+{
+  const a = await getRates(false);
+  if (!a.ok) {
+    /* اینترنت نبود. این را «خرابی» حساب نمی‌کنیم، ولی ساکت هم
+       نمی‌مانیم — چون بقیهٔ این بخش را نسنجیده‌ایم. */
+    console.log('   --   بازار در دسترس نبود، سنجه‌های کش رد شد  — ' + a.error);
+  } else {
+    t(Array.isArray(a.rows) && a.rows.length > 0, 'یک بار که گرفتیم، قیمت آمد', a.rows.length + ' ردیف');
+    const many = await Promise.all([1, 2, 3, 4, 5].map(() => getRates(false)));
+    t(many.every(x => x.ok && x.cached), 'پنج درخواستِ پشتِ هم، همه از کش', 
+      many.filter(x => x.cached).length + ' از ۵');
+    t(many.every(x => x.rows === a.rows), 'و همگی دقیقاً همان دادهٔ یک‌بار گرفته‌شده‌اند');
+    const bads = a.rows.filter(x => !(x.p > 0) || !x.t || !x.unit);
+    t(bads.length === 0, 'هر ردیف نام و واحد و قیمتِ مثبت دارد', bads.length + ' ردیفِ ناقص');
+    const rial = a.rows.find(x => x.k === 'price_dollar_rl');
+    t(!rial || (rial.p > 10000 && rial.p < 10000000),
+      'دلار در محدودهٔ باورپذیرِ تومان است، نه ریال', rial ? Math.round(rial.p) + '' : '—');
+  }
+}
+
+await b.close();
+console.log('\n' + (bad ? 'BAD ' + bad : 'همه خوب') + '  —  ' + ok + ' ok, ' + bad + ' bad');
+process.exit(bad ? 1 : 0);

@@ -22,6 +22,7 @@ import { buildAiContext, askKartablAI, looksPlannerRelated, CLAUDE_MODEL } from 
 import { boxesFor, getBox, rowsSince, newsFor, putRow, killRow, latinNum } from './shared.js';
 import { roomsFor, getRoom, lastMsgs, msgsSince, postMsg, killMsg, chatNews, chatTop } from './chat.js';
 import { withSessionResults } from './veeam.js';
+import { getRates } from './rates.js';
 import { orgsOf, orgList, pathOf } from './orgs.js';
 import { sharesFor, viewShareById, specOf, readViewRows, writeViewRows,
          editViewCell, addViewRow, killViewRow, moveViewRow } from './viewshare.js';
@@ -2598,6 +2599,16 @@ export async function handleKartabl(env, req, panel, p, m, body, helpers) {
 
   if (p === '/reminders/due' && m === 'GET')
     return json({ due: await dueFor(env, panel.slug) });
+
+  /* ---------- قیمتِ بازار ----------
+     هیچ‌چیز در پس‌زمینه نمی‌دود: فقط وقتی صفحه‌ای باز است و پرسیده،
+     یک درخواست بیرون می‌رود — و آن هم کش می‌شود، پس تعدادِ کاربر
+     فشارِ بیرونی را زیاد نمی‌کند. (توضیحِ کامل در src/rates.js) */
+  if (p === '/rates' && m === 'GET') {
+    const r = await getRates(new URL(req.url).searchParams.get('force') === '1');
+    if (!r.ok) return bad(r.error, 503);
+    return json(r);
+  }
 
   /* خبرِ تغییرها — فقط آن‌هایی که ادمین فرستاده. متنش یکی است برای
      همه و هیچ‌چیزِ این کارتابل در آن نیست. */

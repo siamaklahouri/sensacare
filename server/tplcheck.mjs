@@ -136,9 +136,34 @@ export function checkIconNames() {
   return bad;
 }
 
+/* ---------- ثبتِ پاره‌ها در باندل ----------
+   src/templates.js دستی نگه داشته می‌شود. پاره‌ای که آن‌جا نباشد هنوز
+   کار می‌کند — سرور از ASSETS می‌خواندش — ولی هر خواندن یک
+   زیرْدرخواست است و روی ورکر سقف دارد؛ همان‌جا که یک بار «Too many
+   subrequests» داد و این فایل برای همان ساخته شد. دو پارهٔ تازه یک
+   بار همین‌طور جا افتادند و هیچ‌چیز نگفت. */
+export function checkRegistered() {
+  const bad = [];
+  const reg = readFileSync(join(ROOT, 'src', 'templates.js'), 'utf8');
+  const have = new Set([...reg.matchAll(/\[\s*'([a-z0-9_-]+)'\s*,\s*p_/g)].map(m => m[1]));
+  const used = new Set();
+  const walk = src => {
+    for (const m of src.matchAll(/\{\{PART:([a-z0-9_-]{1,32})\}\}/g)) {
+      if (used.has(m[1])) continue;
+      used.add(m[1]);
+      const f = T(join('p', m[1] + '.tpl'));
+      if (existsSync(f)) walk(readFileSync(f, 'utf8'));
+    }
+  };
+  PAGES.forEach(pg => walk(readFileSync(T(pg), 'utf8')));
+  for (const n of used) if (!have.has(n)) bad.push(`پارهٔ «${n}» در src/templates.js ثبت نشده`);
+  return bad;
+}
+
 export function checkAll() {
   const out = PAGES.map(checkPage);
   out.push({ page: 'نامِ نشانه‌ها', parts: 0, bad: checkIconNames() });
+  out.push({ page: 'ثبتِ پاره‌ها', parts: 0, bad: checkRegistered() });
   return out;
 }
 
