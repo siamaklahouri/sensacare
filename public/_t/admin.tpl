@@ -1749,8 +1749,12 @@ const ICON = {
 /* نشانه‌های تازه از نقشِ یکجای آیکن‌ها می‌آیند (navicons) — همان نقشی
    که کارتابل هم از آن می‌خواند. پس پنل و کارتابل یک دست آیکن دارند و
    هیچ شکلکی به قلمِ سیستم وابسته نیست. */
-const SP = id => /^\s*</.test(String(id)) ? String(id) :
-  '<svg class="st-ic ic-' + id + '" aria-hidden="true"><use href="#i-' + id + '"></use></svg>';
+const SP = id => {
+  var v = String(id == null ? "" : id);
+  if (/^\s*</.test(v)) return v;                  /* از قبل خودش نشانه است */
+  if (!/^[a-z0-9-]+$/.test(v)) v = "file";        /* نامِ ناجور، نه <use>ِ پوک */
+  return '<svg class="st-ic ic-' + v + '" aria-hidden="true"><use href="#i-' + v + '"></use></svg>';
+};
 
 function openApp(lastLogin){
   /* پنهان‌کردن کافی نیست، باید از صفحه برود.
@@ -2007,7 +2011,7 @@ function bellItems(){
      جواب است. زدنش تبِ «پیام‌ها» را باز می‌کند. */
   const mn = DATA.msgNews;
   if(mn && Number(mn.n))
-    add("info", "💬", PLU.pick(mn.n, "پیامِ تازهٔ پشتیبانی", "پیام‌های تازهٔ پشتیبانی"),
+    add("info", "chat", PLU.pick(mn.n, "پیامِ تازهٔ پشتیبانی", "پیام‌های تازهٔ پشتیبانی"),
       PLU.n(mn.n, "پیامِ خوانده‌نشده") + (mn.last ? " — " + faDateTime(mn.last) : ""),
       "msg|" + mn.n + "|" + (mn.last || 0), ()=> goBellTab("msgs"));
 
@@ -2035,7 +2039,7 @@ function bellItems(){
        بود. حالا بعد از دو شب خودش می‌گوید. */
     const nights = Math.floor((Date.now() - b.at) / 864e5);
     if(b.ok && nights >= 2){
-      add("warn", "⏰", "پشتیبان " + fa(nights) + " روز است نرفته",
+      add("warn", "clock", "پشتیبان " + fa(nights) + " روز است نرفته",
         "آخرین نوبتِ موفق: " + when + ". پشتیبان هر شب می‌رود، پس یعنی " +
         "چیزی خوابیده — از «پشتیبان همین حالا» امتحان کنید.",
         "bk-stale|" + nights, goBk);
@@ -2090,9 +2094,9 @@ function bellItems(){
   });
   /* کلید از نامِ کارتابل‌ها ساخته می‌شود نه از تعدادِ روزِ مانده،
      وگرنه هر روز همان خبر تازه حساب می‌شد. */
-  if(over.length) add("bad", "⏳", PLU.pick(over.length, "مهلتش تمام شده", "مهلتشان تمام شده"), over.join("، "),
+  if(over.length) add("bad", "clock", PLU.pick(over.length, "مهلتش تمام شده", "مهلتشان تمام شده"), over.join("، "),
     "exp-over|" + over.slice().sort().join("|"), ()=> goBellPlanner(over[0]));
-  if(soon.length) add("warn", "⏳", PLU.pick(soon.length, "مهلتش نزدیک است", "مهلتشان نزدیک است"), soon.join("، "),
+  if(soon.length) add("warn", "clock", PLU.pick(soon.length, "مهلتش نزدیک است", "مهلتشان نزدیک است"), soon.join("، "),
     "exp-soon|" + soon.map(x=> x.split(" — ")[0]).sort().join("|"),
     ()=> goBellPlanner(String(soon[0] || "").split(" — ")[0]));
 
@@ -2108,7 +2112,7 @@ function bellItems(){
     /* آخرین تلاش، از هرکدام که تازه‌تر است */
     const last = [...(DATA.items || []).map(p=> p.badPass), abp]
       .filter(x=> x && Number(x.n)).reduce((m,x)=> Math.max(m, Number(x.at) || 0), 0);
-    add("warn", "🔐", "تلاشِ ناموفقِ ورود",
+    add("warn", "lock", "تلاشِ ناموفقِ ورود",
       bp.join("، ") + (last ? " — " + faDateTime(last) : ""),
       "badpass|" + bp.join("|"),
       ()=> goBellPlanner(String(bp[0] || "").split(":")[0]));

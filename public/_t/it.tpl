@@ -871,6 +871,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 {{PART:selchipcss}}
 {{PART:tidycss}}
 {{PART:scrollhintcss}}
+{{PART:firstruncss}}
 {{PART:polishcss}}
 {{PART:undocss}}
 {{PART:overduecss}}
@@ -1032,6 +1033,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       <div class="reminders-banner" id="remindersBanner"></div>
       <div class="od-bar" id="odBar" hidden></div>
 
+      <div id="firstRun" hidden></div>
       <div class="cards" id="statCards"></div>
 
       <div class="dash-group-label g-blue"><span class="dgl-ic"><svg class="h-ic ic-check" aria-hidden="true"><use href="#i-check"></use></svg></span> وظایف و برنامه‌ی این ماه</div>
@@ -2348,21 +2350,46 @@ function renderCards(){
   const s = computeStats();
   const wrap = document.getElementById("statCards");
   const left = Math.max(0, s.total - s.done);
+  /* ماهِ خالی: «انجام شده ۰» را سبز نشان دادن و زیرش نوشتن «چیزی معطل
+     نمانده»، دلداریِ توخالی است — چیزی نمانده چون چیزی نیامده. وقتی
+     هنوز کاری ثبت نشده، رنگ برداشته می‌شود و آن جمله‌ها هم. */
+  const bare = !s.total;
+  const tone = c => bare ? 'plain' : c;
   wrap.innerHTML = `
     <div class="stat plain"><div class="lbl">${navIcon('i-check')} کل وظایف ماه</div>
-      <div class="val">${fa(s.total)}</div></div>
-    <div class="stat green"><div class="lbl">${navIcon('i-done')} انجام شده</div>
+      <div class="val">${bare ? '<span class="fr-dash">—</span>' : fa(s.total)}</div>
+      ${bare ? '<div class="sub fr-sub">هنوز کاری ثبت نشده <span class="fr-dot">·</span> ' +
+               '<button type="button" class="fr-go" data-goview="checklist">افزودن</button></div>' : ''}</div>
+    <div class="stat ${tone('green')}"><div class="lbl">${navIcon('i-done')} انجام شده</div>
       <div class="val">${fa(s.done)}</div>
       <div class="sub">${s.total ? 'از ' + fa(s.total) : ''}</div></div>
     <div class="stat plain"><div class="lbl">${navIcon('i-restore')} در حال انجام</div>
       <div class="val">${fa(s.doing)}</div></div>
     <div class="stat plain"><div class="lbl">${navIcon('i-clock')} انجام نشده</div>
       <div class="val">${fa(s.todo)}</div>
-      <div class="sub">${left ? fa(left) + ' کار تا پایانِ ماه' : 'چیزی نمانده'}</div></div>
-    <div class="stat ${s.critical ? 'red' : 'green'}"><div class="lbl">${navIcon('i-flag')} اولویت بالا (باز)</div>
+      <div class="sub">${bare ? '' : (left ? fa(left) + ' کار تا پایانِ ماه' : 'چیزی نمانده')}</div></div>
+    <div class="stat ${s.critical ? 'red' : tone('green')}"><div class="lbl">${navIcon('i-flag')} اولویت بالا (باز)</div>
       <div class="val">${fa(s.critical)}</div>
-      <div class="sub">${s.critical ? 'اول این‌ها' : 'چیزی معطل نمانده'}</div></div>
+      <div class="sub">${bare ? '' : (s.critical ? 'اول این‌ها' : 'چیزی معطل نمانده')}</div></div>
   `;
+
+  /* پنج صفرِ پشتِ هم چیزی نمی‌گوید جز این‌که هنوز کاری ننوشته‌ای. پس
+     وقتی ماه خالی است، بالای کارت‌ها نوارِ شروع می‌آید و می‌گوید از
+     کجا. با اولین کار خودش می‌رود. */
+  try {
+    if (window.FIRSTRUN) {
+      if (!s.total) FIRSTRUN.strip("firstRun", "از کجا شروع کنیم؟",
+        "این ماه هنوز کاری ندارد. با یکی از این‌ها شروع کنید؛ این نوار با اولین کار خودش می‌رود.", [
+        { view: "checklist", icon: "i-check", title: "چک‌لیستِ ماه را پر کنید",
+          note: "کارهایی که این ماه باید انجام شوند" },
+        { view: "daily", icon: "i-daily", title: "برنامهٔ روزانه",
+          note: "کارِ هر روز، با مسئول و ساعت" },
+        { view: "servers", icon: "i-server", title: "سرورها و بکاپ",
+          note: "تا وضعیتشان روی داشبورد بیاید" }
+      ]);
+      else FIRSTRUN.hide("firstRun");
+    }
+  } catch (e) { }
 }
 
 /* آیکنِ برداری از همان اسپرایتِ نوارِ کنار — تا کارت‌ها و نوار یک
@@ -5211,6 +5238,7 @@ window.SEARCH_MAP = [
 {{PART:pace}}
 {{PART:printany}}
 {{PART:scrollhint}}
+{{PART:firstrun}}
 {{PART:pwa}}
 {{PART:bell}}
 {{PART:rowdrag}}

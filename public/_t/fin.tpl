@@ -594,6 +594,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 {{PART:selchipcss}}
 {{PART:tidycss}}
 {{PART:scrollhintcss}}
+{{PART:firstruncss}}
 {{PART:polishcss}}
 {{PART:undocss}}
 {{PART:overduecss}}
@@ -750,6 +751,7 @@ window.KARTABL_IDB      = "{{IDB}}";
       <div class="dash-hero" id="dashHero"></div>
 
       <div class="od-bar" id="odBar" hidden></div>
+      <div id="firstRun" hidden></div>
       <div class="cards" id="statCards"></div>
 
       <div class="dash-group-label g-blue"><span class="dgl-ic"><svg class="h-ic ic-check" aria-hidden="true"><use href="#i-check"></use></svg></span> وظایف و برنامه‌ی این ماه</div>
@@ -3955,12 +3957,19 @@ function renderCards(){
      اندازه است، نه وضعیت؛ پس خنثی‌اند. رنگ فقط برای دو کارتِ «معوق»
      می‌مانَد که واقعاً وضعیت می‌گویند — همان قاعده‌ای که کارتابلِ فنی
      هم دارد. */
-  const money = (ic, label, val) =>
-    `<div class="stat plain">
+  /* «۰ تومان» وقتی هیچ ردیفی نیست، عدد نیست — یعنی «هنوز چیزی
+     ننوشته‌ای». دو چیزِ متفاوت‌اند و کارتابلِ تازه با چهار صفرِ پشتِ
+     هم خودش را فقیر نشان می‌داد. پس اگر منبع خالی است، کارت خطِ تیره
+     می‌شود و راهِ نوشتن را می‌دهد. */
+  const money = (ic, label, val, src, view, empty) => {
+    if (src && !src.length && window.FIRSTRUN)
+      return FIRSTRUN.card({ icon: ic, label: label, view: view, empty: empty, cta: "افزودن" });
+    return `<div class="stat plain">
        <div class="stat-head"><span class="stat-ic">${statIcon(ic)}</span><span class="stat-lbl">${label}</span></div>
        <div class="stat-val">${formatMoney(val)}</div>
        <div class="stat-sub">تومان</div>
      </div>`;
+  };
 
   /* «معوق» اندازه نیست، وضعیت است: صفرِ آن خبر خوب است و نباید قرمز
      نشان داده شود. رنگ هم تنها نشانه نیست — آیکن و متن هم هست. */
@@ -3974,12 +3983,35 @@ function renderCards(){
   };
 
   wrap.innerHTML =
-    money("i-receipt", "کل مطالبات باز",        s.totalReceivable) +
-    money("i-card",    "کل بدهی باز",            s.totalPayable) +
-    money("i-calc",    "جمع هزینه‌های ثبت‌شده", s.totalExpenses) +
-    money("i-bank",    "موجودی نقدی کل",         s.totalCash) +
+    money("i-receipt", "کل مطالبات باز", s.totalReceivable,
+          invoicesData, "invoices", "هنوز فاکتوری ثبت نشده") +
+    money("i-card", "کل بدهی باز", s.totalPayable,
+          payablesData, "payables", "هنوز بدهی‌ای ثبت نشده") +
+    money("i-calc", "جمع هزینه‌های ثبت‌شده", s.totalExpenses,
+          expensesData, "expenses", "هنوز هزینه‌ای ثبت نشده") +
+    money("i-bank", "موجودی نقدی کل", s.totalCash,
+          bankData, "bank", "هنوز حسابی ثبت نشده") +
     overdue("فاکتورهای معوق", s.overdueInvoices, "همه به‌موقع") +
     overdue("بدهی‌های معوق",  s.overduePayables, "چیزی عقب نیفتاده");
+
+  /* نوارِ شروع فقط وقتی می‌آید که هیچ‌کدام از دفترها چیزی ندارند. با
+     اولین ردیف خودش می‌رود و دیگر دیده نمی‌شود. */
+  try {
+    const bare = !invoicesData.length && !payablesData.length &&
+                 !expensesData.length && !bankData.length;
+    if (window.FIRSTRUN) {
+      if (bare) FIRSTRUN.strip("firstRun", "از کجا شروع کنیم؟",
+        "کارتابل خالی است. با یکی از این‌ها شروع کنید؛ این نوار با اولین ردیف خودش می‌رود.", [
+        { view: "invoices", icon: "i-receipt", title: "یک فاکتور بنویسید",
+          note: "طلبی که از کسی دارید" },
+        { view: "payables", icon: "i-card", title: "یک بدهی بنویسید",
+          note: "چیزی که باید بپردازید" },
+        { view: "bank", icon: "i-bank", title: "حساب بانکی‌تان را بگذارید",
+          note: "تا موجودی را یک‌جا ببینید" }
+      ]);
+      else FIRSTRUN.hide("firstRun");
+    }
+  } catch (e) { }
 
   /* نوارِ وصول هم از همین داده می‌خواند؛ هر جا کارت‌ها تازه می‌شوند
      آن هم تازه شود، وگرنه قابِ بالا و کارت‌های پایین دو حرف می‌زنند. */
@@ -4523,6 +4555,7 @@ window.SEARCH_MAP = [
 {{PART:navgrp}}
 {{PART:selchip}}
 {{PART:undo}}
+{{PART:firstrun}}
 {{PART:overdue}}
 {{PART:chartcfg}}
 {{PART:pace}}
