@@ -79,7 +79,15 @@ window.HEALTH = (function () {
   }
 
   function vms() { return safe(function () { return (backupData && backupData.vm) || []; }, []); }
-  function sys() { return safe(function () { return Array.isArray(state.systems) ? state.systems : []; }, []); }
+  /* سیستم‌ها حالا چند برگه دارد و هر کدام ستون‌های خودش را؛ این‌جا
+     ردیف‌های برگهٔ باز را می‌خواهیم، پس از خودِ بخش می‌پرسیم.
+     (شکلِ قدیمی — آرایهٔ ساده — هم هنوز خوانده می‌شود.) */
+  function sys() {
+    return safe(function () {
+      if (window.SYSTEMS && SYSTEMS.rows) return SYSTEMS.rows() || [];
+      return Array.isArray(state.systems) ? state.systems : [];
+    }, []);
+  }
 
   /* ---------- سنجه‌ها ---------- */
 

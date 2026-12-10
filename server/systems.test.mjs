@@ -20,13 +20,24 @@ await p.evaluate(async () => {
 await p.goto(BASE + '/siamak/', { waitUntil: 'networkidle' });
 await calm(p);
 
+/* بخش دیگر یک آرایهٔ تخت نیست: یک دفتر است با چند برگه، و هر برگه
+   ستون‌های همان فایلی را دارد که از آن آمده. این دو کمک، آزمون را به
+   همان شکل می‌برند بی‌آن‌که هر خط عوض شود. */
+const reset = () => p.evaluate(() => {
+  state.systems = { v: 2, at: 0, sheets: [{ id: 's-t', t: 'سیستم‌ها',
+    cols: SYSTEMS.legacy.slice(), rows: [] }] };
+  SYSTEMS.render();
+});
+const data = () => p.evaluate(() => SYSTEMS.rows());
+
 console.log('===== راه‌اندازی =====');
 t(await p.evaluate(() => !!document.querySelector('.nav-list .navbtn[data-view="systems"]')),
   'دکمهٔ «سیستم‌ها» در فهرستِ بخش‌ها هست');
-await p.evaluate(() => { state.systems = []; document.querySelector('.nav-list .navbtn[data-view="systems"]').click(); });
+await p.evaluate(() => { document.querySelector('.nav-list .navbtn[data-view="systems"]').click(); });
 await p.waitForTimeout(400);
+await reset();
 t(await p.evaluate(() => document.querySelector('#syBody .tbl-empty') !== null),
-  'فهرستِ خالی، پیامِ خودش را دارد');
+  'برگهٔ خالی، پیامِ خودش را دارد');
 
 const fill = async (v) => {
   const ids = ['person', 'user', 'name', 'email', 'ip', 'cpu', 'ram'];
@@ -35,13 +46,14 @@ const fill = async (v) => {
   await p.waitForTimeout(250);
 };
 
+await reset();
 console.log('===== افزودن =====');
 await fill(['سیامک', 's.lahouri', 'PC-001', 's@company.ir', '192.168.1.10', 'Core i7-11700', '32']);
 await fill(['مریم', 'm.rezaei', 'PC-002', 'm@company.ir', '192.168.1.24', 'Core i5-10400', '16']);
 await fill(['حسن', 'h.karimi', 'PC-003', 'h@company.ir', '192.168.1.24', 'Core i3-9100', '8']);
 
-const st = await p.evaluate(() => state.systems.map(r => r.person + '|' + r.name + '|' + r.cpu + '|' + r.ram).join(' , '));
-t(await p.evaluate(() => state.systems.length) === 3, 'سه سیستم ثبت شد');
+const st = await p.evaluate(() => SYSTEMS.rows().map(r => r.person + '|' + r.name + '|' + r.cpu + '|' + r.ram).join(' , '));
+t(await p.evaluate(() => SYSTEMS.rows().length) === 3, 'سه سیستم ثبت شد');
 t(st.indexOf('Core i7-11700') >= 0, 'مدلِ پردازنده با رقمِ لاتین می‌ماند، نه فارسی', st.split(' , ')[0]);
 t(await p.evaluate(() => document.querySelectorAll('#syBody tr').length) === 3, 'هر سه ردیف در جدول‌اند');
 t(await p.evaluate(() => document.querySelectorAll('#syNew_person')[0].value) === '',
@@ -60,7 +72,9 @@ t(dup.card === '۱', 'کارت هم یک آی‌پیِ تکراری می‌شم�
 console.log('===== کارت‌ها =====');
 const cards = await p.evaluate(() => [].slice.call(document.querySelectorAll('#syCards .stat'))
   .map(s => s.querySelector('.stat-lbl').textContent + '=' + s.querySelector('.stat-val').textContent).join(' | '));
-t(cards.indexOf('سیستم‌ها=۳') >= 0, 'شمارشِ سیستم‌ها درست است', cards);
+/* عنوانِ کارت دیگر «سیستم‌ها» نیست: برگه می‌تواند پرینتر یا سوییچ
+   باشد. چیزی که می‌شمارد همان است — ردیف‌های همین برگه. */
+t(cards.indexOf('ردیف‌ها=۳') >= 0, 'شمارشِ ردیف‌ها درست است', cards);
 t(cards.indexOf('افراد=۳') >= 0, 'شمارشِ افراد درست است');
 t(cards.indexOf('مجموعِ رم=۵۶') >= 0, 'مجموعِ رم جمع زده می‌شود');
 
@@ -81,7 +95,7 @@ console.log('===== ویرایش و ماندگاری =====');
 await p.fill('#syBody tr:nth-child(1) input[data-sy="ram"]', '64');
 await p.keyboard.press('Tab');
 await p.waitForTimeout(400);
-t(await p.evaluate(() => state.systems[0].ram) === '64', 'ویرایشِ درجا در داده می‌نشیند');
+t(await p.evaluate(() => SYSTEMS.rows()[0].ram) === '64', 'ویرایشِ درجا در داده می‌نشیند');
 
 await p.evaluate(() => { try { scheduleSave(); } catch (e) { } });
 await p.waitForTimeout(1600);
@@ -89,14 +103,14 @@ await p.reload({ waitUntil: 'networkidle' });
 await calm(p);
 await p.evaluate(() => document.querySelector('.nav-list .navbtn[data-view="systems"]').click());
 await p.waitForTimeout(500);
-t(await p.evaluate(() => state.systems.length) === 3, 'بعد از تازه‌کردنِ صفحه هم سرِ جایش است');
-t(await p.evaluate(() => state.systems[0].ram) === '64', 'و ویرایش هم ذخیره شده بود');
+t(await p.evaluate(() => SYSTEMS.rows().length) === 3, 'بعد از تازه‌کردنِ صفحه هم سرِ جایش است');
+t(await p.evaluate(() => SYSTEMS.rows()[0].ram) === '64', 'و ویرایش هم ذخیره شده بود');
 
 console.log('===== خواندن از اکسل =====');
 t(await p.evaluate(() => !!document.getElementById('syXlsxBtn') && !!document.getElementById('sySampleBtn')),
   'دکمه‌های اکسل سرِ جایشان‌اند');
 
-await p.evaluate(() => { state.systems = []; SYSTEMS.render(); });
+await reset();
 await p.evaluate(async () => { await ensureXlsxLib(); });
 
 const book = (aoa, sheet) => p.evaluate((a) => {
@@ -118,35 +132,88 @@ const en = await book([
   ['مریم', 'm.rezaei', 'PC-002', 'm@c.ir', '192.168.1.24', 'Core i5-10400', 16]
 ], 'Systems');
 await feed(en, 'systems.xlsx');
-t(await p.evaluate(() => state.systems.length) === 2, 'دو ردیف از فایل خوانده شد', await status());
-t(await p.evaluate(() => state.systems[0].cpu) === 'Core i7-11700', 'ستون‌ها سرِ جای خودشان نشستند');
-t(await p.evaluate(() => state.systems[0].ram) === '32', 'عددِ رم به متن تبدیل شد، نه گم');
+/* قرارداد عوض شده و این سنجه‌ها هم با آن: پیش از این فقط هفت ستونِ
+   شناخته‌شده برداشته می‌شد و هر چیزِ دیگری دور ریخته می‌شد. حالا
+   ستون‌ها از سطرِ اولِ خودِ فایل می‌آیند، پس به‌جای «ستونِ cpu»، از
+   «ستونی که سرستونش CPU است» می‌پرسیم. */
+const head = () => p.evaluate(() => SYSTEMS.cols().map(c => c.t));
+const val = (i, label) => p.evaluate(a => {
+  const c = SYSTEMS.cols().filter(x => x.t === a.label)[0];
+  return c ? (SYSTEMS.rows()[a.i] || {})[c.k] : null;
+}, { i, label });
+
+t(await p.evaluate(() => SYSTEMS.rows().length) === 2, 'دو ردیف از فایل خوانده شد', await status());
+t((await head()).join('|') === 'Person|Username|Computer Name|Email|IP|CPU|RAM',
+  'سرستون‌ها همان چیزی‌اند که در سطرِ اولِ فایل بود', (await head()).join('|'));
+t(await val(0, 'CPU') === 'Core i7-11700', 'مقدارها زیرِ ستونِ خودشان نشستند');
+t(await val(0, 'RAM') === '32', 'عددِ رم به متن تبدیل شد، نه گم');
 
 await feed(en, 'systems.xlsx');
-t(await p.evaluate(() => state.systems.length) === 2, 'خواندنِ دوبارهٔ همان فایل چیزی اضافه نمی‌کند');
+t(await p.evaluate(() => SYSTEMS.rows().length) === 2, 'خواندنِ دوبارهٔ همان فایل چیزی اضافه نمی‌کند');
 t((await status()).indexOf('تکراری') >= 0, 'و می‌گوید چند ردیف تکراری بود', await status());
 
+/* فایلی با ستون‌های دیگر، برگهٔ خودش را می‌گیرد — نه این‌که زورکی در
+   جدولِ قبلی بنشیند. */
 const faBook = await book([
   ['شخص', 'نام کاربری', 'نام کامپیوتر', 'ایمیل', 'آی‌پی', 'مدل پردازنده', 'رم'],
   ['رضا', 'r.ahmadi', 'PC-009', 'r@c.ir', '192.168.1.99', 'Ryzen 5 5600', 16]
 ], 'Sheet1');
 await feed(faBook, 'fa.xlsx');
-t(await p.evaluate(() => state.systems.length) === 3, 'سرستونِ فارسی هم خوانده می‌شود');
-t(await p.evaluate(() => (state.systems[2] || {}).name) === 'PC-009',
-  'و برگه‌ای با نامِ دیگر («Sheet1») هم پیدا می‌شود');
+t(await p.evaluate(() => SYSTEMS.sheets().length) === 2, 'برگهٔ دومی ساخته شد، نه قاطیِ اولی',
+  (await p.evaluate(() => SYSTEMS.sheets().map(s => s.t + ':' + s.rows.length))).join(' , '));
+t((await head()).join('|') === 'شخص|نام کاربری|نام کامپیوتر|ایمیل|آی‌پی|مدل پردازنده|رم',
+  'و سرستونِ فارسی هم همان‌طور که بود خوانده شد');
+t(await val(0, 'نام کامپیوتر') === 'PC-009', 'و ردیفش سرِ جایش است');
 
-const junk = await book([['الف', 'ب'], ['۱', '۲']], 'Sheet1');
-await feed(junk, 'junk.xlsx');
-t(await p.evaluate(() => state.systems.length) === 3, 'فایلِ بی‌ربط چیزی را خراب نمی‌کند');
-t((await status()).indexOf('⚠️') === 0, 'و هشدار می‌دهد', await status());
+/* ستونی که هیچ‌کس تعریفش نکرده — پیش از این بی‌صدا دور ریخته می‌شد. */
+const extra = await book([
+  ['دستگاه', 'شمارهٔ اموال', 'اتاق'],
+  ['اسکنر', 'AM-77', '۲۰۳']
+], 'اموال');
+await feed(extra, 'extra.xlsx');
+t((await head()).join('|') === 'دستگاه|شمارهٔ اموال|اتاق',
+  'ستونِ ناشناخته هم ستون است، نه آشغال', (await head()).join('|'));
+t(await val(0, 'شمارهٔ اموال') === 'AM-77',
+  'و مقدارش دست‌نخورده می‌ماند — رقمِ لاتین فارسی نمی‌شود',
+  await val(0, 'شمارهٔ اموال'));
+
+/* چند برگه در یک فایل: هر کدام جدولِ خودش. */
+const many = await p.evaluate(() => {
+  const mk = a => XLSX.utils.aoa_to_sheet(a);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, mk([['مدل', 'سریال'], ['HP', 'SN-1'], ['Epson', 'SN-2']]), 'پرینترها');
+  XLSX.utils.book_append_sheet(wb, mk([['نام', 'پورت'], ['SW-1', '24']]), 'سوییچ‌ها');
+  XLSX.utils.book_append_sheet(wb, mk([['فقط عنوان']]), 'خالی');
+  return Array.from(new Uint8Array(XLSX.write(wb, { type: 'array', bookType: 'xlsx' })));
+});
+const before = await p.evaluate(() => SYSTEMS.sheets().length);
+await feed(many, 'many.xlsx');
+t(await p.evaluate(() => SYSTEMS.sheets().length) === before + 2,
+  'دو برگهٔ پرداده آمد و برگهٔ خالی نیامد',
+  (await p.evaluate(() => SYSTEMS.sheets().map(s => s.t))).join(' , '));
+t((await status()).indexOf('خالی') >= 0, 'و می‌گوید کدام برگه خالی بود', await status());
+t((await head()).join('|') === 'مدل|سریال', 'و اولین برگهٔ تازه باز شد', (await head()).join('|'));
+
+const tabs = () => p.evaluate(() => [].slice.call(document.querySelectorAll('.sy-tab'))
+  .map(x => x.querySelector('.sy-tt').textContent));
+t((await tabs()).length === await p.evaluate(() => SYSTEMS.sheets().length),
+  'نامِ همهٔ برگه‌ها بالای بخش آمد', (await tabs()).join(' , '));
+await p.evaluate(() => {
+  const x = [].slice.call(document.querySelectorAll('.sy-tab')).filter(b => /سوییچ/.test(b.textContent))[0];
+  if (x) x.click();
+});
+await p.waitForTimeout(500);
+t((await head()).join('|') === 'نام|پورت', 'و با زدنِ نامش، جدول همان برگه می‌شود', (await head()).join('|'));
+t(await p.evaluate(() => [].slice.call(document.querySelectorAll('#syAdd input')).map(i => i.placeholder).join('|'))
+  === 'نام|پورت', 'فرمِ افزودن هم ستون‌های همان برگه را می‌گیرد');
 
 console.log('===== مرتب‌سازی و جابه‌جایی =====');
 await p.evaluate(() => {
-  state.systems = [
+  state.systems = { v: 2, at: 0, sheets: [{ id: 's-t', t: 'سیستم‌ها', cols: SYSTEMS.legacy.slice(), rows: [
     { person: 'سیامک', user: 's.l', name: 'PC-003', email: 'a@c.ir', ip: '192.168.1.30', cpu: 'Core i7', ram: '32' },
     { person: 'مریم', user: 'm.r', name: 'PC-001', email: 'b@c.ir', ip: '192.168.1.10', cpu: 'Core i5', ram: '8' },
     { person: 'حسن', user: 'h.k', name: 'PC-002', email: 'c@c.ir', ip: '192.168.1.20', cpu: 'Core i3', ram: '16' }
-  ];
+  ] }] };
   SYSTEMS.render();
 });
 await p.waitForTimeout(800);
@@ -202,9 +269,9 @@ const moved = await p.evaluate(() => {
   return 'ok';
 });
 await p.waitForTimeout(700);
-t(moved === 'ok' && await p.evaluate(() => state.systems.map(r => r.name).join(',')) === 'PC-001,PC-002,PC-003',
+t(moved === 'ok' && await p.evaluate(() => SYSTEMS.rows().map(r => r.name).join(',')) === 'PC-001,PC-002,PC-003',
   'کشیدنِ ردیف، ترتیبِ خودِ داده را عوض می‌کند',
-  await p.evaluate(() => state.systems.map(r => r.name).join(',')));
+  await p.evaluate(() => SYSTEMS.rows().map(r => r.name).join(',')));
 
 t(errs.length === 0, 'هیچ خطای جاوااسکریپتی نداد', errs.join(' | ') || '—');
 

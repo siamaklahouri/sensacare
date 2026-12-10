@@ -1459,7 +1459,7 @@ window.KARTABL_IDB      = "{{IDB}}";
     <!-- SYSTEMS -->
     <section class="view" id="view-systems" data-feat="view:systems">
       <div class="section-title">سیستم‌ها</div>
-      <div class="section-sub">پشتِ هر سیستم چه کسی می‌نشیند، با چه یوزری، و زیرش چه سخت‌افزاری هست</div>
+      <div class="section-sub">هر فایلِ اکسلی را بدهید — ستون‌هایش از سطرِ اولِ خودش خوانده می‌شود و هر برگه جدولِ خودش را می‌گیرد</div>
 
       <div class="toolbar" data-feat="xlsx">
         <button class="btn btn-brass" id="syXlsxBtn"><svg class="st-ic ic-up" aria-hidden="true"><use href="#i-up"></use></svg> خواندن از فایل اکسل</button>
@@ -1468,8 +1468,10 @@ window.KARTABL_IDB      = "{{IDB}}";
         <span class="save-hint" id="syXStatus" style="font-size:11.5px;"></span>
       </div>
 
+      <div class="sy-tabs" id="syTabs" hidden></div>
+
       <div class="sy-bar">
-        <input type="text" id="syFind" data-ascii placeholder="جست‌وجو در شخص، یوزر، نامِ سیستم، ایمیل، آی‌پی، پردازنده…"
+        <input type="text" id="syFind" data-ascii placeholder="جست‌وجو در همهٔ ستون‌های این برگه…"
                autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
         <span class="sy-count" id="syCount"></span>
       </div>
@@ -1480,38 +1482,12 @@ window.KARTABL_IDB      = "{{IDB}}";
         <h3><svg class="h-ic ic-monitor" aria-hidden="true"><use href="#i-monitor"></use></svg> فهرستِ سیستم‌ها</h3>
         <div class="tbl-wrap">
           <table>
-            <thead><tr>
-              <th style="width:26px;">#</th>
-              <th style="width:14%;">شخص</th>
-              <th style="width:11%;">یوزر</th>
-              <th style="width:12%;">اسمِ سیستم</th>
-              <th style="width:16%;">ایمیل</th>
-              <th style="width:12%;">آی‌پی</th>
-              <th>مدلِ پردازنده</th>
-              <th style="width:80px;">رم (GB)</th>
-              <th style="width:96px;" class="col-del"></th>
-            </tr></thead>
+            <thead id="syHead"></thead>
             <tbody id="syBody"></tbody>
           </table>
         </div>
 
-        <div class="sy-add" id="syAdd">
-          <input type="text" id="syNew_person" placeholder="شخص"
-                 autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
-          <input type="text" id="syNew_user" placeholder="یوزر" data-ascii
-                 autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
-          <input type="text" id="syNew_name" placeholder="اسمِ سیستم" data-ascii
-                 autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
-          <input type="text" id="syNew_email" placeholder="ایمیل" data-ascii
-                 autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
-          <input type="text" id="syNew_ip" placeholder="آی‌پی" data-ascii
-                 autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
-          <input type="text" id="syNew_cpu" placeholder="مدلِ پردازنده" data-ascii
-                 autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
-          <input type="text" id="syNew_ram" placeholder="رم (GB)" data-ascii inputmode="numeric"
-                 autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
-          <button class="btn btn-brass sy-go" id="syAddBtn">＋ افزودن</button>
-        </div>
+        <div class="sy-add" id="syAdd"></div>
         <div class="save-hint" style="margin-top:9px;">هر خانه را همان‌جا تغییر دهید؛ خودش ذخیره می‌شود. آی‌پی یا یوزرِ تکراری قرمز می‌شود. خواندن از اکسل چیزی را پاک نمی‌کند: ردیف‌های تازه اضافه می‌شوند و تکراری‌ها رد.</div>
       </div>
     </section>
@@ -5285,7 +5261,7 @@ if(window.ROWDRAG) ROWDRAG.register({
   mvpnBody:      { arr: ()=> (mvpnData && mvpnData.lines) || [],
                    done: ()=>{ saveMvpnSheet(); renderMvpn(); } },
   /* سیستم‌ها: ترتیبش دستِ خودِ کاربر است — مثلاً به ترتیبِ اتاق‌ها. */
-  syBody:        { arr: ()=> (Array.isArray(state.systems) ? state.systems : []),
+  syBody:        { arr: ()=> { try{ return SYSTEMS.rows(); }catch(e){ return []; } },
                    done: ()=>{ scheduleSave(); try{ SYSTEMS.render(); }catch(e){} } },
   /* چک‌لیست ریموت: ردیف‌هایش سرورند و ترتیبشان دستِ خودِ کاربر است */
   remoteBody:    { arr: ()=> (remoteBackupData && remoteBackupData.roster) || [],

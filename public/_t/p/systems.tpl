@@ -1,33 +1,52 @@
 /* ==================== سیستم‌ها ====================
-   فهرستِ کامپیوترهای شرکت: پشتِ هر سیستم چه کسی می‌نشیند، با چه
-   یوزری، با چه ایمیلی، و زیرش چه سخت‌افزاری هست.
+   فهرستِ کامپیوترهای شرکت — و هر فهرستِ دیگری که کاربر در اکسلش
+   دارد.
 
-   دو چیز این‌جا بیش از بقیه به کار می‌آید و برای همین حساب می‌شود:
-   آی‌پیِ تکراری (دو سیستم با یک نشانی یعنی یکی‌شان امروز یا فردا
-   بالا نمی‌آید) و یوزرِ تکراری. هر دو با نشانهٔ قرمز روی خودِ خانه
-   گفته می‌شود، نه در یک گزارشِ جدا.
+   این بخش یک بار عوض شد و دلیلش مهم است: پیش از این هفت ستونِ ثابت
+   داشت (شخص، یوزر، نامِ سیستم، ایمیل، آی‌پی، پردازنده، رم) و موقعِ
+   خواندنِ اکسل فقط همان‌ها را برمی‌داشت. هر ستونِ دیگری که در فایل
+   بود — شمارهٔ اموال، اتاق، تاریخِ تحویل، هر چیزی — بی‌صدا دور
+   ریخته می‌شد، و کاربر باید سرستون‌هایش را با نام‌هایی که ما
+   می‌شناختیم می‌نوشت. یعنی کاربر باید خودش را به برنامه نزدیک
+   می‌کرد، نه برعکس.
 
-   داده در خودِ کارتابل می‌نشیند (state.systems)، پس مثلِ بقیهٔ
-   بخش‌ها هم پشتیبان می‌گیرد، هم می‌شود به اشتراک گذاشت. */
+   حالا برعکس است:
+
+   یک) سرستون‌ها از سطرِ اولِ خودِ فایل خوانده می‌شوند. هر چه آن‌جا
+       نوشته شده، همان ستونِ جدول می‌شود. هیچ نامی لازم نیست حدس زده
+       یا بازنویسی شود.
+
+   دو) اگر فایل چند برگه داشته باشد، هر برگه یک جدولِ جداست و
+       نامشان بالای بخش می‌آید تا بشود بینشان جابه‌جا شد.
+
+   و آن چیزی که از قبل می‌ارزید نگه داشته شد: آی‌پی و یوزرِ تکراری
+   هنوز قرمز می‌شوند. فقط حالا ستونش از روی نامِ سرستون شناخته
+   می‌شود (SCHEMA پایین)، نه از روی یک کلیدِ ثابت. برگه‌ای که ستونِ
+   آی‌پی ندارد، این نشانه را هم ندارد — و این درست است.
+
+   شکلِ داده:
+     state.systems = { v:2, at:0, sheets:[ {id, t, cols:[{k,t}], rows:[{}]} ] }
+   کارتابل‌های قدیمی آرایهٔ ساده دارند؛ همان‌جا به یک برگه تبدیل
+   می‌شود، با همان کلیدها، پس هیچ ردیف و هیچ یادداشتی گم نمی‌شود. */
 window.SYSTEMS = (function () {
   "use strict";
 
-  var COLS = [
-    { k: 'person', t: 'شخص',          ph: 'نامِ کاربر' },
-    { k: 'user',   t: 'یوزر',         ph: 'username', ascii: true },
-    { k: 'name',   t: 'اسمِ سیستم',   ph: 'PC-001',   ascii: true },
-    { k: 'email',  t: 'ایمیل',        ph: 'name@company.ir', ascii: true },
-    { k: 'ip',     t: 'آی‌پی',        ph: '192.168.1.10',    ascii: true },
-    { k: 'cpu',    t: 'مدلِ پردازنده', ph: 'Core i5-10400', ascii: true },
-    { k: 'ram',    t: 'رم (GB)',      ph: '8', ascii: true, num: true }
+  /* ستون‌های کارتابل‌های قدیمی. فقط برای مهاجرت و فایلِ نمونه. */
+  var LEGACY = [
+    { k: 'person', t: 'شخص' },
+    { k: 'user',   t: 'یوزر' },
+    { k: 'name',   t: 'اسمِ سیستم' },
+    { k: 'email',  t: 'ایمیل' },
+    { k: 'ip',     t: 'آی‌پی' },
+    { k: 'cpu',    t: 'مدلِ پردازنده' },
+    { k: 'ram',    t: 'رم (GB)' }
   ];
 
-  var q = '';
-
-  /* سرستون‌های فایلِ اکسل. هر ستون چند نامِ شناخته‌شده دارد، چون
-     فهرستِ سیستم‌ها را هر کسی به سلیقهٔ خودش نوشته: یکی «نام
-     کامپیوتر»، یکی «Hostname»، یکی «PC». XMap سرستون را از روی
-     نامش پیدا می‌کند، پس ترتیبِ ستون‌ها در فایل هیچ فرقی نمی‌کند. */
+  /* دیگر برای «نگاشتِ» ستون‌ها نیست — ستون‌ها از خودِ فایل می‌آیند.
+     این‌جا فقط برای شناختنِ نقشِ یک ستون است: کدام ستون آی‌پی است تا
+     تکراری‌اش قرمز شود، کدام رم است تا جمع بسته شود. اگر نشناسد،
+     ستون مثلِ یک ستونِ معمولیِ متنی رفتار می‌کند و چیزی خراب
+     نمی‌شود. */
   var SCHEMA = [
     { k: 'person', as: ['شخص', 'نام و نام خانوادگی', 'نامِ شخص', 'نام شخص', 'کارمند', 'نام',
                         'Person', 'Owner', 'Employee', 'Full Name'] },
@@ -41,135 +60,258 @@ window.SYSTEMS = (function () {
     { k: 'ram',    as: ['رم', 'رم (GB)', 'حافظه', 'RAM', 'Memory'] }
   ];
 
-  /* پیش از رسیدنِ دادهٔ کارتابل، state هنوز خالی است و کارتِ بالای
-     بخش همان‌وقت کشیده می‌شود. بی این نگهبان، هر بار یک خطا در
-     کنسول می‌نشست — کارِ کسی را خراب نمی‌کرد، ولی خطای واقعی را لای
-     خودش گم می‌کرد. */
-  function rows() {
-    var st = null;
-    try { st = state; } catch (e) { st = null; }
-    if (!st) return [];
-    if (!Array.isArray(st.systems)) {
-      st.systems = [];
-      try { scheduleSave(); } catch (e) { }
-    }
-    return st.systems;
-  }
+  var q = '';
 
   function txt(v) { return String(v == null ? '' : v).trim(); }
-
-  /* ROWNOTE با const تعریف شده، پس روی window نمی‌نشیند — همان دامی
-     که state هم داشت. این‌طور هم امن است و هم بی‌خطا اگر نبود. */
-  function rn() {
-    try { return (typeof ROWNOTE !== 'undefined' && ROWNOTE) ? ROWNOTE : null; }
-    catch (e) { return null; }
-  }
-
-  /* جست‌وجو نباید به رقمِ فارسی یا لاتین حساس باشد: کسی که «۱۹۲»
-     می‌نویسد همان «192» را می‌خواهد. */
   function norm(v) {
-    return txt(v).toLowerCase()
-      .replace(/[۰-۹]/g, function (d) { return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); })
-      .replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); });
+    try { if (window.XMap && XMap.norm) return XMap.norm(v); } catch (e) { }
+    return txt(v).toLowerCase();
+  }
+  function esc(v) {
+    try { return escapeHtml(v); } catch (e) { }
+    return txt(v).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                 .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function rn() { try { return window.ROWNOTE || null; } catch (e) { return null; } }
+  function uid() { return 's-' + Math.random().toString(36).slice(2, 9); }
+
+  /* نقشِ یک سرستون: 'ip'، 'ram'، … یا null. */
+  function roleOf(label) {
+    var n = norm(label);
+    if (!n) return null;
+    for (var i = 0; i < SCHEMA.length; i++) {
+      var a = SCHEMA[i].as;
+      for (var j = 0; j < a.length; j++) if (norm(a[j]) === n) return SCHEMA[i].k;
+    }
+    return null;
   }
 
-  /* چند بار این مقدار در ستون آمده. مقدارِ خالی هیچ‌وقت تکراری
-     نیست — نیمی از ردیف‌ها تا پُر شدن خالی‌اند. */
-  function counts(field) {
-    var c = {};
-    rows().forEach(function (r) {
-      var v = txt(r[field]).toLowerCase();
-      if (v) c[v] = (c[v] || 0) + 1;
+  /* ---------- دفتر و برگه‌ها ---------- */
+
+  /* یک بار برای همیشه: هر شکلی که از قبل مانده باشد به شکلِ تازه
+     برمی‌گردد، بی‌آن‌که چیزی دور ریخته شود. */
+  function book() {
+    var st = null;
+    try { st = state; } catch (e) { st = null; }
+    if (!st) return { v: 2, at: 0, sheets: [] };
+    var b = st.systems;
+    if (Array.isArray(b)) {
+      b = { v: 2, at: 0, sheets: [{ id: uid(), t: 'سیستم‌ها', cols: LEGACY.slice(), rows: b }] };
+      st.systems = b;
+      try { scheduleSave(); } catch (e) { }
+    }
+    if (!b || typeof b !== 'object') {
+      b = { v: 2, at: 0, sheets: [] };
+      st.systems = b;
+    }
+    if (!Array.isArray(b.sheets)) b.sheets = [];
+    b.sheets.forEach(function (s) {
+      if (!s.id) s.id = uid();
+      if (!Array.isArray(s.cols)) s.cols = [];
+      if (!Array.isArray(s.rows)) s.rows = [];
     });
-    return c;
+    if (!b.sheets.length)
+      b.sheets.push({ id: uid(), t: 'سیستم‌ها', cols: LEGACY.slice(), rows: [] });
+    if (!(b.at >= 0 && b.at < b.sheets.length)) b.at = 0;
+    return b;
   }
 
-  /* جست‌وجو را جزوِ fasearch انجام می‌دهد: نیم‌فاصله و اعراب و ی و ک
-     عربی و رقمِ فارسی، و چند کلمه که لازم نیست پشتِ سرِ هم باشند. */
-  function FS() { return window.FASEARCH || null; }
+  function sheets() { return book().sheets; }
+  function sheet() { var b = book(); return b.sheets[b.at]; }
+  function cols() { var s = sheet(); return s ? s.cols : []; }
+  /* بیرون از این بخش هم صدا زده می‌شود (گزارشِ سلامت، جابه‌جاییِ
+     ردیف‌ها) — همیشه ردیف‌های برگهٔ باز. */
+  function rows() { var s = sheet(); return s ? s.rows : []; }
 
+  function go(i) {
+    var b = book();
+    if (!(i >= 0 && i < b.sheets.length)) return;
+    b.at = i; q = '';
+    var f = document.getElementById('syFind');
+    if (f) f.value = '';
+    try { scheduleSave(); } catch (e) { }
+    render();
+  }
+
+  /* ---------- جست‌وجو ---------- */
   function hit(r) {
     if (!q) return true;
-    var f = FS();
-    if (!f) return COLS.some(function (c) { return norm(r[c.k]).indexOf(norm(q)) >= 0; });
-    return f.match(COLS.map(function (c) { return r[c.k]; }), f.terms(q));
+    /* جست‌وجوی فارسی: «ی» و «ک» عربی، رقمِ فارسی، و چند کلمه که لازم
+       نیست پشتِ سرِ هم باشند. نامش FASEARCH است — یک بار این‌جا FIND
+       نوشتم و جست‌وجو با «f.terms is not a function» افتاد. */
+    var f = null;
+    try { f = window.FASEARCH || null; } catch (e) { f = null; }
+    if (!f) return cols().some(function (c) { return norm(r[c.k]).indexOf(norm(q)) >= 0; });
+    return f.match(cols().map(function (c) { return r[c.k]; }), f.terms(q));
+  }
+
+  /* شمارشِ مقدارهای یک ستون — برای نشانِ تکراری. */
+  function counts(key) {
+    var m = {};
+    rows().forEach(function (r) {
+      var v = txt(r[key]).toLowerCase();
+      if (v) m[v] = (m[v] || 0) + 1;
+    });
+    return m;
+  }
+
+  /* کلیدِ ستونی که نقشِ خواسته‌شده را دارد، یا null. */
+  function colFor(role) {
+    var c = cols().filter(function (x) { return roleOf(x.t) === role; })[0];
+    return c ? c.k : null;
+  }
+
+  /* ---------- نوارِ برگه‌ها ---------- */
+  function tabs() {
+    var box = document.getElementById('syTabs');
+    if (!box) return;
+    var b = book();
+    /* یک برگه که بیشتر نیست، نوار چیزی نمی‌گوید جز شلوغی. */
+    if (b.sheets.length < 2 && !b.sheets[0].rows.length) { box.innerHTML = ''; box.hidden = true; return; }
+    box.hidden = false;
+    box.innerHTML = b.sheets.map(function (s, i) {
+      return '<button type="button" class="sy-tab' + (i === b.at ? ' on' : '') + '" data-sy-go="' + i + '">' +
+        '<span class="sy-tt">' + esc(s.t) + '</span>' +
+        '<span class="sy-tn">' + fa(s.rows.length) + '</span></button>';
+    }).join('') +
+      '<span class="sy-tsp"></span>' +
+      '<button type="button" class="sy-tact" id="syRen" title="نامِ این برگه را عوض کن">' +
+        '<svg class="st-ic ic-file" aria-hidden="true"><use href="#i-file"></use></svg></button>' +
+      (b.sheets.length > 1
+        ? '<button type="button" class="sy-tact" id="syDrop" title="این برگه را حذف کن">' +
+          '<svg class="st-ic ic-trash" aria-hidden="true"><use href="#i-trash"></use></svg></button>'
+        : '');
+
+    box.querySelectorAll('[data-sy-go]').forEach(function (btn) {
+      btn.addEventListener('click', function () { go(parseInt(btn.getAttribute('data-sy-go'), 10)); });
+    });
+    var ren = document.getElementById('syRen');
+    if (ren) ren.addEventListener('click', function () {
+      var s = sheet(); if (!s) return;
+      var v = prompt('نامِ تازهٔ این برگه:', s.t);
+      if (v == null) return;
+      v = txt(v).slice(0, 40);
+      if (!v) return;
+      s.t = v; scheduleSave(); render();
+    });
+    var drop = document.getElementById('syDrop');
+    if (drop) drop.addEventListener('click', function () {
+      var bk = book(), s = sheet();
+      if (!s || bk.sheets.length < 2) return;
+      delRow(bk.sheets, bk.at, 'برگهٔ «' + s.t + '» و ' + fa(s.rows.length) + ' ردیفش',
+        function () { if (bk.at >= bk.sheets.length) bk.at = bk.sheets.length - 1; render(); scheduleSave(); });
+    });
+  }
+
+  /* ---------- کارت‌های بالا ----------
+     ستون‌ها دیگر ثابت نیستند، پس کارت‌ها هم از روی همان چیزی ساخته
+     می‌شوند که این برگه واقعاً دارد. برگه‌ای که ستونِ رم ندارد،
+     کارتِ رم هم ندارد — به‌جایش شمارهٔ ستون‌ها را می‌گوید. */
+  function card(icon, label, val, sub, tone) {
+    return '<div class="stat ' + (tone || 'plain') + '"><div class="stat-head">' +
+      '<span class="stat-ic"><svg class="st-ic ic-' + icon + '" aria-hidden="true">' +
+      '<use href="#i-' + icon + '"></use></svg></span>' +
+      '<span class="stat-lbl">' + esc(label) + '</span></div>' +
+      '<div class="stat-val">' + val + '</div>' +
+      (sub ? '<div class="stat-sub">' + sub + '</div>' : '') + '</div>';
   }
 
   function cards() {
     var box = document.getElementById('syCards');
     if (!box) return;
-    var all = rows();
-    var people = {}, ram = 0, cpu = {};
-    all.forEach(function (r) {
-      var p = txt(r.person); if (p) people[p] = 1;
-      var n = parseFloat(String(r.ram).replace(/[^\d.]/g, ''));
-      if (Number.isFinite(n)) ram += n;
-      var c = txt(r.cpu); if (c) cpu[c] = (cpu[c] || 0) + 1;
-    });
-    var top = Object.keys(cpu).sort(function (a, b) { return cpu[b] - cpu[a]; })[0];
-    var dupIp = counts('ip');
-    var bad = Object.keys(dupIp).filter(function (k) { return dupIp[k] > 1; }).length;
+    var all = rows(), out = '';
+    out += card('monitor', 'ردیف‌ها', fa(all.length),
+      fa(cols().length) + ' ستون در این برگه');
 
-    box.innerHTML =
-      '<div class="stat plain"><div class="stat-head">' +
-        '<span class="stat-ic">' + '<svg class="st-ic ic-monitor" aria-hidden="true"><use href="#i-monitor"></use></svg>' + '</span><span class="stat-lbl">سیستم‌ها</span></div>' +
-        '<div class="stat-val">' + fa(all.length) + '</div></div>' +
-      '<div class="stat plain"><div class="stat-head">' +
-        '<span class="stat-ic">' + '<svg class="st-ic ic-users" aria-hidden="true"><use href="#i-users"></use></svg>' + '</span><span class="stat-lbl">افراد</span></div>' +
-        '<div class="stat-val">' + fa(Object.keys(people).length) + '</div></div>' +
-      '<div class="stat plain"><div class="stat-head">' +
-        '<span class="stat-ic">' + '<svg class="st-ic ic-box" aria-hidden="true"><use href="#i-box"></use></svg>' + '</span><span class="stat-lbl">مجموعِ رم</span></div>' +
-        '<div class="stat-val">' + fa(Math.round(ram)) + '</div>' +
-        '<div class="stat-sub">گیگابایت</div></div>' +
-      '<div class="stat ' + (bad ? 'is-alert' : 'is-clear') + '"><div class="stat-head">' +
-        '<span class="stat-ic">' + (bad ? '<svg class="st-ic ic-flag" aria-hidden="true"><use href="#i-flag"></use></svg>' : '<svg class="st-ic ic-done" aria-hidden="true"><use href="#i-done"></use></svg>') + '</span>' +
-        '<span class="stat-lbl">آی‌پیِ تکراری</span></div>' +
-        '<div class="stat-val">' + fa(bad) + '</div>' +
-        '<div class="stat-sub">' + (bad ? 'در جدول قرمز شده‌اند' : (top ? 'پرتکرارترین پردازنده: ' + escapeHtml(top) : 'همه یکتا')) + '</div></div>';
+    var pk = colFor('person');
+    if (pk) {
+      var who = {};
+      all.forEach(function (r) { var v = txt(r[pk]); if (v) who[v] = 1; });
+      out += card('users', 'افراد', fa(Object.keys(who).length));
+    }
+
+    var rk = colFor('ram');
+    if (rk) {
+      var sum = 0;
+      all.forEach(function (r) {
+        var n = parseFloat(String(r[rk]).replace(/[^\d.]/g, ''));
+        if (Number.isFinite(n)) sum += n;
+      });
+      out += card('box', 'مجموعِ رم', fa(Math.round(sum)), 'گیگابایت');
+    }
+
+    var ik = colFor('ip');
+    if (ik) {
+      var d = counts(ik);
+      var bad = Object.keys(d).filter(function (k) { return d[k] > 1; }).length;
+      out += card(bad ? 'flag' : 'done', 'آی‌پیِ تکراری', fa(bad),
+        bad ? 'در جدول قرمز شده‌اند' : 'همه یکتا', bad ? 'is-alert' : 'is-clear');
+    } else if (sheets().length > 1) {
+      out += card('folder', 'برگه‌ها', fa(sheets().length), 'از بالا جابه‌جا شوید');
+    }
+    box.innerHTML = out;
   }
 
-  function cell(r, i, c, dupIp, dupUser) {
+  /* ---------- جدول ---------- */
+  function head() {
+    var el = document.getElementById('syHead');
+    if (!el) return;
+    el.innerHTML = '<tr><th style="width:26px;">#</th>' +
+      cols().map(function (c) {
+        return '<th>' + esc(c.t) + '</th>';
+      }).join('') +
+      '<th style="width:96px;" class="col-del"></th></tr>';
+  }
+
+  function cell(r, i, c, dup) {
     var v = txt(r[c.k]);
-    var warn = '';
-    if (c.k === 'ip' && v && dupIp[v.toLowerCase()] > 1) warn = ' is-dup';
-    if (c.k === 'user' && v && dupUser[v.toLowerCase()] > 1) warn = ' is-dup';
-    return '<td><input type="text" class="sy-in' + warn + '" data-sy="' + c.k + '" data-i="' + i + '"' +
-      (c.ascii ? ' data-ascii' : '') +
-      (warn ? ' title="این مقدار در ردیفِ دیگری هم هست"' : '') +
-      ' value="' + escapeHtml(v) + '" placeholder="' + escapeHtml(c.ph) + '"' +
+    var role = roleOf(c.t);
+    var warn = (dup[c.k] && v && dup[c.k][v.toLowerCase()] > 1) ? ' is-dup' : '';
+    /* ستونِ شناخته‌شده (آی‌پی، یوزر، …) چپ‌چین می‌شود. ستونی که از
+       فایلِ خودِ کاربر آمده و نقشش را نمی‌شناسیم، فقط از تبدیلِ
+       رقم‌ها معاف می‌شود — راست‌چین می‌ماند ولی «AM-77» دست‌نخورده. */
+    var ascii = role ? (role === 'person' ? '' : ' data-ascii') : ' data-raw';
+    return '<td><input type="text" class="sy-in' + warn + '" data-sy="' + esc(c.k) + '" data-i="' + i + '"' +
+      ascii + (warn ? ' title="این مقدار در ردیفِ دیگری هم هست"' : '') +
+      ' value="' + esc(v) + '" placeholder="' + esc(c.t) + '"' +
       ' autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other"></td>';
   }
 
   function render() {
     var body = document.getElementById('syBody');
     if (!body) return;
-    cards();
+    tabs(); cards(); head(); form();
 
-    var all = rows();
-    var dupIp = counts('ip'), dupUser = counts('user');
+    var all = rows(), cs = cols();
+    /* فقط ستون‌هایی که تکراری بودنشان معنی دارد. */
+    var dup = {};
+    ['ip', 'user'].forEach(function (role) {
+      var k = colFor(role);
+      if (k) dup[k] = counts(k);
+    });
+
     var list = all.map(function (r, i) { return { r: r, i: i }; }).filter(function (x) { return hit(x.r); });
 
     body.innerHTML = list.map(function (x, n) {
       /* data-idx شمارهٔ واقعیِ ردیف در آرایه است، نه شمارهٔ دیده‌شده.
-         ROWDRAG همین را می‌خواند، پس جابه‌جایی حتی وقتی جدول
-         جست‌وجو شده هم ردیفِ درست را برمی‌دارد. */
+         ROWDRAG همین را می‌خواند. */
       return '<tr data-idx="' + x.i + '">' +
         '<td class="sy-no">' + fa(n + 1) + '</td>' +
-        COLS.map(function (c) { return cell(x.r, x.i, c, dupIp, dupUser); }).join('') +
+        cs.map(function (c) { return cell(x.r, x.i, c, dup); }).join('') +
         '<td class="sy-acts">' +
-          (rn() ? rn().btn(!!txt(x.r.note), { 'data-sy-note': x.i },
-             'یادداشتِ فنیِ این سیستم') : '') +
+          (rn() ? rn().btn(!!txt(x.r.note), { 'data-sy-note': x.i }, 'یادداشتِ فنیِ این ردیف') : '') +
           '<button class="btn-del" data-sy-del="' + x.i + '" title="حذف این ردیف">✕</button></td>' +
       '</tr>';
-    }).join('') || ('<tr class="tbl-empty"><td colspan="' + (COLS.length + 2) + '">' +
+    }).join('') || ('<tr class="tbl-empty"><td colspan="' + (cs.length + 2) + '">' +
       '<span class="te-ic"><svg class="st-ic ic-monitor" aria-hidden="true"><use href="#i-monitor"></use></svg></span>' +
-      '<div class="te-h">' + (all.length ? 'با این جست‌وجو چیزی پیدا نشد' : 'هنوز سیستمی ثبت نشده') + '</div>' +
-      '<div class="te-p">' + (all.length ? 'عبارتِ دیگری را امتحان کنید.' : 'با فرمِ پایین اولین سیستم را اضافه کنید.') + '</div>' +
-      '</td></tr>');
+      '<div class="te-h">' + (all.length ? 'با این جست‌وجو چیزی پیدا نشد' : 'این برگه هنوز خالی است') + '</div>' +
+      '<div class="te-p">' + (all.length ? 'عبارتِ دیگری را امتحان کنید.'
+        : 'یک فایلِ اکسل بدهید — ستون‌هایش از سطرِ اولِ خودش خوانده می‌شود — یا با فرمِ پایین دستی بنویسید.') +
+      '</div></td></tr>');
 
     var cnt = document.getElementById('syCount');
     if (cnt) cnt.textContent = all.length
-      ? (q ? fa(list.length) + ' از ' + fa(all.length) + ' سیستم' : fa(all.length) + ' سیستم')
+      ? (q ? fa(list.length) + ' از ' + fa(all.length) + ' ردیف' : fa(all.length) + ' ردیف')
       : '';
 
     body.querySelectorAll('input[data-sy]').forEach(function (el) {
@@ -182,16 +324,15 @@ window.SYSTEMS = (function () {
         render();
       });
     });
-    /* یادداشتِ فنیِ ردیف: این سیستم چه خصوصیتی دارد، چه نرم‌افزارِ
-       خاصی رویش هست، چرا دست نمی‌خورَد. ستون نمی‌خواهد. */
     body.querySelectorAll('[data-sy-note]').forEach(function (b) {
       b.addEventListener('click', function () {
         if (!rn()) return;
         var i = parseInt(b.getAttribute('data-sy-note'), 10);
         var r = rows()[i];
         if (!r) return;
+        var nk = colFor('name') || colFor('person') || (cols()[0] || {}).k;
         rn().open({
-          title: 'یادداشتِ فنی — ' + (txt(r.name) || txt(r.person) || 'سیستم'),
+          title: 'یادداشتِ فنی — ' + (txt(r[nk]) || 'ردیف'),
           text: r.note || '',
           onSave: function (v) { r.note = v; scheduleSave(); render(); }
         });
@@ -201,16 +342,33 @@ window.SYSTEMS = (function () {
       b.addEventListener('click', function () {
         var i = parseInt(b.getAttribute('data-sy-del'), 10);
         var r = rows()[i] || {};
-        var nm = txt(r.name) || txt(r.person);
-        delRow(rows(), i, nm ? 'سیستمِ «' + nm + '»' : 'این سیستم',
+        var nk = colFor('name') || colFor('person') || (cols()[0] || {}).k;
+        var nm = txt(r[nk]);
+        delRow(rows(), i, nm ? '«' + nm + '»' : 'این ردیف',
           function () { render(); scheduleSave(); });
       });
     });
   }
 
+  /* ---------- فرمِ افزودن، از روی ستون‌های همین برگه ---------- */
+  function form() {
+    var box = document.getElementById('syAdd');
+    if (!box) return;
+    box.innerHTML = cols().map(function (c) {
+      var role = roleOf(c.t);
+      return '<input type="text" id="syNew_' + esc(c.k) + '" placeholder="' + esc(c.t) + '"' +
+        (role ? (role === 'person' ? '' : ' data-ascii') : ' data-raw') +
+        (role === 'ram' ? ' inputmode="numeric"' : '') +
+        ' autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">';
+    }).join('') +
+      '<button class="btn btn-brass sy-go" id="syAddBtn">＋ افزودن</button>';
+    var go2 = document.getElementById('syAddBtn');
+    if (go2) go2.addEventListener('click', add);
+  }
+
   function add() {
     var got = {}, any = false;
-    COLS.forEach(function (c) {
+    cols().forEach(function (c) {
       var el = document.getElementById('syNew_' + c.k);
       var v = el ? el.value.trim() : '';
       got[c.k] = v;
@@ -218,7 +376,7 @@ window.SYSTEMS = (function () {
     });
     if (!any) { alert('دستِ کم یکی از خانه‌ها را پُر کنید.'); return; }
     rows().push(got);
-    COLS.forEach(function (c) {
+    cols().forEach(function (c) {
       var el = document.getElementById('syNew_' + c.k);
       if (el) el.value = '';
     });
@@ -227,43 +385,63 @@ window.SYSTEMS = (function () {
     if (f) f.value = '';
     scheduleSave();
     render();
-    var first = document.getElementById('syNew_person');
+    var first = document.getElementById('syNew_' + ((cols()[0] || {}).k || ''));
     if (first) first.focus();
   }
 
-  /* ---------- خواندن از اکسل ----------
-     بی‌آن‌که چیزی را پاک کند: ردیف‌های فایل به فهرست اضافه می‌شوند و
-     آن‌هایی که از قبل هستند (همان یوزر و همان نامِ سیستم و همان
-     آی‌پی) رد می‌شوند. یک فایل را دو بار بخوانی، فهرست دو برابر
-     نمی‌شود. */
+  /* ---------- خواندن از اکسل ---------- */
   function say(t) {
     var el = document.getElementById('syXStatus');
     if (el) el.textContent = t || '';
   }
 
-  function sig(r) {
-    return norm(r.user) + '|' + norm(r.name) + '|' + norm(r.ip) + '|' + norm(r.person);
+  /* امضای یک ردیف برای نخواندنِ دوبارهٔ همان فایل. */
+  function sig(r, cs) {
+    return cs.map(function (c) { return norm(r[c.k]); }).join('|');
   }
 
-  function take(list) {
-    var have = {};
-    rows().forEach(function (r) { have[sig(r)] = 1; });
-    var add = 0, skip = 0, empty = 0;
-    list.forEach(function (raw) {
-      var r = {}, any = false;
-      COLS.forEach(function (c) {
-        var v = txt(raw[c.k]);
-        r[c.k] = v;
-        if (v) any = true;
-      });
-      if (!any) { empty++; return; }
-      var k = sig(r);
+  /* سرستون‌ها از سطرِ اول. ستونِ بی‌نام هم ستون است — نامِ جانشین
+     می‌گیرد تا داده‌اش دور ریخته نشود. */
+  function colsOf(headRow) {
+    var out = [], seen = {};
+    for (var i = 0; i < headRow.length; i++) {
+      var t = txt(headRow[i]) || ('ستون ' + fa(i + 1));
+      var base = 'c' + i, k = base, n = 2;
+      while (seen[k]) { k = base + '_' + (n++); }
+      seen[k] = 1;
+      out.push({ k: k, t: t.slice(0, 40) });
+    }
+    return out;
+  }
+
+  /* اولین سطری که چیزی در آن نوشته شده. */
+  function firstFilled(m) {
+    for (var i = 0; i < m.length && i < 30; i++) {
+      var any = (m[i] || []).some(function (v) { return txt(v) !== ''; });
+      if (any) return i;
+    }
+    return -1;
+  }
+
+  /* برگه‌ای با همین نام و همین ستون‌ها؟ پس همان را پر کن. */
+  function findSheet(title, cs) {
+    var want = cs.map(function (c) { return norm(c.t); }).join('|');
+    return sheets().filter(function (s) {
+      return norm(s.t) === norm(title) &&
+        s.cols.map(function (c) { return norm(c.t); }).join('|') === want;
+    })[0] || null;
+  }
+
+  function intoSheet(s, list) {
+    var have = {}, add = 0, skip = 0;
+    s.rows.forEach(function (r) { have[sig(r, s.cols)] = 1; });
+    list.forEach(function (r) {
+      var k = sig(r, s.cols);
+      if (!k.replace(/\|/g, '')) return;          /* ردیفِ کاملاً خالی */
       if (have[k]) { skip++; return; }
-      have[k] = 1;
-      rows().push(r);
-      add++;
+      have[k] = 1; s.rows.push(r); add++;
     });
-    return { add: add, skip: skip, empty: empty };
+    return { add: add, skip: skip };
   }
 
   async function fromFile(file) {
@@ -276,89 +454,118 @@ window.SYSTEMS = (function () {
       say('در حال خواندنِ «' + file.name + '»…');
       var buf = await file.arrayBuffer();
       var wb = XLSX.read(buf, { type: 'array', raw: true, cellDates: false });
-      var r = XMap.read(wb, 'Systems', SCHEMA);
-      if (!r.found || !r.rows.length) {
-        say('⚠️ در این فایل ردیفی پیدا نشد. سطرِ اول باید نامِ ستون‌ها باشد.');
+      var names = (wb && wb.SheetNames) || [];
+      if (!names.length) { say('⚠️ این فایل هیچ برگه‌ای ندارد.'); return; }
+
+      var done = [], empty = [], b = book(), firstNew = -1;
+      names.forEach(function (nm) {
+        var m = XMap.matrix(wb, nm) || [];
+        var h = firstFilled(m);
+        if (h < 0) { empty.push(nm); return; }
+        var cs = colsOf(m[h] || []);
+        if (!cs.length) { empty.push(nm); return; }
+
+        var list = [];
+        for (var i = h + 1; i < m.length; i++) {
+          var raw = m[i] || [], r = {}, any = false;
+          cs.forEach(function (c, j) {
+            var v = txt(raw[j]);
+            r[c.k] = v;
+            if (v) any = true;
+          });
+          if (any) list.push(r);
+        }
+        if (!list.length) { empty.push(nm); return; }
+
+        var s = findSheet(nm, cs);
+        if (!s) {
+          s = { id: uid(), t: txt(nm).slice(0, 40) || 'برگه', cols: cs, rows: [] };
+          b.sheets.push(s);
+          if (firstNew < 0) firstNew = b.sheets.length - 1;
+        }
+        var n = intoSheet(s, list);
+        done.push({ t: s.t, add: n.add, skip: n.skip, cols: cs.length });
+      });
+
+      if (!done.length) {
+        say('⚠️ در این فایل ردیفی پیدا نشد. سطرِ اولِ هر برگه باید نامِ ستون‌ها باشد.');
         return;
       }
-      /* یک ستونِ شناخته‌شده کافی نیست: نامِ یک‌حرفی یا بی‌ربط هم
-         گاهی تصادفی می‌خورد. دو ستون یعنی این واقعاً فهرستِ
-         سیستم‌هاست. */
-      if (r.matched < 2) {
-        say('⚠️ سرستون‌های «' + r.sheet + '» شناخته نشد. با «نمونهٔ اکسل» ' +
-            'یک فایلِ آماده بگیرید و دادهٔ خودتان را در همان بنویسید.');
-        return;
+      /* برگهٔ خالیِ پیش‌فرض، بعد از آمدنِ برگه‌های واقعی فقط شلوغی
+         است. فقط همان یکی برداشته می‌شود: بی‌ردیف و با ستون‌های
+         دست‌نخوردهٔ پیش‌فرض. هر برگهٔ دیگری دستِ کاربر است. */
+      var legacy = LEGACY.map(function (c) { return c.t; }).join('|');
+      for (var z = b.sheets.length - 1; z >= 0 && b.sheets.length > 1; z--) {
+        var sh = b.sheets[z];
+        if (!sh.rows.length && sh.cols.map(function (c) { return c.t; }).join('|') === legacy) {
+          b.sheets.splice(z, 1);
+          if (firstNew > z) firstNew--;
+        }
       }
-      var n = take(r.rows);
+      /* برگهٔ تازه را نشان بده — کاربر همان را آورده. */
+      if (firstNew >= 0 && firstNew < b.sheets.length) b.at = firstNew;
+      if (!(b.at >= 0 && b.at < b.sheets.length)) b.at = 0;
       scheduleSave();
       render();
-      say('✓ از برگهٔ «' + r.sheet + '»: ' + fa(n.add) + ' سیستم اضافه شد' +
-          (n.skip ? '، ' + fa(n.skip) + ' ردیفِ تکراری رد شد' : '') +
-          (r.extras && r.extras.length ? ' — ستون‌های ناشناخته نادیده گرفته شد: ' +
-            r.extras.join('، ') : '') + '.');
+
+      var all = done.reduce(function (a, x) { return a + x.add; }, 0);
+      var sk = done.reduce(function (a, x) { return a + x.skip; }, 0);
+      say('✓ ' + fa(done.length) + ' برگه خوانده شد و ' + fa(all) + ' ردیف اضافه شد' +
+          (sk ? '، ' + fa(sk) + ' ردیفِ تکراری رد شد' : '') + '. ' +
+          done.map(function (x) { return '«' + x.t + '» ' + fa(x.add) + ' ردیف در ' + fa(x.cols) + ' ستون'; }).join('، ') +
+          (empty.length ? ' — برگهٔ خالی: ' + empty.join('، ') : '') + '.');
     } catch (e) {
       console.error('[سیستم‌ها]', e);
       say('⚠️ خواندنِ فایل نشد. فایلِ اکسل (xlsx) یا csv بدهید.');
     }
   }
 
+  /* ---------- فایلِ نمونه ---------- */
   async function sample() {
     say('در حال ساختنِ فایلِ نمونه…');
     var ready = false;
     try { ready = await ensureXlsxLib(); } catch (e) { ready = false; }
     if (!ready) { say('⚠️ کتابخانهٔ اکسل بار نشد (اینترنت را بررسی کنید).'); return; }
     try {
-      XMap.sample('Systems', SCHEMA, [
-        { person: 'نام و نام خانوادگی', user: 'username', name: 'PC-001',
-          email: 'name@company.ir', ip: '192.168.1.10', cpu: 'Core i5-10400', ram: 8 },
-        { person: 'نام و نام خانوادگی', user: 'username2', name: 'PC-002',
-          email: 'name2@company.ir', ip: '192.168.1.11', cpu: 'Core i7-11700', ram: 16 }
-      ], 'نمونه-سیستم‌ها.xlsx');
-      say('✓ «نمونه-سیستم‌ها.xlsx» دانلود شد. ردیف‌های نمونه را پاک کنید، ' +
-          'دادهٔ خودتان را بنویسید و با «خواندن از فایل اکسل» برگردانید.');
+      var cs = cols().length ? cols() : LEGACY;
+      var head2 = cs.map(function (c) { return c.t; });
+      var aoa = [head2];
+      var src = rows().slice(0, 50);
+      if (src.length) src.forEach(function (r) { aoa.push(cs.map(function (c) { return txt(r[c.k]); })); });
+      else aoa.push(cs.map(function () { return ''; }));
+      var ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols'] = head2.map(function (h, i) {
+        var w = String(h).length;
+        for (var k = 1; k < aoa.length; k++) w = Math.max(w, String(aoa[k][i] || '').length);
+        return { wch: Math.min(34, Math.max(10, w + 3)) };
+      });
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, (sheet() && sheet().t) || 'Systems');
+      XLSX.writeFile(wb, 'systems.xlsx');
+      say('✓ فایلِ نمونه با ستون‌های همین برگه ساخته شد.');
     } catch (e) {
       console.error('[سیستم‌ها]', e);
       say('⚠️ ساختنِ فایلِ نمونه نشد.');
     }
   }
 
+  /* ---------- اتصال‌ها ---------- */
   var wired = false;
   function wire() {
-    if (!wired) {
-      var b = document.getElementById('syAddBtn');
-      if (b) b.addEventListener('click', add);
-
-      /* اینتر در فرمِ افزودن، همان دکمهٔ افزودن است: هفت خانه را پُر
-         کرده‌ای و دستت روی کیبورد است. */
-      var form = document.getElementById('syAdd');
-      if (form) form.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') { e.preventDefault(); add(); }
-      });
-
-      var pick = document.getElementById('syFile');
-      var xb = document.getElementById('syXlsxBtn');
-      if (xb && pick) xb.addEventListener('click', function () { pick.click(); });
-      if (pick) pick.addEventListener('change', function () {
-        var file = pick.files && pick.files[0];
-        pick.value = '';
-        fromFile(file);
-      });
-      var sb = document.getElementById('sySampleBtn');
-      if (sb) sb.addEventListener('click', sample);
-
-      var f = document.getElementById('syFind');
-      if (f) f.addEventListener('input', function () {
-        q = f.value;
-        render();
-      });
-      wired = true;
-    }
     render();
+    if (wired) return;
+    wired = true;
+    var f = document.getElementById('syFind');
+    if (f) f.addEventListener('input', function () { q = f.value; render(); });
+    var x = document.getElementById('syXlsxBtn'), inp = document.getElementById('syFile');
+    if (x && inp) {
+      x.addEventListener('click', function () { inp.value = ''; inp.click(); });
+      inp.addEventListener('change', function () { fromFile(inp.files && inp.files[0]); });
+    }
+    var sm = document.getElementById('sySampleBtn');
+    if (sm) sm.addEventListener('click', sample);
   }
 
-  return { wire: wire, render: render, cols: COLS, schema: SCHEMA };
+  return { wire: wire, render: render, rows: rows, cols: cols,
+           sheets: sheets, go: go, book: book, schema: SCHEMA, legacy: LEGACY };
 })();
-
-try {
-  if (document.getElementById('view-systems')) SYSTEMS.wire();
-} catch (e) { console.error('[سیستم‌ها]', e); }

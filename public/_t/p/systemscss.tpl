@@ -49,3 +49,46 @@
   }
   .sy-acts{ white-space:nowrap; }
   .sy-acts .rn-btn{ margin-inline-end:4px; }
+
+  /* ---------- نوارِ برگه‌ها ----------
+     یک فایلِ اکسل می‌تواند چند برگه داشته باشد و هر کدام جدولِ خودش
+     است. نامشان این‌جا می‌آید تا بشود بینشان رفت و آمد. */
+  .sy-tabs{
+    display:flex; flex-wrap:wrap; gap:6px; align-items:center;
+    margin-bottom:12px; padding-bottom:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .sy-tab{
+    display:inline-flex; align-items:center; gap:7px;
+    font:inherit; font-size:12px; cursor:pointer;
+    padding:6px 12px; border-radius:999px;
+    background:var(--paper); border:1px solid var(--card-border); color:var(--ink-soft);
+    transition:border-color .15s, background .15s, color .15s;
+    max-width:260px;
+  }
+  .sy-tab:hover{ border-color:color-mix(in srgb, var(--brass) 45%, var(--card-border)); }
+  .sy-tab.on{
+    background:var(--brass-bg); border-color:transparent;
+    color:var(--brass-ink); font-weight:700;
+  }
+  .sy-tt{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .sy-tn{
+    font-size:10.5px; font-weight:600; padding:0 6px; border-radius:999px;
+    background:color-mix(in srgb, var(--ink-faint) 16%, transparent); color:var(--ink-soft);
+  }
+  .sy-tab.on .sy-tn{ background:color-mix(in srgb, var(--brass) 26%, transparent); color:var(--brass-ink); }
+  .sy-tsp{ flex:1; }
+  .sy-tact{
+    display:inline-grid; place-items:center; width:28px; height:28px;
+    border-radius:9px; cursor:pointer; flex:none;
+    background:transparent; border:1px solid var(--card-border); color:var(--ink-faint);
+    transition:color .15s, border-color .15s;
+  }
+  .sy-tact:hover{ color:var(--brass-ink); border-color:var(--brass); }
+  .sy-tact svg.st-ic{ width:14px; height:14px; }
+
+  @media (max-width:760px){
+    .sy-tab{ max-width:150px; }
+    .sy-tsp{ flex:0 0 100%; height:0; }
+  }
+  @media print{ .sy-tabs .sy-tact{ display:none !important; } }

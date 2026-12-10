@@ -84,8 +84,15 @@
     if(el.tagName === "INPUT" &&
        SKIP_TYPE[String(el.getAttribute("type") || "text").toLowerCase()]) return true;
     if(!el.closest) return true;
-    /* دیتای شخصی، صفحهٔ ورود، و هر کادری که خودش یا والدش ascii خواسته */
-    return !!el.closest("[data-ascii],#view-personal,#gateScreen,.ls-lock");
+    /* دیتای شخصی، صفحهٔ ورود، و هر کادری که خودش یا والدش ascii خواسته.
+
+       «data-raw» هم همین کار را می‌کند ولی بی‌آن‌که چپ‌چین شود: برای
+       ستون‌هایی که از فایلِ خودِ کاربر آمده‌اند و ما نمی‌دانیم چه
+       هستند. «AM-77» را به «AM-۷۷» برگرداندن یعنی خراب کردنِ شمارهٔ
+       اموال — و آن ستون‌ها معمولاً دقیقاً همین‌اند: سریال، پلاک،
+       شمارهٔ قطعه. متنِ فارسی‌شان هم باید راست‌چین بماند، پس
+       data-ascii این‌جا جواب نمی‌داد. */
+    return !!el.closest("[data-ascii],[data-raw],#view-personal,#gateScreen,.ls-lock");
   }
 
   function convert(el){
