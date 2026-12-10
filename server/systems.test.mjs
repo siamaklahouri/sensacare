@@ -207,6 +207,51 @@ t((await head()).join('|') === 'نام|پورت', 'و با زدنِ نامش، �
 t(await p.evaluate(() => [].slice.call(document.querySelectorAll('#syAdd input')).map(i => i.placeholder).join('|'))
   === 'نام|پورت', 'فرمِ افزودن هم ستون‌های همان برگه را می‌گیرد');
 
+/* ---------- پهنای ستون از روی محتوا ----------
+   جدول با ستون‌های مساوی چیده می‌شد: «Floor» که یک رقم است همان‌قدر
+   جا می‌گرفت که «EmailAddress» — و ایمیل بریده می‌شد. */
+console.log('===== پهنای ستون =====');
+{
+  await reset();
+  const wide = await p.evaluate(() => {
+    const rows = [['Floor', 'EmailAddress', 'RAM', 'Processor', 'Enabled']];
+    for (let i = 0; i < 6; i++)
+      rows.push([String(i % 3), 'someone.longish' + i + '@ehyairon.com', '16',
+                 'Intel Core i7-12700 @ 2.10GHz', 'true']);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'AD');
+    return Array.from(new Uint8Array(XLSX.write(wb, { type: 'array', bookType: 'xlsx' })));
+  });
+  await feed(wide, 'ad.xlsx');
+  const w = await p.evaluate(() => {
+    const out = {};
+    [].slice.call(document.querySelectorAll('#syHead th')).forEach(function (th) {
+      const k = th.textContent.trim();
+      if (k && k !== '#') out[k] = Math.round(th.getBoundingClientRect().width);
+    });
+    return out;
+  });
+  const show = JSON.stringify(w);
+  t(w['Floor'] < w['EmailAddress'] && w['RAM'] < w['EmailAddress'] && w['Enabled'] < w['EmailAddress'],
+    'ستونِ کوتاه از ستونِ بلند باریک‌تر است', show);
+  /* عددِ مطلق را نمی‌شود سنجید: وقتی ستون‌ها کم‌اند و جا زیاد است،
+     جدول جای اضافه را بینشان پخش می‌کند و همه بزرگ‌تر می‌شوند — که
+     درست است. چیزی که باید درست بماند نسبت است. */
+  t(w['Floor'] * 2.5 < w['EmailAddress'] && w['RAM'] * 2.5 < w['EmailAddress'],
+    'و واقعاً باریک است، نه فقط کمی کمتر', show);
+  t(w['EmailAddress'] > 140 && w['Processor'] > 140, 'ستونِ پرحرف جا دارد', show);
+  const clip = await p.evaluate(() => {
+    const out = [];
+    document.querySelectorAll('#syBody tr[data-idx]').forEach(function (tr) {
+      tr.querySelectorAll('input').forEach(function (i) {
+        if (i.value.length < 30 && i.scrollWidth > i.clientWidth + 1) out.push(i.value);
+      });
+    });
+    return out;
+  });
+  t(clip.length === 0, 'و هیچ مقدارِ معمولی‌ای بریده نمی‌شود', clip.join(' , ') || 'هیچ');
+}
+
 console.log('===== مرتب‌سازی و جابه‌جایی =====');
 await p.evaluate(() => {
   state.systems = { v: 2, at: 0, sheets: [{ id: 's-t', t: 'سیستم‌ها', cols: SYSTEMS.legacy.slice(), rows: [

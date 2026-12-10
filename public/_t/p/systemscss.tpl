@@ -25,6 +25,13 @@
     color:var(--red-ink,#A6222B); font-weight:700;
   }
   .sy-in[data-ascii]{ direction:ltr; text-align:center; }
+  /* جدول عرضِ طبیعیِ خودش را می‌گیرد، نه این‌که در قاب فشرده شود.
+     بی این، پهنایی که از روی محتوا حساب می‌شود بی‌اثر بود: مرورگر
+     همه را به نسبت کوچک می‌کرد و آی‌پی و ایمیل باز هم بریده
+     می‌شدند. حالا ستونِ کوتاه کوتاه می‌ماند و بلند جا می‌گیرد؛ اگر
+     جمعشان از قاب بیشتر شد، قاب افقی اسکرول می‌شود — همان کاری که
+     جدول‌های پهنِ دیگرِ همین برنامه می‌کنند، با همان سایهٔ لبه. */
+  #view-systems .tbl-wrap table{ table-layout:fixed; width:max-content; min-width:100%; }
   #view-systems thead th{ text-align:center; }
   #syBody td{ text-align:center; vertical-align:middle; }
 

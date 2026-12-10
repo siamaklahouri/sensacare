@@ -253,12 +253,43 @@ window.SYSTEMS = (function () {
   }
 
   /* ---------- جدول ---------- */
+  /* ---------- پهنای ستون ----------
+     ستون‌ها از فایلِ کاربر می‌آیند، پس نمی‌شود در کد نوشت «Floor
+     باریک است». جدول هم با پهنای مساوی چیده می‌شد و نتیجه‌اش این
+     بود: «Floor» و «RAM» و «Enabled» که دو سه نویسه‌اند همان‌قدر جا
+     می‌گرفتند که «EmailAddress» و «Processor» — و آن دوتا بریده
+     می‌شدند.
+
+     پس پهنا از خودِ محتوا می‌آید. نه از بلندترین مقدار (یک ردیفِ
+     استثنایی کلِ ستون را پهن می‌کرد)، بلکه از صدکِ نودم: ستون به
+     اندازهٔ نودوپنج درصدِ داده‌اش جا می‌گیرد و آن یکیِ بلند داخلِ
+     خانه اسکرول می‌شود. سرستون هم خودش کف است، وگرنه عنوان می‌شکند. */
+  function width(c, all) {
+    var lens = [];
+    for (var i = 0; i < all.length; i++) {
+      var v = txt(all[i][c.k]);
+      if (v) lens.push(v.length);
+    }
+    var n = txt(c.t).length;
+    if (lens.length) {
+      lens.sort(function (a, b) { return a - b; });
+      n = Math.max(n, lens[Math.min(lens.length - 1, Math.floor(lens.length * 0.9))]);
+    }
+    /* چهار نویسه بیشتر، چون «ch» فقط پهنای خودِ نویسه‌هاست و حاشیه و
+       کادرِ داخلِ خانه را حساب نمی‌کند — بی این، آی‌پی و ایمیل یک
+       مو کم می‌آوردند و همان‌جا بریده می‌شدند.
+       کف ۶ تا ستونِ یک‌رقمی هم سرستون و دکمهٔ مرتب‌سازی‌اش جا شود؛
+       سقف ۳۴ تا یک ستونِ پرحرف کلِ جدول را نبلعد. */
+    return Math.max(6, Math.min(34, n + 4));
+  }
+
   function head() {
     var el = document.getElementById('syHead');
     if (!el) return;
+    var all = rows();
     el.innerHTML = '<tr><th style="width:26px;">#</th>' +
       cols().map(function (c) {
-        return '<th>' + esc(c.t) + '</th>';
+        return '<th style="width:' + width(c, all) + 'ch;">' + esc(c.t) + '</th>';
       }).join('') +
       '<th style="width:96px;" class="col-del"></th></tr>';
   }
