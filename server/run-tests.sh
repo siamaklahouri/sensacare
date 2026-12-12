@@ -18,6 +18,30 @@ clear_limits
 
 cd "$(dirname "$0")"
 fail=0
+
+# ---------- ردهٔ «دودِ سریع» ----------
+# مجموعهٔ کامل بیست‌وپنج دقیقه است. این برای پیش از استقرار درست
+# است، ولی برای «همین الان یک چیزی عوض کردم، چیزی نشکسته؟» نه —
+# و وقتی بازخورد بیست‌وپنج دقیقه باشد، آدم آن را نمی‌گیرد و امیدوار
+# می‌ماند.
+#
+# «bash server/run-tests.sh smoke» همان آزمون‌هایی را می‌گیرد که اگر
+# بشکنند یعنی چیزِ بنیادی شکسته: صفحه بالا می‌آید، سرِهم می‌شود،
+# ورود کار می‌کند، داشبورد و جدول‌ها می‌آیند، و آیکن و قالب سالم‌اند.
+# دو دقیقه. سبز بودنش «همه‌چیز درست است» نیست؛ «چیزی به‌کل نشکسته»
+# است — و همین، بیست‌وپنج دقیقه زودتر.
+#
+# فهرستش باید فقط آزمون‌هایی باشد که به ترتیب وابسته نیستند. چند
+# آزمونِ این مجموعه روی کارتابلی حساب می‌کنند که آزمونِ قبلی ساخته —
+# «uniform» یکی از همان‌هاست و در زیرمجموعه می‌افتد، بی‌آن‌که چیزی
+# خراب باشد. آزمونی که در ردهٔ سریع بی‌دلیل قرمز شود، همان ردهٔ سریع
+# را بی‌اعتبار می‌کند.
+SMOKE="
+  tplcheck.test.mjs guard.test.mjs theme.test.mjs
+  icons.test.mjs views.test.mjs chat.test.mjs charts.test.mjs
+  systems.test.mjs rates.test.mjs
+"
+MODE="${1:-full}"
 # ترتیب مهم است: چند آزمون روی کارتابلِ نمونه‌ای که قبلی ساخته
 # حساب می‌کنند. فهرست یک‌جاست تا نگهبانِ پایینِ فایل هم از همین
 # بخواند و بتواند بگوید چه فایلی جا افتاده.
@@ -42,7 +66,13 @@ LIST="
   updown.test.mjs seo.test.mjs aria.test.mjs narrow.test.mjs orgroles.test.mjs
   duesoon.test.mjs icons.test.mjs adminnarrow.test.mjs bkhtml.test.mjs bkseen.test.mjs bkfixzip.test.mjs bots.test.mjs schedcolor.test.mjs restore.test.mjs bkbtn.test.mjs undelete.test.mjs panelkb.test.mjs prune.test.mjs weight.test.mjs xlsxout.test.mjs appmeta.test.mjs chips.test.mjs printbtn.test.mjs bottg.test.mjs esm.test.mjs munasebat.test.mjs bkbody.test.mjs contrast.test.mjs pace.test.mjs gone.test.mjs charts.test.mjs overdue.test.mjs monthkey.test.mjs tourpos.test.mjs carry.test.mjs latemoney.test.mjs tidy.test.mjs polish.test.mjs printorient.test.mjs undo.test.mjs money.test.mjs tsort.test.mjs donepick.test.mjs bulkadd.test.mjs printpaper.test.mjs ping.test.mjs finprint.test.mjs portcheck.test.mjs rsdue.test.mjs systems.test.mjs health.test.mjs uniform.test.mjs snip.test.mjs runbook.test.mjs compfa.test.mjs zipper.test.mjs plural.test.mjs loginwait.test.mjs zipoffice.test.mjs zippdf.test.mjs squeeze.test.mjs iban.test.mjs report.test.mjs ledger.test.mjs study.test.mjs calevt.test.mjs tplcheck.test.mjs rates.test.mjs"
 
-for f in $LIST; do
+RUN="$LIST"
+if [ "$MODE" = "smoke" ]; then
+  RUN="$SMOKE"
+  echo "— دودِ سریع: $(echo $SMOKE | wc -w) فایل از $(echo $LIST | wc -w). برای همه: بدونِ «smoke»."
+fi
+
+for f in $RUN; do
   [ -f "$f" ] || continue
   printf '%-24s ' "$f"
   # پیش از هر فایل، نه فقط یک بار سرِ شروع: مجموعه که بزرگ شد، سقفِ

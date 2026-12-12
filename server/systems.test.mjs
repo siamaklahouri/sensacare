@@ -252,6 +252,61 @@ console.log('===== پهنای ستون =====');
   t(clip.length === 0, 'و هیچ مقدارِ معمولی‌ای بریده نمی‌شود', clip.join(' , ') || 'هیچ');
 }
 
+/* ---------- مهاجرتِ شکلِ قدیمی ----------
+   کارتابل‌های موجود آرایهٔ تخت دارند و اولین باز شدنِ بخش آن را
+   تبدیل می‌کند — یک‌طرفه و روی دادهٔ زنده. پس دو چیز باید درست
+   باشد: هیچ ردیفی گم نشود، و نسخهٔ پیش از تبدیل بماند و در دسترس
+   باشد. */
+console.log('===== مهاجرت از شکلِ قدیمی =====');
+{
+  await p.evaluate(() => {
+    delete state.systemsV1;
+    state.systems = [
+      { person: 'سیامک', user: 's.l', name: 'PC-001', email: 'a@c.ir',
+        ip: '192.168.1.10', cpu: 'Core i7', ram: '32', note: 'این یکی دست نخورد' },
+      { person: 'مریم', user: 'm.r', name: 'PC-002', email: 'b@c.ir',
+        ip: '192.168.1.11', cpu: 'Core i5', ram: '8' }
+    ];
+    SYSTEMS.render();
+  });
+  await p.waitForTimeout(600);
+  const got = await p.evaluate(() => ({
+    sheets: SYSTEMS.sheets().length,
+    title: SYSTEMS.sheets()[0].t,
+    rows: SYSTEMS.rows().length,
+    first: SYSTEMS.rows()[0].name,
+    note: SYSTEMS.rows()[0].note,
+    cols: SYSTEMS.cols().map(c => c.t).join('|')
+  }));
+  t(got.sheets === 1 && got.rows === 2, 'آرایهٔ قدیمی یک برگه شد و ردیف‌ها سرِ جایشان‌اند',
+    got.sheets + ' برگه، ' + got.rows + ' ردیف');
+  t(got.title === 'سیستم‌ها', 'با نامِ خودش', got.title);
+  t(got.first === 'PC-001', 'و مقدارها همان‌اند');
+  t(got.note === 'این یکی دست نخورد', 'یادداشتِ ردیف هم گم نشد', got.note);
+  t(got.cols === 'شخص|یوزر|اسمِ سیستم|ایمیل|آی‌پی|مدلِ پردازنده|رم (GB)',
+    'و ستون‌های قدیمی همان‌طور ماندند', got.cols);
+
+  const bak = await p.evaluate(() => {
+    const v = SYSTEMS.v1();
+    return v ? { n: v.n, rows: v.rows.length, first: v.rows[0].name, isArray: Array.isArray(v.rows) } : null;
+  });
+  t(!!bak && bak.isArray && bak.rows === 2, 'نسخهٔ پیش از تبدیل کنار گذاشته شد',
+    bak ? bak.rows + ' ردیف' : 'نگذاشت');
+  t(bak && bak.first === 'PC-001', 'و همان دادهٔ خام است، نه شکلِ تازه');
+  t(await p.evaluate(() => {
+    const el = document.getElementById('syOld');
+    return !!el && !el.hidden && /پیش از تبدیل/.test(el.textContent);
+  }), 'و بخش خودش می‌گوید که هست — نه یک نسخهٔ پنهان');
+  t(await p.evaluate(() => !!document.getElementById('syOldGet')),
+    'و می‌شود گرفتش');
+
+  /* بارِ دوم نباید نسخهٔ تازه بسازد و قبلی را خراب کند. */
+  await p.evaluate(() => SYSTEMS.render());
+  await p.waitForTimeout(300);
+  t(await p.evaluate(() => SYSTEMS.v1().rows.length) === 2,
+    'و رندرِ دوباره نسخه را دست نمی‌زند');
+}
+
 console.log('===== مرتب‌سازی و جابه‌جایی =====');
 await p.evaluate(() => {
   state.systems = { v: 2, at: 0, sheets: [{ id: 's-t', t: 'سیستم‌ها', cols: SYSTEMS.legacy.slice(), rows: [

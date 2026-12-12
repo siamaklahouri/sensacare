@@ -96,6 +96,15 @@ window.SYSTEMS = (function () {
     if (!st) return { v: 2, at: 0, sheets: [] };
     var b = st.systems;
     if (Array.isArray(b)) {
+      /* مهاجرت یک‌طرفه است و روی دادهٔ زنده اتفاق می‌افتد. آزموده شده،
+         ولی «آزموده شده» برای دادهٔ کسی که پشتش کار است کافی نیست.
+         پس پیش از تبدیل، همان آرایه دست‌نخورده کنار گذاشته می‌شود —
+         و بخش خودش می‌گوید که هست و می‌شود گرفتش. نسخهٔ پشتیبانی که
+         کسی از وجودش خبر ندارد، پشتیبان نیست. */
+      try {
+        if (b.length && !st.systemsV1)
+          st.systemsV1 = { at: Date.now(), n: b.length, rows: JSON.parse(JSON.stringify(b)) };
+      } catch (e) { }
       b = { v: 2, at: 0, sheets: [{ id: uid(), t: 'سیستم‌ها', cols: LEGACY.slice(), rows: b }] };
       st.systems = b;
       try { scheduleSave(); } catch (e) { }
@@ -308,10 +317,60 @@ window.SYSTEMS = (function () {
       ' autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other"></td>';
   }
 
+  /* ---------- نسخهٔ پیش از تبدیل ---------- */
+  function v1() {
+    try { return (state && state.systemsV1) || null; } catch (e) { return null; }
+  }
+
+  function oldNote() {
+    var box = document.getElementById('syOld');
+    if (!box) return;
+    var v = v1();
+    if (!v || !v.rows || !v.rows.length) { box.innerHTML = ''; box.hidden = true; return; }
+    box.hidden = false;
+    var d = new Date(v.at || Date.now());
+    box.innerHTML =
+      '<span>نسخهٔ این فهرست پیش از تبدیل به برگه‌ها نگه داشته شده — ' +
+      fa(v.n || v.rows.length) + ' ردیف، ' +
+      fa(d.getFullYear()) + '/' + fa(('0' + (d.getMonth() + 1)).slice(-2)) + '/' +
+      fa(('0' + d.getDate()).slice(-2)) + '</span>' +
+      '<button type="button" class="fr-go" id="syOldGet">دانلودِ اکسلش</button>' +
+      '<button type="button" class="fr-go" id="syOldDrop">دیگر لازم نیست</button>';
+    var g = document.getElementById('syOldGet');
+    if (g) g.addEventListener('click', oldXlsx);
+    var k = document.getElementById('syOldDrop');
+    if (k) k.addEventListener('click', function () {
+      delRow([v1()], 0, 'نسخهٔ پیش از تبدیل (' + fa(v1().n) + ' ردیف)', function () {
+        try { delete state.systemsV1; } catch (e) { }
+        scheduleSave(); render();
+      });
+    });
+  }
+
+  async function oldXlsx() {
+    var v = v1();
+    if (!v || !v.rows) return;
+    say('در حال ساختنِ فایل…');
+    var ready = false;
+    try { ready = await ensureXlsxLib(); } catch (e) { ready = false; }
+    if (!ready) { say('⚠️ کتابخانهٔ اکسل بار نشد (اینترنت را بررسی کنید).'); return; }
+    try {
+      var aoa = [LEGACY.map(function (c) { return c.t; })];
+      v.rows.forEach(function (r) { aoa.push(LEGACY.map(function (c) { return txt(r[c.k]); })); });
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Systems');
+      XLSX.writeFile(wb, 'systems-before-migration.xlsx');
+      say('✓ نسخهٔ پیش از تبدیل دانلود شد.');
+    } catch (e) {
+      console.error('[سیستم‌ها]', e);
+      say('⚠️ ساختنِ فایل نشد.');
+    }
+  }
+
   function render() {
     var body = document.getElementById('syBody');
     if (!body) return;
-    tabs(); cards(); head(); form();
+    tabs(); cards(); head(); form(); oldNote();
 
     var all = rows(), cs = cols();
     /* فقط ستون‌هایی که تکراری بودنشان معنی دارد. */
@@ -597,6 +656,6 @@ window.SYSTEMS = (function () {
     if (sm) sm.addEventListener('click', sample);
   }
 
-  return { wire: wire, render: render, rows: rows, cols: cols,
+  return { wire: wire, render: render, rows: rows, cols: cols, v1: v1,
            sheets: sheets, go: go, book: book, schema: SCHEMA, legacy: LEGACY };
 })();

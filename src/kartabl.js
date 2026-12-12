@@ -2608,7 +2608,13 @@ export async function handleKartabl(env, req, panel, p, m, body, helpers) {
      فشارِ بیرونی را زیاد نمی‌کند. (توضیحِ کامل در src/rates.js) */
   if (p === '/rates' && m === 'GET') {
     const r = await getRates(new URL(req.url).searchParams.get('force') === '1');
+    /* فید مالِ ما نیست و روزی شکلش عوض می‌شود. تا امروز فقط بخش خطا
+       می‌داد و کسی خبردار نمی‌شد جز وقتی کاربر بگوید. حالا همان زنگی
+       که خطاهای سرور از آن می‌روند این را هم می‌برد — ساعتی یک بار،
+       نه بیشتر (سقفش داخلِ خودِ rates.js است). */
+    if (r.alarm) { try { await botMessage(env, r.alarm); } catch (e) { } }
     if (!r.ok) return bad(r.error, 503);
+    delete r.alarm;
     return json(r);
   }
 

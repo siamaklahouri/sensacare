@@ -158,7 +158,58 @@ console.log('===== تایمر =====');
   await p.click('.navbtn[data-view="rates"]');
   await p.waitForTimeout(1200);
   t(hits > open2, 'و با برگشتن دوباره شروع می‌شود');
+
+  /* ---------- خوابِ بی‌حرکتی ----------
+     قفلِ «فقط وقتی بخش باز و تب دیده شود» جلوی تبِ پشتِ صفحه را
+     می‌گیرد، ولی تبِ بازِ فراموش‌شده روی میز را نه — و همان ساعتی
+     نزدیکِ هفتصد درخواست می‌دهد. پس خودِ آستانه سنجیده می‌شود، نه
+     صدا زدنِ دستیِ nap(). */
+  await p.evaluate(() => RATES.idle(1500));
+  await p.evaluate(() => RATES.poke());
+  await p.waitForTimeout(1200);
+  const before = hits;
+  await p.waitForTimeout(9000);          /* بی‌هیچ تکانی */
+  t(hits - before <= 2, 'بعد از بی‌حرکتی، تایمر خودش می‌خوابد',
+    (hits - before) + ' درخواست در ۹ ثانیه');
+  t(await p.evaluate(() => RATES.asleep()), 'و خودش را خواب می‌داند');
+  t(/خوابید/.test(await p.evaluate(() => document.getElementById('ratesWhen').textContent)),
+    'و همان‌جا می‌گوید که خوابیده',
+    (await p.evaluate(() => document.getElementById('ratesWhen').textContent)).trim());
+  const slept = hits;
+  await p.mouse.move(500, 400);
+  await p.waitForTimeout(1200);
+  t(hits > slept, 'اولین تکانِ کاربر بیدارش می‌کند و همان لحظه تازه می‌گیرد',
+    (hits - slept) + ' درخواست');
+  t(!await p.evaluate(() => RATES.asleep()), 'و دیگر خواب نیست');
+  await p.evaluate(() => RATES.idle(5 * 60 * 1000));
   await p.close();
+}
+
+/* ---------- زنگِ خطر وقتی شکلِ فید عوض شود ---------- */
+console.log('===== شکلِ فید =====');
+{
+  const { getRates } = await import('./../src/rates.js');
+  /* فید را عوض می‌کنیم تا ببینیم ماژول می‌فهمد یا نه. */
+  const real = globalThis.fetch;
+  const fake = body => { globalThis.fetch = async () => ({ ok: true, json: async () => body }); };
+
+  fake({ nothing: true });
+  const a = await getRates(true);
+  /* پاسخِ بی‌«current» قبول نمی‌شود — ولی بخش خالی هم نمی‌شود: اگر
+     قیمتِ سالمِ تازه‌ای در کش باشد همان برمی‌گردد، با برچسبِ خودش.
+     قیمتِ چند دقیقه پیش از هیچ بهتر است، به شرطی که گفته شود. */
+  t(a.stale === true || a.ok === false,
+    'پاسخِ بی‌«current» به‌عنوان قیمتِ تازه قبول نمی‌شود',
+    a.ok ? 'به آخرین قیمتِ سالم برگشت' : a.error);
+  t(!!a.alarm && /فید/.test(a.alarm), 'و زنگِ خطر می‌زند', (a.alarm || '').split('\n')[0]);
+
+  /* بارِ دوم، همان ساعت: زنگ دوباره نمی‌خورد — وگرنه یک فیدِ خراب
+     ربات را خفه می‌کند. */
+  fake({ nothing: true });
+  const b2 = await getRates(true);
+  t(!b2.alarm, 'ولی ساعتی یک بار، نه هر درخواست');
+
+  globalThis.fetch = real;
 }
 
 /* ---------- ادمین باید بتواند این بخش را ببندد ---------- */

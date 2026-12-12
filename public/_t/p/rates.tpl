@@ -22,7 +22,21 @@ var RATES = (function () {
      می‌ایستد؛ نه کند می‌شود، می‌ایستد. کارتابلی که همهٔ روز باز
      می‌ماند نباید همهٔ روز به بیرون درخواست بدهد. */
   var EVERY_MS = 5 * 1000;
+
+  /* بعد از این مدت بی‌حرکتی، تایمر می‌خوابد.
+
+     بی این، یک تبِ بازِ فراموش‌شده هر ساعت نزدیکِ هفتصد درخواست به یک
+     میزبان می‌فرستاد — از آی‌پیِ سرورِ شما. «فقط وقتی بخش باز و تب
+     دیده شود» جلوی تبِ پشتِ صفحه را می‌گیرد، ولی تبِ بازِ روی میزِ
+     کسی که رفته ناهار، دقیقاً همان حالتِ رایج است.
+
+     پس بعد از پنج دقیقه که نه ماوس تکان خورده، نه کلیدی خورده و نه
+     اسکرولی شده، تایمر می‌ایستد و بخش می‌گوید «خوابید». اولین تکانِ
+     کاربر بیدارش می‌کند و همان لحظه هم یک بار تازه می‌گیرد. */
+  var IDLE_MS = 5 * 60 * 1000;
+
   var timer = null, busy = false, lastAt = 0, rows = [];
+  var touched = Date.now(), napping = false;
 
   function $(id) { return document.getElementById(id); }
 
@@ -106,6 +120,10 @@ var RATES = (function () {
     var el = $("ratesWhen");
     if (!el) return;
     if (!lastAt) { el.textContent = ""; return; }
+    if (napping) {
+      el.innerHTML = '<span class="rt-nap">خوابید — برای ادامه، صفحه را تکان بدهید</span>';
+      return;
+    }
     var d = new Date(lastAt);
     var hh = String(d.getHours()).padStart(2, "0");
     var mm = String(d.getMinutes()).padStart(2, "0");
@@ -152,14 +170,28 @@ var RATES = (function () {
      هیچ درخواستی نمی‌رود. */
   function tick() {
     if (!on()) { stop(); return; }
+    if (Date.now() - touched > IDLE_MS) { nap(); return; }
     load(false);
   }
   function start() {
+    napping = false;
     if (timer) return;
     timer = setInterval(tick, EVERY_MS);
   }
   function stop() {
     if (timer) { clearInterval(timer); timer = null; }
+  }
+  function nap() {
+    stop();
+    napping = true;
+    stamp("");
+  }
+  /* هر نشانه‌ای از این‌که کسی پای صفحه است. اگر خواب بود، همین‌جا
+     بیدار می‌شود و یک بار تازه می‌گیرد — پس کاربر هیچ‌وقت عددِ کهنه
+     نمی‌بیند بی‌آن‌که بداند. */
+  function poke() {
+    touched = Date.now();
+    if (napping && on()) { napping = false; load(false); start(); }
   }
 
   /* وقتی بخش باز می‌شود. صدا زدنش از جایی می‌آید که بخش‌ها عوض
@@ -167,19 +199,35 @@ var RATES = (function () {
      بیرون نمی‌رود. */
   function open() {
     if (!$("ratesBody")) return;
+    touched = Date.now();
     if (!rows.length || Date.now() - lastAt > EVERY_MS) load(false);
     start();
   }
 
   document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "visible" && on()) { load(false); start(); }
+    if (document.visibilityState === "visible" && on()) { touched = Date.now(); load(false); start(); }
     else stop();
   });
 
-  document.addEventListener("click", function (e) {
-    var b = e.target && e.target.closest && e.target.closest("#ratesGo");
-    if (b) { e.preventDefault(); load(true); }
+  ["mousemove", "keydown", "wheel", "touchstart", "scroll"].forEach(function (ev) {
+    document.addEventListener(ev, poke, { passive: true });
   });
 
-  return { open: open, stop: stop, load: load, rows: function () { return rows; } };
+  document.addEventListener("click", function (e) {
+    poke();
+    var b = e.target && e.target.closest && e.target.closest("#ratesGo");
+    if (b) { e.preventDefault(); touched = Date.now(); load(true); }
+  });
+
+  /* «idle» فقط برای این است که خودِ آستانه سنجیده شود. بی آن، آزمون
+     یا باید پنج دقیقه صبر کند یا nap() را مستقیم صدا بزند — که یعنی
+     مکانیزم را می‌سنجد، نه شرطش را. بی‌آرگومان فقط می‌خواند. */
+  function idle(ms) {
+    if (typeof ms === 'number' && ms > 0) IDLE_MS = ms;
+    return IDLE_MS;
+  }
+
+  return { open: open, stop: stop, load: load, nap: nap, poke: poke, idle: idle,
+           asleep: function () { return napping; },
+           rows: function () { return rows; } };
 })();

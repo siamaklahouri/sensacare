@@ -1468,6 +1468,7 @@ window.KARTABL_IDB      = "{{IDB}}";
         <span class="save-hint" id="syXStatus" style="font-size:11.5px;"></span>
       </div>
 
+      <div class="sy-old" id="syOld" hidden></div>
       <div class="sy-tabs" id="syTabs" hidden></div>
 
       <div class="sy-bar">

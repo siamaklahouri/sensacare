@@ -80,6 +80,27 @@ function num(v) {
 let CACHE = { at: 0, rows: null, src: null };
 let INFLIGHT = null;
 
+/* ---------- وقتی شکلِ فید عوض می‌شود ----------
+   این فید مالِ ما نیست. روزی نامِ کلیدها یا جای «current» عوض می‌شود
+   و بخش تمیز خطا می‌دهد — ولی هیچ‌کس خبردار نمی‌شود جز وقتی کاربر
+   بگوید «قیمت‌ها نمی‌آید». تا آن موقع ممکن است روزها گذشته باشد.
+
+   پس خودِ ماژول می‌گوید که چه دید، و مسیر آن را به همان زنگی می‌دهد
+   که خطاهای سرور از آن می‌روند. ساعتی یک بار، وگرنه یک فیدِ خرابْ
+   ربات را هم خفه می‌کند. */
+const ALARM_QUIET = 60 * 60 * 1000;
+let lastAlarm = 0;
+/* کمتر از این تعداد ردیف یعنی فید هست ولی دیگر آن چیزی نیست که بود. */
+const MIN_ROWS = Math.ceil(ROWS.length / 2);
+
+function alarm(what) {
+  const now = Date.now();
+  if (now - lastAlarm < ALARM_QUIET) return null;
+  lastAlarm = now;
+  return '\u26A0\uFE0F فیدِ قیمتِ بازار عوض شده\n' + SRC + '\n' + what +
+         '\nبخشِ «قیمت بازار» تا درست شدنش چیزی نشان نمی‌دهد.';
+}
+
 async function pull() {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
@@ -91,7 +112,7 @@ async function pull() {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
     const cur = j && j.current;
-    if (!cur) throw new Error('شکلِ داده عوض شده');
+    if (!cur) { const e = new Error('کلیدِ «current» در پاسخ نیست'); e.shape = 1; throw e; }
 
     const rows = [];
     for (const d of ROWS) {
@@ -118,8 +139,16 @@ async function pull() {
         at: x.ts || null
       });
     }
-    if (!rows.length) throw new Error('هیچ قیمتی خوانده نشد');
-    CACHE = { at: Date.now(), rows, src: 'tgju' };
+    if (!rows.length) {
+      const e = new Error('هیچ‌کدام از ' + ROWS.length + ' کلیدِ شناخته‌شده پیدا نشد');
+      e.shape = 1; throw e;
+    }
+    /* فید جواب داد ولی نصفِ ردیف‌ها نیامد: یعنی چیزی عوض شده، حتی اگر
+       بخش هنوز چیزی برای نشان دادن داشته باشد. */
+    const miss = rows.length < MIN_ROWS
+      ? alarm('فقط ' + rows.length + ' قیمت از ' + ROWS.length + ' خوانده شد.')
+      : null;
+    CACHE = { at: Date.now(), rows, src: 'tgju', alarm: miss };
     return CACHE;
   } finally {
     clearTimeout(timer);
@@ -138,14 +167,23 @@ export async function getRates(force) {
   }
   try {
     const c = await INFLIGHT;
-    return { ok: true, cached: false, age: 0, rows: c.rows, at: c.at };
+    const out = { ok: true, cached: false, age: 0, rows: c.rows, at: c.at };
+    if (c.alarm) { out.alarm = c.alarm; c.alarm = null; }
+    return out;
   } catch (e) {
     /* بیرون نشد. آخرین قیمتِ سالم، اگر خیلی کهنه نیست. */
+    /* خطای شکل، خطای شبکه نیست: شبکه خودش درست می‌شود، این یکی نه. */
+    const bell = e && e.shape ? alarm(e.message) : null;
     const old = Date.now() - CACHE.at;
-    if (CACHE.rows && old < STALE_MAX_MS)
-      return { ok: true, cached: true, stale: true, age: old, rows: CACHE.rows,
-               at: CACHE.at, note: 'آخرین قیمتِ گرفته‌شده' };
-    return { ok: false, error: 'قیمت‌ها از بازار گرفته نشد: ' + (e && e.message ? e.message : 'خطای شبکه') };
+    if (CACHE.rows && old < STALE_MAX_MS) {
+      const out = { ok: true, cached: true, stale: true, age: old, rows: CACHE.rows,
+                    at: CACHE.at, note: 'آخرین قیمتِ گرفته‌شده' };
+      if (bell) out.alarm = bell;
+      return out;
+    }
+    const out = { ok: false, error: 'قیمت‌ها از بازار گرفته نشد: ' + (e && e.message ? e.message : 'خطای شبکه') };
+    if (bell) out.alarm = bell;
+    return out;
   }
 }
 

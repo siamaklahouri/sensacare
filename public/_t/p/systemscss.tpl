@@ -99,3 +99,12 @@
     .sy-tsp{ flex:0 0 100%; height:0; }
   }
   @media print{ .sy-tabs .sy-tact{ display:none !important; } }
+
+  /* نسخهٔ پیش از تبدیل — یک خطِ آرام، نه هشدار. چیزی خراب نشده. */
+  .sy-old{
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+    font-size:11.5px; color:var(--ink-soft);
+    background:var(--paper); border:1px solid var(--card-border);
+    border-radius:10px; padding:8px 12px; margin-bottom:12px;
+  }
+  @media print{ .sy-old{ display:none !important; } }

@@ -57,3 +57,4 @@
     .rt-head .btn, #ratesGo{ display:none !important; }
     .rt-row{ break-inside:avoid; }
   }
+  .rt-nap{ color:var(--ink-faint); }
