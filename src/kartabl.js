@@ -727,11 +727,59 @@ export async function liftAssets(html, kind) {
   return html;
 }
 
+/* ---------- پاره‌های هر بخش ----------
+   کدِ یک بخش تا امروز برای همه فرستاده می‌شد، حتی برای کسی که آن
+   بخش را نداشت. باندل یک سال کش می‌شود، پس هزینه‌اش یک‌باره است —
+   ولی کاربری با دو بخش، کدِ بیست‌وچهار بخش را می‌گرفت.
+
+   این نقشه عمداً دستی و محافظه‌کارانه است. فقط پاره‌هایی این‌جا
+   آمده‌اند که:
+     — نامشان با نامِ بخش یکی است (هیچ حدسی در کار نیست)، و
+     — همهٔ صدا زدن‌هایشان از بیرون داخلِ try یا safe است.
+   هر پارهٔ مشترک — مثلِ ledger که هفت دفتر از آن می‌خوانند —
+   این‌جا نیست و برای همه می‌رود. نبودنِ یک پاره خطای زمانِ اجراست؛
+   ماندنش فقط چند کیلوبایت. انتخاب روشن است.
+
+   آزمونِ server/bundle.test.mjs چند ترکیب را باز می‌کند و می‌سنجد
+   که هیچ خطای جاوااسکریپتی در نیاید. */
+const VIEW_PARTS = {
+  zip:       ['zipper', 'zippercss', 'zipperjs'],
+  report:    ['report', 'reportjs'],
+  health:    ['health', 'healthcss'],
+  study:     ['study', 'studycss', 'studyview'],
+  systems:   ['systems', 'systemscss'],
+  veeam:     ['veeam', 'veeamcss', 'veeamjs'],
+  ping:      ['ping', 'pingcss'],
+  restore:   ['restore', 'restorecss'],
+  portcheck: ['portcheck', 'portcheckcss'],
+  snip:      ['snip', 'snipcss'],
+  runbook:   ['runbook', 'runbookcss'],
+  iban:      ['iban', 'ibancss', 'ibanjs'],
+  rates:     ['rates', 'ratescss', 'ratesview']
+};
+
+/* پاره‌هایی که برای این کارتابل لازم نیستند. */
+export function deadParts(off) {
+  const out = new Set();
+  for (const f of off || []) {
+    if (!String(f).startsWith('view:')) continue;
+    const parts = VIEW_PARTS[String(f).slice(5)];
+    if (parts) parts.forEach(x => out.add(x));
+  }
+  return out;
+}
+
 export async function renderPanelPage(env, req, panel) {
   /* پسوندِ .tpl عمدی است: با .html تنظیمِ auto-trailing-slash آدرس را
      ریدایرکت می‌کرد و خواندنش از داخلِ ورکر ۳۰۷ می‌گرفت. */
   const file = '/_t/' + (TEMPLATES[panel.kind] || 'fin') + '.tpl';
-  let html = TPL_CACHE.get(file);
+  /* کش به ترکیبِ بخش‌های بسته هم کلید می‌خورد: دو کارتابل با دو
+     ترکیبِ متفاوت، دو صفحهٔ متفاوت دارند. بی این، نسخهٔ یکی به
+     دیگری می‌رسید — و آن یکی بخشی را می‌دید که ندارد، یا بدتر،
+     نمی‌دید که دارد. */
+  const dead = deadParts(panel.off || []);
+  const key = file + (dead.size ? '|' + [...dead].sort().join(',') : '');
+  let html = TPL_CACHE.get(key);
   if (html === undefined) {
     let raw = PAGES.get(file);
     if (raw == null) {
@@ -739,10 +787,14 @@ export async function renderPanelPage(env, req, panel) {
       if (!res.ok) return null;
       raw = await res.text();
     }
+    /* پارهٔ بخشِ بسته اصلاً خوانده نمی‌شود. */
+    if (dead.size)
+      raw = raw.replace(/\{\{PART:([a-z0-9_-]{1,32})\}\}/g,
+                        (m, n) => (dead.has(n) ? '' : m));
     html = await withParts(env, req, raw);
     if (html === null) return null;
     html = await liftAssets(html, panel.kind || 'gen');
-    TPL_CACHE.set(file, html);
+    TPL_CACHE.set(key, html);
   }
   /* <!--IT-->…<!--/IT--> فقط برای کارتابلِ IT می‌ماند و <!--GEN-->…<!--/GEN-->
      فقط برای بقیه. تکه‌های جاوااسکریپتِ IT سرِ جایشان می‌مانند؛ همه‌شان
@@ -2670,7 +2722,14 @@ export async function handleKartabl(env, req, panel, p, m, body, helpers) {
      یک درخواست بیرون می‌رود — و آن هم کش می‌شود، پس تعدادِ کاربر
      فشارِ بیرونی را زیاد نمی‌کند. (توضیحِ کامل در src/rates.js) */
   if (p === '/rates' && m === 'GET') {
-    const r = await getRates(new URL(req.url).searchParams.get('force') === '1');
+    /* «تا کِی قیمتِ کهنه هنوز به درد می‌خورد» قضاوتِ کسی است که با آن
+       عدد کار می‌کند. پس از تنظیماتِ پنل می‌آید، نه از کد. */
+    let staleMs;
+    try {
+      const st = (await getSetting(env, 'sltechSite', {})) || {};
+      if (st.ratesStaleHours !== undefined) staleMs = Number(st.ratesStaleHours) * 3600000;
+    } catch (e) { }
+    const r = await getRates(new URL(req.url).searchParams.get('force') === '1', staleMs);
     /* فید مالِ ما نیست و روزی شکلش عوض می‌شود. تا امروز فقط بخش خطا
        می‌داد و کسی خبردار نمی‌شد جز وقتی کاربر بگوید. حالا همان زنگی
        که خطاهای سرور از آن می‌روند این را هم می‌برد — ساعتی یک بار،

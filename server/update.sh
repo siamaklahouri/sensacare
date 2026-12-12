@@ -17,6 +17,24 @@
 APP=${APP:-/opt/sltech/app}
 PORT=${PORT:-8787}
 
+# سه حالت:
+#   bash server/update.sh            به‌روزرسانیِ معمولی
+#   bash server/update.sh --try      نسخهٔ تازه را جدا بالا می‌آورد و
+#                                    می‌سنجد، بی‌آن‌که تولید را دست بزند
+#   bash server/update.sh --back     برگشت به آخرین نسخه‌ای که سالم بالا آمد
+MODE=""
+case "${1:-}" in
+  --try|--back) MODE="$1" ;;
+  "")           MODE="" ;;
+  *) echo "حالتِ ناشناخته: $1  (--try یا --back یا هیچ)"; exit 2 ;;
+esac
+
+# دفترِ نسخه‌های سالم. هر استقرار که تا آخر برود این‌جا ثبت می‌شود،
+# پس «--back» می‌داند به کجا برگردد — نه به کامیتِ قبلی، که ممکن است
+# خودش خراب بوده باشد، بلکه به آخرین نسخه‌ای که واقعاً جواب داد.
+GOOD="$APP/.deploy-good"
+PORT_TRY=${PORT_TRY:-8799}
+
 say()  { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 ok()   { printf '   \033[32mok\033[0m   %s\n' "$*"; }
 bad()  { printf '   \033[31mBAD\033[0m  %s\n' "$*"; }
@@ -24,6 +42,132 @@ die()  { printf '\n\033[31m%s\033[0m\n\n' "$*"; exit 1; }
 
 [ "$(id -u)" = 0 ] || die "با کاربرِ root اجرا کن."
 [ -d "$APP/.git" ] || die "برنامه در $APP نیست."
+
+# ==================== پیش‌آزمایش ====================
+# استقرار مستقیم روی تولید است و تنها چیزی که پیش از آن اجرا می‌شود
+# نگهبانِ قالب‌هاست. او «صفحه بالا نمی‌آید» را می‌گیرد، ولی رفتار را
+# نه — و روی دادهٔ واقعی چیزهایی پیدا می‌شود که روی دادهٔ آزمون نه.
+#
+# «--try» کدِ تازه را در یک پوشهٔ جدا، روی پورتی جدا، با یک «کپیِ»
+# دیتابیسِ واقعی بالا می‌آورد و می‌سنجد. تولید حتی لمس نمی‌شود:
+# نه سرویسش ری‌استارت می‌شود، نه دیتابیسش باز می‌شود برای نوشتن.
+if [ "$MODE" = "--try" ]; then
+  say "پیش‌آزمایش — تولید دست نمی‌خورد"
+  TRYDIR=${TRYDIR:-/tmp/sltech-try}
+  SRCDB=${DB_FILE:-/var/lib/sltech/sltech.db}
+  [ -f "$SRCDB" ] || die "دیتابیس پیدا نشد: $SRCDB  (با DB_FILE=... بدهید)"
+
+  rm -rf "$TRYDIR"; mkdir -p "$TRYDIR"
+  git -C "$APP" fetch --quiet origin || die "fetch نشد."
+  BR=$(git -C "$APP" rev-parse --abbrev-ref HEAD)
+  git clone --quiet --shared --branch "$BR" "$APP" "$TRYDIR/app" || die "کلونِ محلی نشد."
+  git -C "$TRYDIR/app" reset --quiet --hard "origin/$BR" || die "رفتن روی نسخهٔ تازه نشد."
+  echo "   نسخهٔ آزمایشی: $(git -C "$TRYDIR/app" log --oneline -1)"
+
+  # کپیِ امنِ دیتابیسِ زنده. «.backup» قفل را رعایت می‌کند؛ cp ساده
+  # وسطِ یک نوشتن، فایلِ نیمه‌کاره می‌دهد.
+  if command -v sqlite3 >/dev/null 2>&1; then
+    sqlite3 "$SRCDB" ".backup '$TRYDIR/t.db'" || die "کپیِ دیتابیس نشد."
+  else
+    cp "$SRCDB" "$TRYDIR/t.db" || die "کپیِ دیتابیس نشد."
+  fi
+  ok "کپیِ دیتابیس ($(du -h "$TRYDIR/t.db" | cut -f1))"
+
+  (cd "$TRYDIR/app" && npm install --omit=dev --no-audit --no-fund) >/dev/null 2>&1 \
+    || die "npm install در نسخهٔ آزمایشی نشد."
+
+  if (cd "$TRYDIR/app" && node server/tplcheck.mjs); then ok "قالب‌ها سالم‌اند"
+  else die "قالب‌ها خراب‌اند — همین‌جا بایست، تولید دست‌نخورده است."; fi
+
+  (cd "$TRYDIR/app" && node server/migrate.js) >/dev/null 2>&1 \
+    && ok "مهاجرت‌ها روی کپی اجرا شدند" \
+    || bad "مهاجرت‌ها روی کپی نگرفتند — پیش از استقرار نگاهش کن"
+
+  cat > "$TRYDIR/env" <<EOT
+PORT=$PORT_TRY
+BIND=127.0.0.1
+DB_FILE=$TRYDIR/t.db
+PANEL_HOST=sltech.ir
+SHOP_HOST=sensacare.ir
+PUSH_OFF=1
+EOT
+  # هر سه ورودی/خروجی بسته می‌شود، نه فقط دوتا. وگرنه سرورِ آزمایشی
+  # لولهٔ خروجیِ همین اسکریپت را باز نگه می‌دارد و اگر کسی خروجی را
+  # «| tail» کند، انگار اسکریپت هنگ کرده — در حالی که تمام شده.
+  (set -a; . "$TRYDIR/env"; set +a; cd "$TRYDIR/app" \
+     && nohup node server/index.js > "$TRYDIR/log" 2>&1 < /dev/null &) >/dev/null 2>&1
+  UP=""
+  for i in $(seq 1 30); do
+    c=$(curl -s -o /dev/null -m 2 -w '%{http_code}' -H 'Host: sltech.ir' "http://127.0.0.1:$PORT_TRY/" 2>/dev/null)
+    [ "$c" = 200 ] && { UP=1; break; }; sleep 1
+  done
+  if [ -z "$UP" ]; then tail -30 "$TRYDIR/log"; die "نسخهٔ آزمایشی بالا نیامد. تولید دست‌نخورده است."; fi
+  ok "نسخهٔ آزمایشی روی پورتِ $PORT_TRY بالاست، با کپیِ دادهٔ واقعی"
+
+  # چند صفحهٔ اصلی، با دادهٔ واقعی. خطای ۵۰۰ این‌جا یعنی همان خطا
+  # روی تولید هم می‌افتاد.
+  fail=0
+  for path in / /login; do
+    c=$(curl -s -o /dev/null -m 10 -w '%{http_code}' -H 'Host: sltech.ir' "http://127.0.0.1:$PORT_TRY$path")
+    if [ "$c" = 200 ]; then ok "$path → $c"; else bad "$path → $c"; fail=1; fi
+  done
+  # نامِ کارتابل‌ها از خودِ دیتابیس. sqlite3 ممکن است روی سرور نباشد،
+  # ولی نود هست — وگرنه این برنامه اصلاً اجرا نمی‌شد.
+  SLUGS=$(node -e "
+const {DatabaseSync}=require('node:sqlite');
+try{ const d=new DatabaseSync(process.argv[1]);
+  process.stdout.write(d.prepare('SELECT slug FROM planners LIMIT 8').all().map(r=>r.slug).join(' ')); }
+catch(e){}
+" "$TRYDIR/t.db" 2>/dev/null)
+  for slug in $SLUGS; do
+    c=$(curl -s -o /dev/null -m 10 -w '%{http_code}' -H 'Host: sltech.ir' "http://127.0.0.1:$PORT_TRY/$slug/")
+    if [ "$c" = 200 ]; then ok "/$slug/ → $c"; else bad "/$slug/ → $c"; fail=1; fi
+  done
+
+  pkill -f "$TRYDIR/app/server/index.js" 2>/dev/null
+  echo
+  if [ "$fail" = 0 ]; then
+    printf '\033[32mنسخهٔ تازه با دادهٔ واقعیِ شما سالم بالا می‌آید.\033[0m\n'
+    printf 'برای استقرار: bash %s/server/update.sh\n\n' "$APP"
+  else
+    printf '\033[31mنسخهٔ تازه روی دادهٔ واقعی مشکل دارد — مستقرش نکن.\033[0m\n'
+    printf 'لاگ: %s/log\n\n' "$TRYDIR"
+  fi
+  exit $fail
+fi
+
+# ==================== برگشت ====================
+# نگهبانِ قالب‌ها جلوی «صفحه اصلاً بالا نمی‌آید» را می‌گیرد. چیزی که
+# نمی‌گیرد رگرسیونِ رفتاری است: کدی که از همهٔ آزمون‌ها رد می‌شود و
+# بعد روی دادهٔ واقعی خودش را نشان می‌دهد — معمولاً هم شبانه.
+#
+# تا امروز راهِ برگشت فقط یک جملهٔ راهنما بود در پیامِ خطا. حالا یک
+# دستور است. و به کامیتِ قبلی برنمی‌گردد — به آخرین نسخه‌ای که
+# واقعاً تا آخر بالا آمد؛ ممکن است کامیتِ قبلی خودش خراب بوده باشد.
+if [ "$MODE" = "--back" ]; then
+  say "برگشت"
+  [ -s "$GOOD" ] || die "دفترِ نسخه‌های سالم خالی است. دستی: git -C $APP log --oneline"
+  NOW=$(git -C "$APP" rev-parse --short HEAD)
+  # آخرین خطی که با نسخهٔ فعلی یکی نیست
+  TARGET=$(grep -vE "^$NOW( |$)" "$GOOD" | tail -1 | awk '{print $1}')
+  [ -n "$TARGET" ] || die "نسخهٔ سالمِ دیگری ثبت نشده. دستی: git -C $APP log --oneline"
+  echo "   از $NOW به $TARGET"
+  git -C "$APP" log --oneline -1 "$TARGET" | sed 's/^/        /'
+  git -C "$APP" checkout -q "$TARGET" || die "checkout نشد."
+  (cd "$APP" && npm install --omit=dev --no-audit --no-fund) >/dev/null 2>&1
+  if [ -z "${SKIP_SVC:-}" ]; then
+    systemctl restart sltech || die "سرویس راه نیفتاد."
+    for i in $(seq 1 30); do
+      c=$(curl -s -o /dev/null -m 2 -w '%{http_code}' -H 'Host: sltech.ir' "http://127.0.0.1:$PORT/" 2>/dev/null)
+      [ "$c" = 200 ] && break; sleep 1
+    done
+    [ "$c" = 200 ] || { journalctl -u sltech -n 25 --no-pager; die "برگشت هم بالا نیامد."; }
+  fi
+  ok "برگشت به $TARGET و سرویس بالاست"
+  printf '\nشاخه حالا جداست (detached). برای ادامهٔ کار:\n'
+  printf '  git -C %s checkout %s\n\n' "$APP" "$(git -C "$APP" rev-parse --abbrev-ref '@{-1}' 2>/dev/null || echo main)"
+  exit 0
+fi
 
 say "۱ · کدِ تازه"
 # اگر خودِ این اسکریپت را pull عوض کرده باشد، دورِ دوم با نسخهٔ تازه
@@ -106,7 +250,7 @@ if (cd "$APP" && node server/tplcheck.mjs); then
   ok "هر چهار صفحه سالم سرِهم می‌شوند"
 else
   bad "قالب‌ها خراب‌اند — سرویس دست‌نخورده روی نسخهٔ قبلی ماند."
-  die "با «git -C $APP checkout $BEFORE» برگرد، یا کد را درست کن و دوباره بزن."
+  die "برای برگشت: bash $APP/server/update.sh --back"
 fi
 
 say "۵ · سرویس"
@@ -149,6 +293,12 @@ if [ -z "$SKIP_SVC" ] && systemctl list-unit-files 2>/dev/null | grep -q '^sensa
   if [ "$(systemctl is-active sensa)" = active ]; then ok "فروشگاه هم بالاست"
   else bad "فروشگاه بالا نیامد"; journalctl -u sensa -n 20 --no-pager; fi
 fi
+
+# تا این‌جا که رسیده، یعنی قالب‌ها سالم بودند، سرویس بالا آمد و
+# صفحه ۲۰۰ داد. همین می‌شود نسخه‌ای که «--back» به آن برمی‌گردد.
+printf '%s  %s\n' "$(git -C "$APP" rev-parse --short HEAD)" "$(date '+%Y-%m-%d %H:%M')" >> "$GOOD"
+# بیست خطِ آخر بس است؛ دفتری که بی‌انتها رشد کند خودش دردسر است.
+tail -20 "$GOOD" > "$GOOD.tmp" && mv "$GOOD.tmp" "$GOOD"
 
 say "تمام. نسخهٔ روی سرور: $(git -C "$APP" log --oneline -1)"
 printf '\nدر مرورگر یک بار Ctrl+Shift+R بزن تا نسخهٔ کَش‌شده کنار برود.\n\n'

@@ -267,6 +267,8 @@ const publicSite = st => ({
      و سایت همان را نشان می‌دهد تا کسی سرِ قیمت غافلگیر نشود. */
   extraPrice: Number(st.extraPrice || 0),
   customPrice: Number(st.customPrice || 0),
+  /* پیش‌فرض دوازده ساعت — ولی عددش دستِ ادمین است، نه دستِ ما. */
+  ratesStaleHours: st.ratesStaleHours === undefined ? 12 : Number(st.ratesStaleHours),
   viewPrices: (st.viewPrices && typeof st.viewPrices === 'object') ? st.viewPrices : {},
   /* نامِ بخش‌ها و رایگان‌ها از همان جایی می‌آیند که صفحهٔ خرید
      می‌خواند — تا پنل و سایت یک فهرست داشته باشند. */
@@ -313,6 +315,19 @@ function cleanSite(body, cur) {
     const card = txt(body.card, 30).replace(/[^0-9]/g, '');
     if (card && card.length !== 16) return { error: 'شمارهٔ کارت باید ۱۶ رقم باشد.' };
     site.card = card;
+  }
+
+  /* ---------- پنجرهٔ قیمتِ کهنه ----------
+     وقتی فیدِ بازار می‌افتد، بخش به‌جای خالی شدن آخرین قیمتِ سالم را
+     نشان می‌دهد، با سنش. ولی «تا کِی هنوز به درد می‌خورد» قضاوتِ
+     کسی است که با آن عدد کار می‌کند، نه قضاوتِ برنامه: برای یکی سه
+     ساعت زیاد است، برای دیگری دوازده ساعت هم بهتر از هیچ.
+     صفر یعنی «اصلاً قیمتِ کهنه نشان نده». */
+  if (body.ratesStaleHours !== undefined) {
+    const h = Number(body.ratesStaleHours);
+    if (!Number.isFinite(h) || h < 0 || h > 48)
+      return { error: 'پنجرهٔ قیمتِ کهنه باید عددی بین ۰ تا ۴۸ ساعت باشد.' };
+    site.ratesStaleHours = Math.round(h * 10) / 10;
   }
 
   /* قیمتِ بخشِ اضافه و بخشِ سفارشی‌شده. یک بار این‌جا نوشته می‌شود و

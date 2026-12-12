@@ -50,7 +50,7 @@ const TIMEOUT_MS = 8000;
 
    بیشتر از دوازده ساعت دیگر نه — قیمتِ دیروز را امروز نشان دادن،
    حتی با برچسب، گمراه‌کننده است. */
-const STALE_MAX_MS = 12 * 60 * 60 * 1000;
+const STALE_DEFAULT_MS = 12 * 60 * 60 * 1000;
 
 /* و خودِ فید هم ردیفِ مرده دارد: «zinc» در همین فید تاریخش ۲۰۲۱ است و
    همان عددِ چهار سال پیش را می‌دهد، بی‌آنکه چیزی بگوید. پس ردیفی که
@@ -180,7 +180,9 @@ async function pull() {
 
 /* یک درخواستِ بیرونی در هر لحظه. اگر ده نفر هم‌زمان بزنند، همه
    منتظرِ همان یکی می‌مانند و ده‌تا نمی‌شود. */
-export async function getRates(force) {
+export async function getRates(force, staleMs) {
+  /* پنجره از تنظیماتِ پنل می‌آید؛ نبودنش یعنی همان پیش‌فرض. */
+  const STALE_MAX_MS = Number.isFinite(staleMs) && staleMs >= 0 ? staleMs : STALE_DEFAULT_MS;
   const age = Date.now() - CACHE.at;
   if (CACHE.rows && !force && age < TTL_MS)
     return { ok: true, cached: true, age, rows: CACHE.rows, at: CACHE.at };

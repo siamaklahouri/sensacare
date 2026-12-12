@@ -1280,7 +1280,12 @@ svg.st-ic{ width:15px; height:15px; flex:0 0 auto; vertical-align:-2px; }
           <input type="number" id="stExtraPrice" dir="ltr" min="0" placeholder="۲۵۰۰۰۰"></label>
         <label>سفارشی‌سازیِ یک بخش
           <input type="number" id="stCustomPrice" dir="ltr" min="0" placeholder="۴۰۰۰۰۰"></label>
+        <label>قیمتِ کهنه تا چند ساعت؟
+          <input type="number" id="stRatesStale" dir="ltr" min="0" max="48" step="0.5" placeholder="۱۲"></label>
       </div>
+      <p class="sub" style="margin-top:10px;">وقتی فیدِ بازار می‌افتد، بخشِ «قیمت بازار»
+        به‌جای خالی شدن آخرین قیمتِ سالم را با سنش نشان می‌دهد («قیمتِ ۳ ساعت پیش»).
+        این‌جا می‌گویید تا کِی این کار را بکند. <b>۰</b> یعنی اصلاً قیمتِ کهنه نشان نده.</p>
       <p class="sub" style="margin-top:14px;">اگر بخشی قیمتِ جدا دارد، این‌جا بنویسید.
         خالی یعنی همان قیمتِ پیش‌فرضِ بالا. بخش‌هایی که «در قیمت» هستند رایگان‌اند و
         عددی نمی‌گیرند.</p>
@@ -4516,6 +4521,8 @@ function paintSite(d){
   v("stTgChat", SITE.tgChat);     v("stBaleChat", SITE.baleChat);
   renderPlans(SITE.plans);
   document.getElementById("stExtraPrice").value = SITE.extraPrice || "";
+  document.getElementById("stRatesStale").value =
+    SITE.ratesStaleHours === undefined ? "" : SITE.ratesStaleHours;
   document.getElementById("stCustomPrice").value = SITE.customPrice || "";
   renderViewPrices();
   paintBots(d.bots, d.botsLive);
@@ -4707,6 +4714,7 @@ async function setupSite(){
       oldToken: g("stOldToken"),
       plans: readPlans(),
       extraPrice: Number(g("stExtraPrice") || 0),
+      ratesStaleHours: g("stRatesStale") === "" ? 12 : Number(g("stRatesStale")),
       customPrice: Number(g("stCustomPrice") || 0),
       viewPrices: readViewPrices()
     })});

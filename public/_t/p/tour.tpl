@@ -170,3 +170,15 @@
 
   window.TOUR = { init: init, start: start, done: done, fresh: fresh };
 })();
+
+/* دکمهٔ «گشت را دوباره نشانم بده» تا امروز onclick درون‌خطی داشت و
+   CSP اجرایش را بلاک می‌کرد: دکمه بود، زده می‌شد، و هیچ اتفاقی
+   نمی‌افتاد — بی‌هیچ پیامی، چون خطا در کنسول می‌ماند. هیچ آزمونی هم
+   نمی‌گرفتش تا این‌که آزمونِ ترکیب‌ها کنسول را خواند.
+   شنوندهٔ واگذارشده همان کار را می‌کند و از CSP رد می‌شود. */
+document.addEventListener("click", function (e) {
+  var b = e.target && e.target.closest && e.target.closest("[data-tour-go]");
+  if (!b) return;
+  e.preventDefault();
+  try { TOUR.start(true); } catch (x) { }
+});

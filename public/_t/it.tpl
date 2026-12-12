@@ -1624,7 +1624,7 @@ window.KARTABL_IDB      = "{{IDB}}";
            پاک کردنِ چیزی بگردد. -->
       <div class="set-row" style="margin:0 0 14px;">
         <button type="button" class="btn btn-ghost btn-sm"
-                onclick="try{TOUR.start(true)}catch(e){}">↻ گشتِ کوتاهِ کارتابل را دوباره نشانم بده</button>
+                data-tour-go="1">↻ گشتِ کوتاهِ کارتابل را دوباره نشانم بده</button>
       </div>
       <div class="panel">
         <div class="guide-item">
