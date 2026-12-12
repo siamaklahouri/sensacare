@@ -152,6 +152,8 @@ src/templates.js: error TS2307: Cannot find module '../public/_t/p/subnetcss.tpl
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/systems.tpl' or its corresponding type declarations.
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/systemscss.tpl' or its corresponding type declarations.
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/tablecss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/tblxlsx.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/tblxlsxcss.tpl' or its corresponding type declarations.
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/theme.tpl' or its corresponding type declarations.
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/themecss.tpl' or its corresponding type declarations.
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/tidycss.tpl' or its corresponding type declarations.

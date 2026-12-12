@@ -165,6 +165,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 {{PART:zippercss}}
 {{PART:ibancss}}
 {{PART:ratescss}}
+{{PART:tblxlsxcss}}
 {{PART:ledgercss}}
 {{PART:studycss}}
 {{PART:timepickcss}}
@@ -4576,6 +4577,7 @@ window.SEARCH_MAP = [
 {{PART:ping}}
 {{PART:ibanjs}}
 {{PART:rates}}
+{{PART:tblxlsx}}
 {{PART:zipperjs}}
 {{PART:ledger}}
 {{PART:ledgers}}

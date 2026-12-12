@@ -70,6 +70,8 @@ import p_plural from '../public/_t/p/plural.tpl';
 import p_iban from '../public/_t/p/iban.tpl';
 import p_firstrun from '../public/_t/p/firstrun.tpl';
 import p_firstruncss from '../public/_t/p/firstruncss.tpl';
+import p_tblxlsx from '../public/_t/p/tblxlsx.tpl';
+import p_tblxlsxcss from '../public/_t/p/tblxlsxcss.tpl';
 import p_rates from '../public/_t/p/rates.tpl';
 import p_ratescss from '../public/_t/p/ratescss.tpl';
 import p_ratesview from '../public/_t/p/ratesview.tpl';
@@ -237,6 +239,8 @@ export const PARTS = new Map([
   ['iban', p_iban],
   ['firstrun', p_firstrun],
   ['firstruncss', p_firstruncss],
+  ['tblxlsx', p_tblxlsx],
+  ['tblxlsxcss', p_tblxlsxcss],
   ['rates', p_rates],
   ['ratescss', p_ratescss],
   ['ratesview', p_ratesview],

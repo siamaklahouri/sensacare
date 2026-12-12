@@ -758,12 +758,21 @@ const VIEW_PARTS = {
   rates:     ['rates', 'ratescss', 'ratesview']
 };
 
+/* همین برای دسترسی‌ها (نه بخش‌ها): کاربری که دسترسیِ خروجیِ اکسل
+   را ندارد، کدِ خروجی‌گرفتن را هم دانلود نمی‌کند. فقط پاره‌هایی
+   اینجا می‌آیند که تنها کارشان همان دسترسی است. */
+const FEAT_PARTS = {
+  export: ['tblxlsx', 'tblxlsxcss']
+};
+
 /* پاره‌هایی که برای این کارتابل لازم نیستند. */
 export function deadParts(off) {
   const out = new Set();
   for (const f of off || []) {
-    if (!String(f).startsWith('view:')) continue;
-    const parts = VIEW_PARTS[String(f).slice(5)];
+    const name = String(f);
+    const parts = name.startsWith('view:')
+      ? VIEW_PARTS[name.slice(5)]
+      : FEAT_PARTS[name];
     if (parts) parts.forEach(x => out.add(x));
   }
   return out;
