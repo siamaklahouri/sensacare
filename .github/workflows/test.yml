@@ -37,6 +37,14 @@ jobs:
 
       # فقط کرومیوم: بقیهٔ مرورگرها در این مجموعه به‌کار نمی‌آیند و
       # هر کدام چند صد مگابایت‌اند.
+      # دو بررسیِ سبک، پیش از کرومیوم: هر دو چند ثانیه‌اند و اگر
+      # بیفتند، ده دقیقه انتظار برای مجموعهٔ مرورگری هدر نمی‌رود.
+      - name: قالب‌ها
+        run: node server/tplcheck.mjs
+
+      - name: بررسیِ نوعی
+        run: bash server/typecheck.sh
+
       - name: نصب کرومیوم
         run: npx playwright install --with-deps chromium
 

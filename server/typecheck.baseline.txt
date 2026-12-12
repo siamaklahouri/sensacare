@@ -1,0 +1,179 @@
+src/index.js: error TS2362: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
+src/index.js: error TS2769: No overload matches this call.
+src/kartabl.js: error TS2339: Property 'test' does not exist on type 'string | RegExp'.
+src/kartabl.js: error TS2345: Argument of type '{ [x: string]: any; force: boolean; }' is not assignable to parameter of type '{ state: any; db: any; baseRev: any; force: any; }'.
+src/kartabl.js: error TS2345: Argument of type '{ state: any; db: any; baseRev: number; }' is not assignable to parameter of type '{ state: any; db: any; baseRev: any; force: any; }'.
+src/kartabl.js: error TS2345: Argument of type '{ state: any; force: boolean; }' is not assignable to parameter of type '{ state: any; db: any; baseRev: any; force: any; }'.
+src/kartabl.js: error TS2769: No overload matches this call.
+src/multipart.js: error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/ping.js: error TS2307: Cannot find module 'node:child_process' or its corresponding type declarations.
+src/ping.js: error TS2307: Cannot find module 'node:dns' or its corresponding type declarations.
+src/ping.js: error TS2307: Cannot find module 'node:net' or its corresponding type declarations.
+src/ping.js: error TS2339: Property '_stop' does not exist on type 'UnderlyingDefaultSource<any>'.
+src/ping.js: error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/ping.js: error TS2769: No overload matches this call.
+src/rates.js: error TS2339: Property 'shape' does not exist on type 'Error'.
+src/shared.js: error TS2339: Property 'custom' does not exist on type '{ id: string; label: string; icon: string; cols: ({ k: string; t: string; kind: string; w: number; ltr?: undefined; opts?: undefined; } | { k: string; t: string; kind: string; w: number; ltr: boolean; opts?: undefined; } | { ...; } | { ...; })[]; custom?: undefined; } | { ...; } | { ...; } | { ...; } | { ...; }'.
+src/shared.js: error TS2339: Property 'has' does not exist on type 'string | Set<any>'.
+src/slnews.js: error TS2345: Argument of type '{ '@context': string; '@type': string; itemListElement: any; }' is not assignable to parameter of type '{ '@context': string; '@type': string; '@id': string; name: string; description: string; url: string; inLanguage: string; publisher: { '@type': string; name: string; url: string; }; }'.
+src/slnews.js: error TS2345: Argument of type '{ '@context': string; '@type': string; itemListOrder: string; numberOfItems: any; itemListElement: any; }' is not assignable to parameter of type '{ '@context': string; '@type': string; '@id': string; name: string; description: string; url: string; inLanguage: string; publisher: { '@type': string; name: string; url: string; }; }'.
+src/squeeze.js: error TS2307: Cannot find module 'node:child_process' or its corresponding type declarations.
+src/squeeze.js: error TS2307: Cannot find module 'node:fs' or its corresponding type declarations.
+src/squeeze.js: error TS2307: Cannot find module 'node:fs/promises' or its corresponding type declarations.
+src/squeeze.js: error TS2307: Cannot find module 'node:os' or its corresponding type declarations.
+src/squeeze.js: error TS2307: Cannot find module 'node:path' or its corresponding type declarations.
+src/squeeze.js: error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/squeeze.js: error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/templates.js: error TS2307: Cannot find module '../public/_t/admin.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/fin.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/home.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/it.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/a11y.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/aiassist.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/attach.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/attachcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/bell.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/bellcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/bkdata.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/bkfile.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/bulkadd.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/bulkaddcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/cal.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/calcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/calevt.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/calevtcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/cellpop.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/cellpopcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/chartboxcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/chartcfg.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/chartcfgcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/chartlib.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/charttone.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/cloudpush.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/cloudsync.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/colorcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/convert.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/convertcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/datepick.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/datepickcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/datetools.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/daycal.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/daycalcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/dayexport.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/dayjump.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/daypick.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/daypickcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/delbtncss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/dellock.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/demo.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/democss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/fadigits.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/fasearch.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/find.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/findcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/firstrun.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/firstruncss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/gatecss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/gatejs.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/health.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/healthcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/iban.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/ibancss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/ibanjs.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/idb.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/jalali.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/jalalicore.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/jalalicore2.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/ktheme.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/kthemecss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/ledger.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/ledgercss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/ledgers.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/ledgerviews.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/mergemonths.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/mobilecss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/monthpop.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/monthpopjs.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/multifilter.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/multifiltercss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/navcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/navgrp.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/navgrpcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/navicons.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/navmobile.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/navmore.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/news.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/newscss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/noautofill.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/notes.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/notescss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/overdue.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/overduecss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/pace.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/pacecss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/ping.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/pingcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/plural.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/polishcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/portcheck.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/portcheckcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/printany.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/printanycss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/pwa.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/pwacss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/rates.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/ratescss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/ratesview.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/remind.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/report.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/reportjs.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/restore.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/restorecss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/rowdrag.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/rowdragcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/rownote.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/rownotecss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/rowsheet.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/rowsheetcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/runbook.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/runbookcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/scrollhint.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/scrollhintcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/selchip.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/selchipcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/settings.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/snip.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/snipcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/study.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/studycss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/studyview.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/subnet.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/subnetcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/systems.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/systemscss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/tablecss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/theme.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/themecss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/tidycss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/timepick.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/timepickcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/tour.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/tourcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/tsort.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/tsortcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/undo.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/undocss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/untilwarn.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/updown.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/updowncss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/vault.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/vaultcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/veeam.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/veeamcss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/veeamjs.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/xlsxmap.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/zipper.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/zippercss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/zipperjs.tpl' or its corresponding type declarations.
+src/zipio.js: error TS2307: Cannot find module 'node:zlib' or its corresponding type declarations.
+src/zipio.js: error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.

@@ -124,6 +124,12 @@ var RATES = (function () {
       el.innerHTML = '<span class="rt-nap">خوابید — برای ادامه، صفحه را تکان بدهید</span>';
       return;
     }
+    /* قیمتِ کهنه باید سنش را داد بزند، نه این‌که در گوشه پچ‌پچ کند.
+       عددی که کهنه است و به‌نظر تازه می‌آید، از نبودنش بدتر است. */
+    if (note) {
+      el.innerHTML = '<span class="rt-old">' + esc(note) + '</span>';
+      return;
+    }
     var d = new Date(lastAt);
     var hh = String(d.getHours()).padStart(2, "0");
     var mm = String(d.getMinutes()).padStart(2, "0");

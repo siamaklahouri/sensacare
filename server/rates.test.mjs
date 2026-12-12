@@ -212,6 +212,33 @@ console.log('===== شکلِ فید =====');
   globalThis.fetch = real;
 }
 
+/* ---------- قیمتِ کهنه، با سنش ----------
+   یک منبع داریم. مسئله این نیست که یکی است، این است که وقتی
+   می‌افتد بخش تاریک شود. قیمتِ سه ساعت پیشِ طلا — وقتی گفته شود سه
+   ساعت پیش است — هنوز به کار می‌آید؛ صفحهٔ خالی نه. */
+console.log('===== وقتی بازار نیست =====');
+{
+  const { getRates } = await import('./../src/rates.js');
+  const real = globalThis.fetch;
+  /* اول یک قیمتِ سالم در کش بگذار. */
+  globalThis.fetch = real;
+  const good = await getRates(true);
+  if (!good.ok) {
+    console.log('   --   بازار در دسترس نبود، این بخش رد شد');
+  } else {
+    globalThis.fetch = async () => { throw new Error('شبکه نیست'); };
+    const down = await getRates(true);
+    t(down.ok === true && down.stale === true,
+      'با افتادنِ بازار، آخرین قیمتِ سالم می‌آید، نه صفحهٔ خالی',
+      down.ok ? 'آمد' : down.error);
+    t(Array.isArray(down.rows) && down.rows.length === good.rows.length,
+      'و همهٔ ردیف‌ها، نه نصفه', (down.rows || []).length + ' ردیف');
+    t(/همین حالا|دقیقه پیش|ساعت پیش/.test(down.note || ''),
+      'و سنش را صریح می‌گوید', down.note);
+    globalThis.fetch = real;
+  }
+}
+
 /* ---------- ادمین باید بتواند این بخش را ببندد ---------- */
 console.log('===== باز و بستنِ بخش =====');
 {

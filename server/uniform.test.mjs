@@ -7,6 +7,7 @@
    مالی بود. همان کارت ۴۵ پیکسل بلندتر از بقیه می‌شد.
    سرورِ محلی را مثل server/vshare.setup.md بالا بیاورید. */
 import { launch, calm } from './pw.mjs';
+import { openNavGroups } from './where.mjs';
 
 const BASE = process.env.VS_BASE || 'http://127.0.0.1:8911';
 const WHO = [
@@ -47,6 +48,12 @@ for (const w of WHO) {
   }, w);
   await p.goto(BASE + w.page, { waitUntil: 'networkidle' });
   await calm(p);
+  /* گروه‌های نوار پیش‌فرض بسته‌اند. تا دیروز این آزمون روی حالتی
+     حساب می‌کرد که آزمون‌های قبلی گذاشته بودند — یعنی تنها اجرا
+     کردنش «۵ بخش» می‌داد و بی‌دلیل می‌افتاد. آزمونی که فقط در جایِ
+     خودش در صف کار کند، به ترتیب وابسته است، نه به کد. */
+  await openNavGroups(p);
+  await p.waitForTimeout(300);
 
   const views = await p.evaluate(() => [].slice.call(document.querySelectorAll('.nav-list .navbtn'))
     .filter(x => x.offsetParent !== null).map(x => x.getAttribute('data-view')).filter(Boolean));

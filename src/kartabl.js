@@ -756,6 +756,8 @@ export async function renderPanelPage(env, req, panel) {
   html = html.replaceAll('{{JOBSEED}}', jobSeed(panel.job));
   html = html.replaceAll('{{VAULTSECS}}', vaultSeed(panel.vault));
   html = html.replaceAll('{{FEATOFF}}', JSON.stringify(panel.off || []).replace(/</g, '\\u003c'));
+  /* و قابِ بسته‌ها اصلاً فرستاده نشود (بالا، کنارِ stripClosed). */
+  html = stripClosed(html, panel.off || []);
   html = html.replaceAll('{{UNTIL}}', String(Number(panel.until) || 0));
   html = html.replaceAll('{{DEMO}}', isDemo(panel) ? '1' : '0');
   /* نامِ خودِ کارتابل، برای ستونِ «آخرین تغییر» در بخش‌های مشترک:
@@ -767,6 +769,67 @@ export async function renderPanelPage(env, req, panel) {
                         ['FILEXLSX', t.filexlsx]])
     html = html.replaceAll('{{' + k + '}}', esc(v));
   return html;
+}
+
+/* ---------- برداشتنِ بخش‌های بسته، پیش از فرستادن ----------
+   تیکِ ادمین تا امروز فقط در مرورگر کار می‌کرد: صفحه کاملِ کامل
+   می‌رفت و آن‌جا hideClosedFeatures() قابِ بسته‌ها را پاک می‌کرد.
+   یعنی کارتابلی با پنج بخشِ فعال همان دو مگابایتی را می‌گرفت که
+   کارتابلِ بیست‌وپنج‌بخشی — و بودجهٔ وزن فقط بالا می‌رفت، چون هر
+   بخشِ تازه برای همه فرستاده می‌شد، حتی برای کسی که نداشتش.
+
+   این‌جا همان کار سمتِ سرور انجام می‌شود. محتاطانه:
+
+   — فقط عنصری برداشته می‌شود که تگِ بازش خودش data-feat دارد و آن
+     نام در فهرستِ بسته‌هاست. هیچ حدسی در کار نیست.
+   — تگِ هم‌نام شمرده می‌شود، پس <div> تودرتو درست بسته می‌شود و
+     برداشتن از وسطِ یک عنصرِ دیگر در نمی‌آید.
+   — تگِ خودبسته و عنصرِ بی‌جفت رد می‌شود.
+   — اگر جفتِ بسته پیدا نشد، هیچ‌چیز برداشته نمی‌شود: صفحهٔ سنگین
+     بهتر از صفحهٔ نصفه است.
+
+   hideClosedFeatures() هم سرِ جایش می‌ماند. آن یکی بسته‌هایی را هم
+   می‌گیرد که قابِ جدا ندارند (دکمه‌ای وسطِ یک نوار)، و اگر روزی این
+   تابع چیزی را جا بگذارد، صفحه باز هم درست است. */
+const VOID_TAGS = new Set(['input', 'img', 'br', 'hr', 'meta', 'link', 'source', 'use', 'path']);
+
+function stripClosed(html, off) {
+  const want = new Set((off || []).filter(Boolean));
+  if (!want.size) return html;
+
+  let out = html, guard = 0;
+  /* هر دور یک عنصر؛ تا وقتی چیزی برای برداشتن هست. */
+  while (guard++ < 400) {
+    const m = /<([a-zA-Z][\w-]*)\b[^>]*\sdata-feat="([^"]+)"[^>]*>/.exec(out);
+    if (!m) break;
+    const [open, tag, feat] = m;
+    const at = m.index;
+    if (!want.has(feat)) {
+      /* این یکی باز است — از رویش رد شو و بقیه را بگرد. */
+      const rest = stripClosed(out.slice(at + open.length), off);
+      return out.slice(0, at + open.length) + rest;
+    }
+    const low = tag.toLowerCase();
+    if (VOID_TAGS.has(low) || open.endsWith('/>')) {
+      out = out.slice(0, at) + out.slice(at + open.length);
+      continue;
+    }
+    /* جفتِ بسته، با شمردنِ تگِ هم‌نام. */
+    const re = new RegExp('<' + low + '\\b[^>]*>|</' + low + '\\s*>', 'gi');
+    re.lastIndex = at + open.length;
+    let depth = 1, end = -1, x;
+    while ((x = re.exec(out))) {
+      if (x[0][1] === '/') { depth--; if (!depth) { end = x.index + x[0].length; break; } }
+      else if (!x[0].endsWith('/>')) depth++;
+    }
+    if (end < 0) {
+      /* جفتش پیدا نشد: دست نزن و برو سراغِ بعدی. */
+      const rest = stripClosed(out.slice(at + open.length), off);
+      return out.slice(0, at + open.length) + rest;
+    }
+    out = out.slice(0, at) + out.slice(end);
+  }
+  return out;
 }
 
 const enc = new TextEncoder();

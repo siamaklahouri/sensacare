@@ -31,15 +31,19 @@ fail=0
 # دو دقیقه. سبز بودنش «همه‌چیز درست است» نیست؛ «چیزی به‌کل نشکسته»
 # است — و همین، بیست‌وپنج دقیقه زودتر.
 #
-# فهرستش باید فقط آزمون‌هایی باشد که به ترتیب وابسته نیستند. چند
-# آزمونِ این مجموعه روی کارتابلی حساب می‌کنند که آزمونِ قبلی ساخته —
-# «uniform» یکی از همان‌هاست و در زیرمجموعه می‌افتد، بی‌آن‌که چیزی
-# خراب باشد. آزمونی که در ردهٔ سریع بی‌دلیل قرمز شود، همان ردهٔ سریع
-# را بی‌اعتبار می‌کند.
+# و یک کارِ دوم هم می‌کند که اولش منظور نبود: چون زیرمجموعه‌ای از
+# مجموعه را روی دیتابیسِ تازه اجرا می‌کند، هر آزمونی که به حالتِ
+# به‌جامانده از آزمونِ قبلی تکیه کرده باشد همین‌جا لو می‌رود.
+# «uniform» همین‌طور پیدا شد: انتظار داشت گروه‌های نوار باز باشند،
+# در حالی که خودش بازشان نمی‌کرد. حالا می‌کند.
+#
+# پس هر چه در این فهرست است باید تنها هم اجرا شود. اگر فایلی این‌جا
+# افتاد، اول خودِ آزمون را نگاه کن، نه کد را.
 SMOKE="
-  tplcheck.test.mjs guard.test.mjs theme.test.mjs
+  tplcheck.test.mjs guard.test.mjs theme.test.mjs uniform.test.mjs
   icons.test.mjs views.test.mjs chat.test.mjs charts.test.mjs
-  systems.test.mjs rates.test.mjs
+  systems.test.mjs rates.test.mjs pwa.test.mjs narrow.test.mjs
+  overdue.test.mjs undo.test.mjs find.test.mjs
 "
 MODE="${1:-full}"
 # ترتیب مهم است: چند آزمون روی کارتابلِ نمونه‌ای که قبلی ساخته
@@ -64,7 +68,7 @@ LIST="
   xlsx-import.test.mjs xlsx-import-fin.test.mjs xlsx-sample.test.mjs
   merge.test.mjs apperr.test.mjs maghale.test.mjs rownote.test.mjs
   updown.test.mjs seo.test.mjs aria.test.mjs narrow.test.mjs orgroles.test.mjs
-  duesoon.test.mjs icons.test.mjs adminnarrow.test.mjs bkhtml.test.mjs bkseen.test.mjs bkfixzip.test.mjs bots.test.mjs schedcolor.test.mjs restore.test.mjs bkbtn.test.mjs undelete.test.mjs panelkb.test.mjs prune.test.mjs weight.test.mjs xlsxout.test.mjs appmeta.test.mjs chips.test.mjs printbtn.test.mjs bottg.test.mjs esm.test.mjs munasebat.test.mjs bkbody.test.mjs contrast.test.mjs pace.test.mjs gone.test.mjs charts.test.mjs overdue.test.mjs monthkey.test.mjs tourpos.test.mjs carry.test.mjs latemoney.test.mjs tidy.test.mjs polish.test.mjs printorient.test.mjs undo.test.mjs money.test.mjs tsort.test.mjs donepick.test.mjs bulkadd.test.mjs printpaper.test.mjs ping.test.mjs finprint.test.mjs portcheck.test.mjs rsdue.test.mjs systems.test.mjs health.test.mjs uniform.test.mjs snip.test.mjs runbook.test.mjs compfa.test.mjs zipper.test.mjs plural.test.mjs loginwait.test.mjs zipoffice.test.mjs zippdf.test.mjs squeeze.test.mjs iban.test.mjs report.test.mjs ledger.test.mjs study.test.mjs calevt.test.mjs tplcheck.test.mjs rates.test.mjs"
+  duesoon.test.mjs icons.test.mjs adminnarrow.test.mjs bkhtml.test.mjs bkseen.test.mjs bkfixzip.test.mjs bots.test.mjs schedcolor.test.mjs restore.test.mjs bkbtn.test.mjs undelete.test.mjs panelkb.test.mjs prune.test.mjs weight.test.mjs xlsxout.test.mjs appmeta.test.mjs chips.test.mjs printbtn.test.mjs bottg.test.mjs esm.test.mjs munasebat.test.mjs bkbody.test.mjs contrast.test.mjs pace.test.mjs gone.test.mjs charts.test.mjs overdue.test.mjs monthkey.test.mjs tourpos.test.mjs carry.test.mjs latemoney.test.mjs tidy.test.mjs polish.test.mjs printorient.test.mjs undo.test.mjs money.test.mjs tsort.test.mjs donepick.test.mjs bulkadd.test.mjs printpaper.test.mjs ping.test.mjs finprint.test.mjs portcheck.test.mjs rsdue.test.mjs systems.test.mjs health.test.mjs uniform.test.mjs snip.test.mjs runbook.test.mjs compfa.test.mjs zipper.test.mjs plural.test.mjs loginwait.test.mjs zipoffice.test.mjs zippdf.test.mjs squeeze.test.mjs iban.test.mjs report.test.mjs ledger.test.mjs study.test.mjs calevt.test.mjs tplcheck.test.mjs rates.test.mjs strip.test.mjs"
 
 RUN="$LIST"
 if [ "$MODE" = "smoke" ]; then
