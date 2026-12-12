@@ -39,6 +39,91 @@ window.RUNBOOK = (function () {
     return st.runbooks;
   }
 
+
+  /* ---------- رانبوک‌های آماده ----------
+     همان قاعدهٔ اسکریپت‌خانه: فهرست در یک فایلِ جدا (/runbooks.json)
+     می‌ماند و فقط وقتی لازم شد بار می‌شود — دوازده دستورالعملِ
+     چندگامی اگر داخلِ خودِ صفحه بود، صفحه را بی‌دلیل سنگین می‌کرد
+     برای کسی که اصلاً این بخش را باز نمی‌کند.
+
+     و کارتابلِ خالی بارِ اول خودش پر می‌شود: بخشی که روزِ اول خالی
+     است، معمولاً روزِ صدم هم خالی است. */
+  var seedCache = null, seedBusy = false;
+
+  function fetchSeed() {
+    if (seedCache) return Promise.resolve(seedCache);
+    return fetch('/runbooks.json', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        seedCache = (j && Array.isArray(j.items)) ? j.items : [];
+        return seedCache;
+      });
+  }
+
+  /* یک بار، و فقط یک بار. «خالی بودن» شرطِ درستی نیست: کسی که
+     همه را پاک کرده، نباید دفعهٔ بعد ببیند برگشته‌اند — آن دیگر
+     کمک نیست، لجبازی است. پس نشانه می‌گذاریم. دکمه‌اش همیشه هست
+     برای وقتی که پشیمان شد. */
+  function firstFill() {
+    try { if (state.runbooksSeeded) return; } catch (e) { return; }
+    fetchSeed().then(function (list) {
+      if (!list.length) return;
+      if (state.runbooksSeeded) return;
+      state.runbooksSeeded = 1;
+      if (!Array.isArray(state.runbooks) || state.runbooks.length) { scheduleSave(); return; }
+      state.runbooks = list.map(cloneRb);
+      scheduleSave();
+      render();
+    }).catch(function () { /* آفلاین — بخش خالی می‌مانَد و دکمه هست */ });
+  }
+
+  /* نسخهٔ خودمان، نه خودِ شیءِ فهرست: تیکِ گام‌ها حالتِ کاربر است و
+     نباید روی دادهٔ مشترک بنشیند. */
+  function cloneRb(r) {
+    return {
+      t: T(r.t), tag: T(r.tag),
+      steps: (Array.isArray(r.steps) ? r.steps : []).map(function (x) {
+        return { s: T(x && x.s !== undefined ? x.s : x), d: false };
+      })
+    };
+  }
+
+  /* تکراری از روی عنوان شناخته می‌شود: گام‌ها ممکن است دست‌کاری
+     شده باشند و نباید دوباره برگردند. */
+  function merge(list) {
+    var have = {};
+    rows().forEach(function (r) { have[norm(r.t)] = 1; });
+    var n = 0;
+    list.forEach(function (r) {
+      if (have[norm(r.t)]) return;
+      have[norm(r.t)] = 1;
+      rows().push(cloneRb(r));
+      n++;
+    });
+    scheduleSave();
+    q = '';
+    var f = $('rbFind');
+    if (f) f.value = '';
+    render();
+    return n;
+  }
+
+  function addSeed() {
+    if (seedBusy) return;
+    var btn = $('rbSeedBtn'), old = btn ? btn.innerHTML : '';
+    seedBusy = true;
+    if (btn) { btn.disabled = true; btn.textContent = 'در حال آوردن…'; }
+    fetchSeed().then(function (list) {
+      var n = merge(list);
+      alert(n ? fa(n) + ' رانبوکِ آماده اضافه شد.' : 'همهٔ رانبوک‌های آماده از قبل هستند.');
+    }).catch(function () {
+      alert('فهرستِ رانبوک‌های آماده بار نشد. اینترنت یا اتصال به سرور را ببینید.');
+    }).then(function () {
+      seedBusy = false;
+      if (btn) { btn.disabled = false; btn.innerHTML = old; }
+    });
+  }
+
   function steps(r) {
     return Array.isArray(r.steps) ? r.steps : (r.steps = []);
   }
@@ -183,7 +268,14 @@ window.RUNBOOK = (function () {
 
   var wired = false;
   function wire() {
+    /* پرِ خودکار فقط وقتی بخش باز می‌شود، نه روی هر رندر: فهرستِ
+       آماده یک فایلِ جداست و کسی که هرگز این بخش را باز نمی‌کند
+       نباید هجده کیلوبایت بابتش بگیرد. (همین اول در rows() بود و
+       آزمونِ وزن گرفتش.) */
+    if (!rows().length) { try { firstFill(); } catch (e) { } }
     if (!wired) {
+      var sd = $('rbSeedBtn');
+      if (sd) sd.addEventListener('click', addSeed);
       var sec = $('view-runbook');
       if (sec) {
         sec.addEventListener('change', function (e) {

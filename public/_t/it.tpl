@@ -1418,6 +1418,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 
       <div class="rb-bar">
         <button class="btn btn-brass" id="rbAddBtn">＋ دستورالعملِ تازه</button>
+        <button class="btn btn-ghost" id="rbSeedBtn" title="دوازده دستورالعملِ آمادهٔ کارهای تکراری را کنارِ مالِ خودت می‌گذارد"><svg class="st-ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg> رانبوک‌های آماده</button>
         <input type="text" id="rbFind" placeholder="جست‌وجو در عنوان، دسته و گام‌ها…"
                autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
         <span class="rb-count" id="rbCount"></span>

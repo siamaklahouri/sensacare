@@ -23,6 +23,11 @@ await p.evaluate(() => { state.runbooks = []; });
 await p.evaluate(() => document.querySelector('.nav-list .navbtn[data-view="runbook"]').click());
 await p.waitForTimeout(500);
 
+/* این آزمون‌ها از بخشِ خالی شروع می‌کنند. نشانهٔ «یک بار پر شده»
+   گذاشته می‌شود تا فهرستِ آماده وسطشان نیاید — خودش پایین جدا
+   سنجیده می‌شود. */
+await p.evaluate(() => { state.runbooks = []; state.runbooksSeeded = 1; });
+
 console.log('===== ساختن =====');
 await p.click('#rbAddBtn');
 await p.waitForTimeout(250);
@@ -78,10 +83,65 @@ await p.evaluate(() => document.querySelector('.nav-list .navbtn[data-view="runb
 await p.waitForTimeout(500);
 t(await p.evaluate(() => state.runbooks.length) === 1, 'بعد از تازه‌کردنِ صفحه هم هست');
 
+/* ---------- رانبوک‌های آماده ----------
+   بخشی که روزِ اول خالی است، معمولاً روزِ صدم هم خالی است. پس
+   کارتابلِ تازه خودش پر می‌شود، و دکمه‌اش هم هست برای کسی که
+   پاکشان کرده و پشیمان شده. */
+console.log('===== رانبوک‌های آماده =====');
+{
+  const got = await p.evaluate(async () => {
+    const r = await fetch('/runbooks.json', { credentials: 'same-origin' });
+    if (!r.ok) return { http: r.status };
+    const j = await r.json();
+    return { http: 200, n: (j.items || []).length,
+      bad: (j.items || []).filter(x => !x.t || !x.tag || !Array.isArray(x.steps) || !x.steps.length).length,
+      short: (j.items || []).filter(x => x.steps.length < 4).length,
+      tags: [...new Set((j.items || []).map(x => x.tag))].sort().join('·') };
+  });
+  t(got.http === 200, 'فایلِ رانبوک‌های آماده سرو می‌شود', 'HTTP ' + got.http);
+  t(got.n >= 10, 'و دستِ‌کم ده دستورالعمل دارد', got.n + ' تا');
+  t(got.bad === 0, 'هر کدام عنوان و دسته و گام دارند', got.bad + ' ناقص');
+  t(got.short === 0, 'و هیچ‌کدام کمتر از چهار گام نیستند — وگرنه رانبوک نیست', got.short + ' کوتاه');
+  t((got.tags.match(/·/g) || []).length >= 3, 'و چند دسته را پوشش می‌دهند', got.tags);
+
+  /* کارتابلِ خالی خودش پر می‌شود. */
+  await p.evaluate(() => { delete state.runbooks; delete state.runbooksSeeded; });
+  await p.evaluate(() => document.querySelector('.navbtn[data-view="runbook"]').click());
+  await p.waitForTimeout(2200);
+  const fill = await p.evaluate(() => ({
+    n: (state.runbooks || []).length,
+    steps: ((state.runbooks || [])[0] || {}).steps ? state.runbooks[0].steps.length : 0,
+    ticked: (state.runbooks || []).some(r => (r.steps || []).some(s => s.d)),
+    cards: document.querySelectorAll('[data-rb-open]').length
+  }));
+  t(fill.n >= 10, 'کارتابلِ خالی خودش پر می‌شود', fill.n + ' دستورالعمل');
+  t(fill.cards === fill.n, 'و همه روی صفحه‌اند', fill.cards + ' کارت');
+  t(fill.steps >= 4, 'با گام‌هایشان', fill.steps + ' گام در اولی');
+  t(!fill.ticked, 'و هیچ گامی از پیش تیک‌خورده نیست — تیک حالتِ کاربر است');
+
+  /* دکمه دوباره‌شان نمی‌آورد. */
+  p.once('dialog', d => d.dismiss());
+  await p.evaluate(() => { const b = document.getElementById('rbSeedBtn'); if (b) b.click(); });
+  await p.waitForTimeout(1800);
+  t(await p.evaluate(() => (state.runbooks || []).length) === fill.n,
+    'زدنِ دوبارهٔ دکمه چیزی تکرار نمی‌کند');
+
+  /* کسی که همه را پاک کرده، نباید ببیند خودشان برگشته‌اند. */
+  await p.evaluate(() => { state.runbooks = []; RUNBOOK.render(); });
+  await p.evaluate(() => document.querySelector('.navbtn[data-view="dashboard"]').click());
+  await p.waitForTimeout(300);
+  await p.evaluate(() => document.querySelector('.navbtn[data-view="runbook"]').click());
+  await p.waitForTimeout(1800);
+  t(await p.evaluate(() => (state.runbooks || []).length) === 0,
+    'و اگر کاربر همه را پاک کند، خودشان برنمی‌گردند',
+    await p.evaluate(() => (state.runbooks || []).length) + ' تا');
+}
+
 t(errs.length === 0, 'هیچ خطای جاوااسکریپتی نداد', errs.join(' | ') || '—');
 
 function fa(n) { return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]); }
 
 await b.close();
+
 console.log('\n' + ok + ' ok، ' + bad + ' bad');
 process.exit(bad ? 1 : 0);
