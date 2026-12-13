@@ -113,15 +113,34 @@ EOT
   done
   # نامِ کارتابل‌ها از خودِ دیتابیس. sqlite3 ممکن است روی سرور نباشد،
   # ولی نود هست — وگرنه این برنامه اصلاً اجرا نمی‌شد.
+  # کارتابلِ غیرفعال عمداً ۴۰۳ می‌دهد (با یک صفحهٔ روشن، نه ۴۰۴). پس
+  # انتظارِ درست را از خودِ دیتابیس می‌گیریم: فعال یعنی ۲۰۰، غیرفعال
+  # یعنی ۴۰۳. پیش از این هر کارتابلی که مدیر بسته بود، این‌جا قرمز
+  # می‌شد و استقرارِ سالم را «نکن» اعلام می‌کرد — و گیتی که بی‌دلیل
+  # قرمز شود، دیگر خوانده نمی‌شود.
+  # «غیرفعال» ستونِ جدول نیست؛ داخلِ cfg نشسته. با SELECT ستونی، این
+  # پرس‌وجو بی‌صدا خطا می‌داد و SLUGS خالی می‌شد — یعنی هیچ کارتابلی
+  # آزمایش نمی‌شد و --try با خیالِ راحت سبز می‌گفت. پس هم از cfg
+  # می‌خوانیم، هم خالی‌بودنِ فهرست خودش یک قرمزِ صریح است.
   SLUGS=$(node -e "
 const {DatabaseSync}=require('node:sqlite');
 try{ const d=new DatabaseSync(process.argv[1]);
-  process.stdout.write(d.prepare('SELECT slug FROM planners LIMIT 8').all().map(r=>r.slug).join(' ')); }
+  process.stdout.write(d.prepare('SELECT slug, cfg FROM planners LIMIT 8').all().map(r=>{
+    let off=false; try{ off=!!JSON.parse(r.cfg||'{}').disabled; }catch(e){}
+    return r.slug+':'+(off?403:200); }).join(' ')); }
 catch(e){}
 " "$TRYDIR/t.db" 2>/dev/null)
-  for slug in $SLUGS; do
+  if [ -z "$SLUGS" ]; then
+    bad "فهرستِ کارتابل‌ها از دیتابیس خوانده نشد — هیچ کارتابلی آزمایش نشد"
+    fail=1
+  fi
+  for item in $SLUGS; do
+    slug=${item%:*}; want=${item##*:}
     c=$(curl -s -o /dev/null -m 10 -w '%{http_code}' -H 'Host: sltech.ir' "http://127.0.0.1:$PORT_TRY/$slug/")
-    if [ "$c" = 200 ]; then ok "/$slug/ → $c"; else bad "/$slug/ → $c"; fail=1; fi
+    if [ "$c" = "$want" ]; then
+      if [ "$want" = 403 ]; then ok "/$slug/ → $c (بستهٔ مدیر، درست)"
+      else ok "/$slug/ → $c"; fi
+    else bad "/$slug/ → $c (انتظار $want)"; fail=1; fi
   done
 
   pkill -f "$TRYDIR/app/server/index.js" 2>/dev/null
