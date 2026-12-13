@@ -188,14 +188,30 @@ a{ color:var(--brass-ink); }
 
 /* سربالا می‌چسبد تا «خروج» و تمِ شب همیشه دمِ دست باشد، و پشتش مات
    می‌شود تا کارت‌ها از زیرش رد شوند بی‌آنکه متن را شلوغ کنند. */
+/* سربرگ پیش از این یک نوارِ سفیدِ باریک بود و بالای صفحه هیچ وزنی
+   نداشت. حالا رنگِ هویت را خودش دارد: یک لایهٔ خیلی کم‌رنگِ آبی که
+   از لبهٔ شروع می‌آید و محو می‌شود، با یک خطِ نازکِ هم‌رنگ زیرش به
+   جای خطِ خاکستری. متن و دکمه‌ها دست‌نخورده‌اند، پس کنتراست هم
+   همان است. */
 .topbar{ position:sticky; top:0; z-index:40;
   margin:0 calc(-1 * var(--gut)) 18px;
-  padding:14px var(--gut); border-bottom:1px solid var(--line);
-  background:color-mix(in srgb, var(--paper) 82%, transparent);
+  padding:14px var(--gut); border-bottom:1px solid transparent;
+  background:
+    linear-gradient(to left,
+      color-mix(in srgb, var(--brass) 11%, transparent),
+      color-mix(in srgb, var(--purple) 7%, transparent) 46%,
+      transparent 82%),
+    color-mix(in srgb, var(--paper) 86%, transparent);
   backdrop-filter:blur(10px) saturate(1.4); }
-@supports not (backdrop-filter: blur(1px)){ .topbar{ background:var(--paper); } }
+.topbar::after{ content:""; position:absolute; inset:auto 0 0 0; height:1px;
+  background:linear-gradient(to left,
+    color-mix(in srgb, var(--brass) 42%, transparent),
+    var(--line) 55%, transparent); }
+@supports not (backdrop-filter: blur(1px)){
+  .topbar{ background:var(--paper); }
+}
 .top{ display:flex; align-items:center; gap:13px;
-  max-width:1160px; margin:0 auto; }
+  max-width:1270px; margin:0 auto; }
 .mark{ width:42px; height:42px; flex:none; display:block; border-radius:50%;
   box-shadow:0 3px 10px rgba(18,46,110,.28); }
 .top .titles{ flex:1; min-width:0; }
@@ -302,8 +318,12 @@ a{ color:var(--brass-ink); }
    محتوایی که صد پیکسل است، و دوسومش خالی می‌ماند. سقفِ ۲۴۰ پیکسل
    یعنی کاشی به اندازهٔ حرفش جا می‌گیرد و بقیهٔ عرض برای چیزی می‌ماند
    که واقعاً به آن احتیاج دارد. */
+/* با آمدنِ نوارِ کناری، ستونِ محتوا دیگر هزار و دویست پیکسل نیست؛
+   چهار کاشیِ کشیده در آن حدودِ دویست‌وچهل پیکسل درمی‌آیند — همان
+   اندازه‌ای که سقفِ قبلی دستی تحمیل می‌کرد. پس سقف برداشته شد و
+   کاشی‌ها ردیف را پر می‌کنند، بی‌آنکه جای خالیِ بدریخت بماند. */
 .stats{ display:grid; gap:11px; margin-bottom:18px;
-  grid-template-columns:repeat(auto-fit, minmax(160px,240px));
+  grid-template-columns:repeat(auto-fit, minmax(150px,1fr));
   justify-content:start; }
 /* روی صفحهٔ باریک همان کشِ قبلی درست است: آن‌جا عرضِ اضافه‌ای نیست
    که هدر برود، و کاشیِ ۲۴۰ پیکسلی کنارِ لبه بدریخت می‌افتد. */
@@ -352,19 +372,57 @@ a{ color:var(--brass-ink); }
 .stat.s-key{ --sc:var(--purple); --sbg:var(--purple-bg); }
 .stat.s-key .n{ font-size:14px; line-height:1.9; }
 
-/* ---------- سربرگ‌ها ---------- */
-/* عرضش به اندازهٔ خودش است، پس بدونِ حاشیهٔ خودکار در راست‌چین
-   می‌چسبید به لبهٔ راست و «وسط» به نظر نمی‌آمد. */
-.tabs{ display:flex; gap:4px; flex-wrap:wrap; margin:0 auto 18px;
+/* ---------- سربرگ‌ها: نوارِ کناری ---------- */
+/* دوازده سربرگ در یک ردیفِ افقی روی صفحهٔ معمولی سه خط می‌شد و
+   یک‌سومِ بالای پنل را می‌خورد؛ روی موبایل هم همان سه خط. حالا روی
+   صفحهٔ پهن یک نوارِ ایستادهٔ چسبان کنارِ راست است — جایِ همیشگیِ
+   منو در راست‌به‌چپ — و همیشه دمِ دست می‌ماند بی‌آنکه با صفحه پایین
+   برود. روی صفحهٔ باریک همان ردیفِ افقی است، ولی یک‌خطی و کشویی،
+   نه سه‌خطی. ساختارِ HTML دست‌نخورده است: همان دکمه‌ها با همان
+   data-tab، پس هر چه به آن‌ها وصل بود سرِ جایش است. */
+.tabs{ display:flex; gap:3px; margin:0 auto 18px;
   background:var(--white); border:1px solid var(--line); border-radius:15px;
-  padding:5px; box-shadow:var(--sh-1); width:fit-content; max-width:100%;
-  overflow-x:auto; justify-content:center; }
-.tabs button{ padding:8px 16px; border:0; background:transparent; color:var(--ink-soft);
-  border-radius:10px; font-family:var(--font); font-size:12.5px; font-weight:500;
+  padding:6px; box-shadow:var(--sh-1); max-width:100%; }
+.tabs button{ display:flex; align-items:center; gap:9px; position:relative;
+  padding:9px 12px; border:0; background:transparent; color:var(--ink-soft);
+  border-radius:11px; font-family:var(--font); font-size:12.5px; font-weight:500;
   cursor:pointer; transition:background .15s, color .15s; white-space:nowrap; }
+.tabs button .st-ic{ width:17px; height:17px; flex:none; opacity:.78; }
+.tabs button .tl{ min-width:0; }
 .tabs button:hover{ color:var(--ink); background:var(--paper-2); }
+.tabs button:hover .st-ic{ opacity:1; }
 .tabs button.active{ background:linear-gradient(145deg, var(--btn, var(--brass)), var(--btn-deep, var(--brass)));
   color:#fff; font-weight:700; box-shadow:0 3px 11px rgba(18,62,128,.34); }
+.tabs button.active .st-ic{ opacity:1; }
+/* نشانِ نخوانده همیشه به لبهٔ پایانیِ دکمه می‌چسبد، نه چسبیده به متن */
+.tabs button .tab-n{ margin-inline-start:auto; }
+
+/* صفحهٔ پهن: دو ستون، نوار کنارِ راست و چسبان. */
+@media (min-width:1000px){
+  .wrap{ max-width:1270px; display:grid; align-items:start;
+    grid-template-columns:230px minmax(0,1fr); column-gap:20px; }
+  /* هر چیزِ دیگری که داخلِ wrap است در ستونِ محتوا می‌نشیند. */
+  .wrap > *{ grid-column:2; min-width:0; }
+  .topbar{ grid-column:1 / -1; }
+  /* ردیفِ ۲ تا آخر: ستونِ محتوا هر چند بخش داشته باشد، نوار کنارش
+     کشیده می‌شود. «span 60» چون ردیف‌ها ضمنی‌اند و 1-/ به انتهای
+     شبکهٔ صریح می‌رسد، نه به انتهای صفحه. */
+  .tabs{ grid-column:1; grid-row:2 / span 60; flex-direction:column;
+    position:sticky; top:84px; margin:0; width:100%;
+    max-height:calc(100vh - 104px); overflow-y:auto; }
+  .tabs button{ width:100%; text-align:start; }
+}
+/* صفحهٔ باریک: ردیفِ شکسته، نه نوارِ کشویی. نوارِ کشویی امتحان شد و
+   پس زده شد: روی ۳۶۰ پیکسل هشت سربرگ از دوازده‌تا بیرونِ قاب می‌افتاد
+   و هیچ نشانه‌ای هم نداشت که آن‌جا چیزی هست — یعنی منو روی موبایل
+   نصفه می‌شد. شکسته‌شدن همهٔ دوازده‌تا را نشان می‌دهد. برای اینکه
+   جای کمتری بگیرد، این‌جا نشانه‌ها کوچک‌تر و فاصله‌ها تنگ‌ترند. */
+@media (max-width:999px){
+  .tabs{ flex-direction:row; flex-wrap:wrap; justify-content:center;
+    width:fit-content; margin:0 auto 18px; }
+  .tabs button{ gap:6px; padding:7px 11px; font-size:12px; }
+  .tabs button .st-ic{ width:15px; height:15px; }
+}
 
 /* ---------- پنل ---------- */
 .panel{ background:var(--white); border:1px solid var(--line); border-radius:var(--r-lg);
@@ -492,15 +550,24 @@ select, option, optgroup, input, textarea, button{ font-family:var(--font); }
 .hint b{ color:var(--ink-soft); }
 
 /* ---------- کارت کارتابل ---------- */
-.plist{ display:grid; grid-template-columns:repeat(auto-fill, minmax(352px,1fr)); gap:14px;
+/* ۳۵۲ پیکسل یعنی روی نمایشگرِ ۱۵۰۰ فقط سه ستون جا می‌شد و کارتِ
+   چهارم تنها در ردیفِ بعد می‌ماند با یک ردیفِ خالیِ بزرگ کنارش.
+   حالا کارت کوتاه‌تر هم هست، پس ۳۱۰ کافی است و چهار ستون می‌نشیند. */
+.plist{ display:grid; grid-template-columns:repeat(auto-fill, minmax(310px,1fr)); gap:14px;
   align-items:stretch; }
 .pcard{ display:flex; flex-direction:column; }
 .pcard .acts{ margin-top:auto; }
 .pcard{ position:relative; background:var(--white); border:1px solid var(--line);
   border-radius:var(--r-lg); box-shadow:var(--sh-1); padding:18px 17px 16px;
   overflow:hidden; transition:box-shadow .22s, transform .18s, border-color .18s; }
+/* پیش از این تنها رنگِ کارت همین سه پیکسل بود و بقیه‌اش خاکستری
+   روی سفید. حالا سرِ کارت — نشانه و نام و نشان‌ها — روی یک تهِ‌رنگِ
+   خیلی کم‌رنگ از رنگِ خودِ نوع می‌نشیند، پس در یک نگاه معلوم است
+   کدام کارت از کدام جنس است. */
 .pcard::before{ content:""; position:absolute; inset:0 0 auto 0; height:3px;
-  background:var(--accent, var(--brass)); opacity:.9; }
+  background:var(--accent, var(--brass)); opacity:.9; z-index:1; }
+.pcard{ padding-top:0; }
+.pcard .facts{ border-top:0; padding-top:0; }
 /* یک هالهٔ نرم از رنگِ خودِ نوع، که فقط موقعِ نزدیک‌شدن دیده می‌شود */
 .pcard::after{ content:""; position:absolute; inset:-40% -30% auto auto;
   width:190px; height:190px; border-radius:50%; pointer-events:none;
@@ -515,7 +582,14 @@ select, option, optgroup, input, textarea, button{ font-family:var(--font); }
 .pcard.k-gen{ --accent:var(--s-gen); }
 .pcard.off{ opacity:.75; }
 .pcard.off::before{ background:var(--amber); }
-.pc-head{ display:flex; align-items:flex-start; gap:10px; margin-bottom:3px; }
+.pc-head{ display:flex; align-items:flex-start; gap:10px;
+  margin:0 -17px 12px; padding:16px 17px 13px;
+  background:linear-gradient(to left,
+    color-mix(in srgb, var(--accent, var(--brass)) 9%, transparent),
+    color-mix(in srgb, var(--accent, var(--brass)) 3%, transparent) 70%,
+    transparent);
+  border-bottom:1px solid color-mix(in srgb, var(--accent, var(--brass)) 15%, var(--line-soft)); }
+.pc-head .urlrow{ margin-bottom:0; }
 .pc-ic{ width:36px; height:36px; flex:none; border-radius:12px; font-size:17px;
   display:flex; align-items:center; justify-content:center;
   background:var(--accent-bg, var(--brass-bg)); }
@@ -543,12 +617,39 @@ select, option, optgroup, input, textarea, button{ font-family:var(--font); }
   cursor:pointer; line-height:1.7; transition:color .15s, border-color .15s; }
 .copy:hover{ color:var(--brass-ink); border-color:var(--brass); }
 .copy.done{ color:var(--green-ink); border-color:var(--green); }
-.meta{ border-top:1px solid var(--line-soft); padding-top:11px; margin-bottom:13px; }
-.meta .m{ display:flex; gap:8px; font-size:11.5px; line-height:2.15; }
-.meta .m span:first-child{ color:var(--ink-faint); flex:none; min-width:112px; }
-.meta .m span:last-child{ color:var(--ink-soft); min-width:0;
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.meta .m.warn span:last-child{ color:var(--amber-ink); font-weight:600; }
+/* واقعیت‌های کوتاه در دو ستون. نسخهٔ اولِ همین بازطراحی هر کدام را
+   در یک جعبهٔ جدا گذاشت و نتیجه بدتر از فهرستِ قبلی شد: کارت
+   بلندتر، و «—» حالا جعبه هم داشت. جعبه برای چیزی است که باید دیده
+   شود، نه برای چیزی که نیست.
+
+   دو ستون یعنی همان شش واقعیت در سه خط، با برچسبِ ریزِ بالا به‌جای
+   ستونِ ۱۱۲پیکسلیِ کنار. */
+.facts{ display:grid; grid-template-columns:1fr 1fr; gap:9px 14px;
+  border-top:1px solid var(--line-soft); padding-top:12px; margin-bottom:11px; }
+.facts .f{ min-width:0; }
+.facts .f i{ display:block; font-style:normal; font-size:9.5px;
+  color:var(--ink-faint); line-height:1.55; }
+.facts .f b{ display:block; font-size:12.5px; font-weight:600; color:var(--ink);
+  line-height:1.65; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.facts .f.f-user{ grid-column:1 / -1; }
+.facts .f.f-user b{ display:flex; align-items:center; gap:4px; }
+.facts .f.f-user .copy{ padding:1px 5px; border:0; background:transparent;
+  color:var(--ink-faint); }
+/* «نیست» نباید به‌اندازهٔ «هست» پررنگ باشد. */
+.facts .f.f-dim b{ color:var(--ink-faint); font-weight:500; }
+.facts .f.f-yes b{ color:var(--green-ink); }
+.facts .f.f-warn b{ color:var(--amber-ink); }
+@media (max-width:420px){ .facts{ grid-template-columns:1fr; } }
+
+/* چیزهای بلند — فهرستِ بخش‌ها، دسترسی‌ها — تمامِ عرض. برچسب بالا،
+   متن زیرش و تا دو خط باز می‌شود؛ قبلاً در ستونِ باریک با «…»
+   بریده می‌شد و معلوم نبود چه چیزی جا مانده. */
+.longrow{ margin:0 0 7px; min-width:0; }
+.longrow i{ display:block; font-style:normal; font-size:9.5px;
+  color:var(--ink-faint); line-height:1.6; }
+.longrow p{ margin:0; font-size:12px; color:var(--ink-soft); line-height:1.75;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+  overflow:hidden; }
 .pcard .acts{ display:flex; gap:6px; flex-wrap:wrap;
   border-top:1px solid var(--line-soft); padding-top:13px; }
 .pcard .acts .btn{ padding:6px 11px; font-size:11.5px; }
@@ -938,18 +1039,18 @@ svg.st-ic{ width:15px; height:15px; flex:0 0 auto; vertical-align:-2px; }
   <div class="stats" id="stats"></div>
 
   <div class="tabs">
-    <button data-tab="list" class="active">کارتابل‌ها</button>
-    <button data-tab="report">گزارش</button>
-    <button data-tab="new">کارتابل تازه</button>
-    <button data-tab="orders">سفارش‌ها</button>
-    <button data-tab="msgs">پیام‌ها</button>
-    <button data-tab="news">خبرها</button>
-    <button data-tab="articles">مقاله‌ها</button>
-    <button data-tab="orgs">سازمان</button>
-    <button data-tab="shared">بخش‌های مشترک</button>
-    <button data-tab="site">تنظیمات سایت</button>
-    <button data-tab="keys">کلیدها و رمز ادمین</button>
-    <button data-tab="log">سیاههٔ کارها</button>
+    <button data-tab="list" class="active"><svg class="st-ic ic-folder" aria-hidden="true"><use href="#i-folder"></use></svg><span class="tl">کارتابل‌ها</span></button>
+    <button data-tab="report"><svg class="st-ic ic-report" aria-hidden="true"><use href="#i-report"></use></svg><span class="tl">گزارش</span></button>
+    <button data-tab="new"><svg class="st-ic ic-star" aria-hidden="true"><use href="#i-star"></use></svg><span class="tl">کارتابل تازه</span></button>
+    <button data-tab="orders"><svg class="st-ic ic-cart" aria-hidden="true"><use href="#i-cart"></use></svg><span class="tl">سفارش‌ها</span></button>
+    <button data-tab="msgs"><svg class="st-ic ic-chat" aria-hidden="true"><use href="#i-chat"></use></svg><span class="tl">پیام‌ها</span></button>
+    <button data-tab="news"><svg class="st-ic ic-mega" aria-hidden="true"><use href="#i-mega"></use></svg><span class="tl">خبرها</span></button>
+    <button data-tab="articles"><svg class="st-ic ic-book" aria-hidden="true"><use href="#i-book"></use></svg><span class="tl">مقاله‌ها</span></button>
+    <button data-tab="orgs"><svg class="st-ic ic-building" aria-hidden="true"><use href="#i-building"></use></svg><span class="tl">سازمان</span></button>
+    <button data-tab="shared"><svg class="st-ic ic-users" aria-hidden="true"><use href="#i-users"></use></svg><span class="tl">بخش‌های مشترک</span></button>
+    <button data-tab="site"><svg class="st-ic ic-gear" aria-hidden="true"><use href="#i-gear"></use></svg><span class="tl">تنظیمات سایت</span></button>
+    <button data-tab="keys"><svg class="st-ic ic-key" aria-hidden="true"><use href="#i-key"></use></svg><span class="tl">کلیدها و رمز ادمین</span></button>
+    <button data-tab="log"><svg class="st-ic ic-clock" aria-hidden="true"><use href="#i-clock"></use></svg><span class="tl">سیاههٔ کارها</span></button>
   </div>
 
   <div id="msg"></div>
@@ -2454,28 +2555,37 @@ function renderPlannersNow(){
           </div>
         </div>
       </div>
-      <div class="meta">
-        ${[
-          /* ردیفی که مقدارش «—» است چیزی نمی‌گوید جز «خالی»، و نصفِ
-             ارتفاعِ هر کارت را همین‌ها می‌گرفتند. پس ردیفِ اختیاری
-             وقتی خالی است اصلاً نمی‌آید.
+      <!-- پیش از این همهٔ این‌ها یک فهرستِ هفت‌ردیفیِ برچسب/مقدار
+           بودند: برچسبِ ۱۱۲پیکسلی سمتِ راست، مقدار سمتِ چپ، هر ردیف
+           یک خط. یعنی نصفِ عرضِ کارت برچسب بود، ارتفاعش هفت خط، و
+           مقدارهای بلند با «…» بریده می‌شدند. چهار ردیف هم همیشه
+           می‌آمدند، حتی وقتی مقدارشان «—» بود.
 
-             ولی همه‌شان اختیاری نیستند: نبودنِ «مقصد بله» یعنی
-             نمی‌شود مشخصات را برایش فرستاد، و نبودنِ مهلت یعنی
-             بی‌مهلت. این‌ها خودِ خبرند و با «—» هم می‌مانند. */
-          ['نام کاربری', `<span dir="ltr">${esc(p.user || p.slug)}` +
+           حالا دو دسته‌اند. کوتاه‌ها (زمان، بله/نه) نشان می‌شوند و
+           کنارِ هم می‌نشینند — همان حرف در یک‌سوم ارتفاع. بلندها
+           (فهرستِ بخش‌ها و دسترسی‌ها) تمامِ عرض را می‌گیرند با برچسبِ
+           ریز بالایشان، پس دیگر بریده نمی‌شوند. -->
+      <div class="facts">
+        ${[
+          ['نام کاربری', `<span dir="ltr">${esc(p.user || p.slug)}</span>` +
             `<button class="copy" data-copy="${esc(p.user || p.slug)}" ` +
-            `title="رونوشتِ نام کاربری">${ICON.copy}</button></span>`, true],
+            `title="رونوشتِ نام کاربری">${ICON.copy}</button>`, 'f-user'],
+          ['مقصد بله', `<span dir="ltr">${esc(p.bale || p.phone || "—")}</span>`,
+            (p.bale || p.phone) ? '' : 'f-dim'],
+          ['آخرین استفاده', esc(seenText(p.lastSeen)),
+            p.lastSeen ? '' : 'f-dim', p.lastSeen ? faDateTime(p.lastSeen) : ''],
+          ['ورود با رمز', esc(faDateTime(p.lastLogin)), p.lastLogin ? '' : 'f-dim'],
+          ['رمز شخصی نزد شما', p.hasEscrow ? 'بله' : '—', p.hasEscrow ? 'f-yes' : 'f-dim'],
+          ['مهلت', untilText(p),
+            p.until && daysLeft(p.until) <= 7 ? 'f-warn' : 'f-dim']
+        ].map(r => `<div class="f ${r[2] || ''}"` +
+            (r[3] ? ` title="${esc(r[3])}"` : '') +
+            `><i>${r[0]}</i><b>${r[1]}</b></div>`).join('')}
+      </div>
+      ${[
           ['چک‌لیست آماده', p.job ? esc(jobLabel(p.job)) : ''],
           ['بخش‌های شخصی', (p.vault||[]).length
-            ? `<span title="${esc((p.vault||[]).map(v=>v.title).join("، "))}">` +
-              `${esc((p.vault||[]).map(v=>v.title).join("، "))}</span>` : ''],
-          ['آخرین استفاده', `<span title="${esc(p.lastSeen ? faDateTime(p.lastSeen) : "")}">` +
-            `${esc(seenText(p.lastSeen))}</span>`, true],
-          ['آخرین ورود با رمز', esc(faDateTime(p.lastLogin)), true],
-          ['رمز شخصی نزد شما', p.hasEscrow ? 'بله' : 'نه', true],
-          ['مقصد بله', `<span dir="ltr">${esc(p.bale || p.phone || "—")}</span>`, true],
-          ['مهلت', untilText(p), true, p.until && daysLeft(p.until) <= 7 ? ' warn' : ''],
+            ? esc((p.vault||[]).map(v=>v.title).join("، ")) : ''],
           ['بخش‌های کارتابل', ((DATA.views||{})[p.kind]||[]).length
             ? ((p.views||[]).length
                 ? esc(((DATA.views||{})[p.kind]||[])
@@ -2484,10 +2594,9 @@ function renderPlannersNow(){
             : ''],
           ['دسترسی‌های بسته', (p.off||[]).length
             ? esc((p.off||[]).map(featLabel).join("، ")) : '']
-        ].filter(r => r[2] || (r[1] !== '' && r[1] != null))
-         .map(r => `<div class="m${r[3] || ''}"><span>${r[0]}</span><span>${r[1]}</span></div>`)
+        ].filter(r => r[1] !== '' && r[1] != null)
+         .map(r => `<div class="longrow"><i>${r[0]}</i><p>${r[1]}</p></div>`)
          .join('')}
-      </div>
       <div class="acts">
         <!-- «ویرایش» کارِ هر روز است و بقیه گاه‌به‌گاه. وقتی پنج دکمهٔ
              هم‌وزن کنارِ هم بنشینند، چشم باید هر بار هر پنج‌تا را

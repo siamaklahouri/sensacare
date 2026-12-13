@@ -71,8 +71,10 @@ const btn = await p.evaluate(s => {
   const acts = b.closest('.acts');
   return { txt: b.textContent.trim(), shown: !!b.offsetParent,
            inActs: !!acts,
-           /* زیرِ نامِ کاربری، نه جایی دیگر: همان نوارِ دکمه‌های کارت */
-           belowUser: card.querySelector('.meta').getBoundingClientRect().bottom
+           /* زیرِ نامِ کاربری، نه جایی دیگر: همان نوارِ دکمه‌های کارت.
+              بلوکِ مشخصاتِ کارت از فهرستِ ردیفیِ .meta به شبکهٔ دوستونهٔ
+              .facts رفت؛ خواستهٔ آزمون همان است، نامِ کلاس عوض شد. */
+           belowUser: card.querySelector('.facts').getBoundingClientRect().bottom
                       <= b.getBoundingClientRect().top + 1 };
 }, SLUG);
 t(!btn.miss && !btn.noBtn && btn.shown, 'دکمه زیرِ کارتِ همان کاربر هست', btn.txt || JSON.stringify(btn));
