@@ -15,6 +15,7 @@
     "test:setup": "bash server/ci-setup.sh /tmp/vs 8911",
     "typecheck": "bash server/typecheck.sh",
     "tpl": "node server/tplcheck.mjs",
+    "claim": "node server/claim.mjs",
     "smoke": "bash server/run-tests.sh smoke"
   },
   "devDependencies": {

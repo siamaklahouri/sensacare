@@ -79,6 +79,9 @@ if [ "$MODE" = "--try" ]; then
   if (cd "$TRYDIR/app" && node server/tplcheck.mjs); then ok "قالب‌ها سالم‌اند"
   else die "قالب‌ها خراب‌اند — همین‌جا بایست، تولید دست‌نخورده است."; fi
 
+  if (cd "$TRYDIR/app" && node server/claim.mjs >/dev/null); then ok "پرس‌وجوها با شما می‌خوانند"
+  else die "پرس‌وجویی به ستونی ارجاع می‌دهد که نیست — همین‌جا بایست."; fi
+
   (cd "$TRYDIR/app" && node server/migrate.js) >/dev/null 2>&1 \
     && ok "مهاجرت‌ها روی کپی اجرا شدند" \
     || bad "مهاجرت‌ها روی کپی نگرفتند — پیش از استقرار نگاهش کن"
@@ -274,6 +277,17 @@ if (cd "$APP" && node server/tplcheck.mjs); then
   ok "هر چهار صفحه سالم سرِهم می‌شوند"
 else
   bad "قالب‌ها خراب‌اند — سرویس دست‌نخورده روی نسخهٔ قبلی ماند."
+  die "برای برگشت: bash $APP/server/update.sh --back"
+fi
+
+# و پرس‌وجوها: ستونی که در شما نیست، خطای بی‌صدا می‌دهد — نه صفحهٔ سفید،
+# نه لاگ. یک بار «SELECT slug, disabled FROM planners» نوشته شد و چون
+# بی‌صدا خطا می‌داد، فهرستِ کارتابل‌ها خالی می‌شد و پیش‌آزمایش بدونِ
+# آزمودنِ هیچ کارتابلی سبز می‌گفت.
+if (cd "$APP" && node server/claim.mjs); then
+  :
+else
+  bad "پرس‌وجویی به ستونی ارجاع می‌دهد که در شما نیست."
   die "برای برگشت: bash $APP/server/update.sh --back"
 fi
 

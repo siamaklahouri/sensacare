@@ -125,8 +125,16 @@ if (sorted) {
 console.log('===== دکمه، روی همهٔ جدول‌ها =====');
 const btns = await p.evaluate(() => {
   TBLX.fit(document);
-  const tables = [].slice.call(document.querySelectorAll('.panel > h3'))
-    .filter(h => h.parentElement.querySelector('.tbl-wrap table tbody'));
+  /* هر پانلی که جدول دارد، یک دکمه — بی هیچ شرطی دربارهٔ سرتیتر.
+     دو بار مخرجِ همین شمارش عوض شد و هر بار قرمزش باگِ کد نبود:
+     اول «.panel > h3» بود (پانلِ «وی‌ام» سرتیترش داخلِ .vm-head است)،
+     بعد «هر پانلی که سرتیتر دارد» (پانلِ بخشِ مشترک اصلاً سرتیتر
+     ندارد). واحدِ درست خودِ جدول است، نه سرتیترش. */
+  const tables = [].slice.call(document.querySelectorAll('.panel'))
+    .filter(pan => {
+      const tbl = pan.querySelector('.tbl-wrap table tbody');
+      return tbl && tbl.closest('.panel') === pan;
+    });
   return { tables: tables.length, btns: document.querySelectorAll('.tx-go:not(.tx-all)').length };
 });
 t(btns.btns > 5, 'دکمهٔ خروجی خودش کنارِ سرتیترِ جدول‌ها نشست', btns.btns + ' دکمه');
@@ -303,6 +311,66 @@ console.log('===== ستونِ دکمه‌ها، بی وابستگی به نام�
   t(r.indexOf('کارها') < 0,
     'ستونی که فقط دکمه دارد نمی‌آید، هرچه سرستونش بنویسد و هر کلاسی داشته باشد',
     r.join('|'));
+}
+
+console.log('===== پوشش: هر جدولی که روی صفحه است =====');
+/* شمارش، نه حدس. یک بار شمردیم و دیدیم ۱۷ از ۲۰ — سه جدولِ «وی‌ام»
+   سرتیترشان داخلِ .vm-head بود و هیچ دکمه‌ای نمی‌گرفتند. */
+{
+  await p.evaluate(() => {
+    document.querySelectorAll('section.view').forEach(s => s.classList.add('active'));
+    TBLX.fit(document);
+  });
+  await p.waitForTimeout(400);
+  const c = await p.evaluate(() => {
+    const tbls = [...document.querySelectorAll('.panel .tbl-wrap table')]
+      .filter(t => t.querySelector('tbody'));
+    const naked = tbls.filter(t => {
+      const pan = t.closest('.panel');
+      return !pan.querySelector('.tx-go');
+    });
+    return { all: tbls.length, naked: naked.length,
+      where: [...new Set(naked.map(t => (t.closest('section.view') || {}).id))] };
+  });
+  t(c.naked === 0, 'هیچ جدولی بی‌دکمهٔ خروجی نمانده',
+    c.all - c.naked + ' از ' + c.all + (c.naked ? ' — بی‌دکمه: ' + c.where.join('، ') : ''));
+}
+
+console.log('===== خروجیِ بخشِ وی‌ام =====');
+/* این بخش آینه است و پانل‌هایش ساختارِ دیگری دارند؛ تا امروز هیچ
+   آزمونی واقعاً از آن خروجی نمی‌گرفت. */
+{
+  const r = await p.evaluate(async () => {
+    const pan = document.querySelector('#view-veeam .panel');
+    const tbl = pan ? pan.querySelector('.tbl-wrap table') : null;
+    if (!tbl) return { no: true };
+    const aoa = TBLX.grab(tbl);
+    return { cols: aoa ? aoa[0] : null, rows: aoa ? aoa.length - 1 : 0,
+             btn: !!pan.querySelector('.tx-go') };
+  });
+  t(!r.no && r.btn, 'جدولِ جاب‌های بکاپ دکمهٔ خروجی دارد');
+  t(!!r.cols && r.cols.length > 1, 'و ستون‌هایش خوانده می‌شوند', (r.cols || []).join('|'));
+}
+
+console.log('===== ستونِ لینک =====');
+/* قاعدهٔ «ستونِ بی‌داده» نباید متنِ لینک را دور بیندازد: نامِ فایل و
+   شمارهٔ سند معمولاً داخلِ <a> است. */
+{
+  const r = await p.evaluate(() => {
+    const tbl = document.querySelector('#view-systems .tbl-wrap table');
+    const tr = tbl.querySelector('thead tr');
+    const th = document.createElement('th'); th.textContent = 'سند';
+    tr.appendChild(th);
+    [...tbl.querySelectorAll('tbody tr')].forEach(row => {
+      const td = document.createElement('td');
+      td.innerHTML = '<a href="#x">قرارداد-۸۸.pdf</a>';
+      row.appendChild(td);
+    });
+    const aoa = TBLX.grab(tbl);
+    return { cols: aoa[0], cell: aoa[1] ? aoa[1][aoa[0].indexOf('سند')] : null };
+  });
+  t(r.cols.indexOf('سند') >= 0, 'ستونی که محتوایش لینک است حذف نمی‌شود', r.cols.join('|'));
+  t(r.cell === 'قرارداد-۸۸.pdf', 'و متنِ لینک همان‌طور بیرون می‌آید', JSON.stringify(r.cell));
 }
 
 t(errs.length === 0, 'هیچ خطای جاوااسکریپتی نداد', errs.join(' | ') || '—');

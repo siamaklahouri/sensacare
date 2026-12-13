@@ -57,9 +57,12 @@ window.TBLX = (function () {
       if (!td) continue;
       seen++;
       if (td.querySelector('input, select, textarea')) return false;
-      if (td.querySelector('button, a')) ctl = true;
+      if (td.querySelector('button')) ctl = true;
       var c = td.cloneNode(true);
-      [].slice.call(c.querySelectorAll('button, a, svg')).forEach(function (x) {
+      /* فقط دکمه و نشانه حذف می‌شوند. متنِ لینک داده است — نامِ
+         فایل، شمارهٔ سند، آدرسِ سامانه — و اگر این‌جا حذفش کنیم،
+         اولین ستونِ لینک‌دار بی‌صدا از خروجی می‌افتد. */
+      [].slice.call(c.querySelectorAll('button, svg')).forEach(function (x) {
         x.parentNode.removeChild(x);
       });
       if (T(c.textContent)) return false;
@@ -247,15 +250,19 @@ window.TBLX = (function () {
   async function saveAll(tables, title) {
     if (!(await lib())) return false;
     try {
-      var wb = book(), taken = [], n = 0;
+      var wb = book(), taken = [], n = 0, skipped = [];
       tables.forEach(function (tbl) {
         var aoa = grab(tbl);
-        if (!aoa || aoa.length < 2) return;
+        if (!aoa || aoa.length < 2) { skipped.push(titleOf(tbl)); return; }
         XLSX.utils.book_append_sheet(wb, sheetOf(aoa), uniq(titleOf(tbl), taken));
         n++;
       });
       if (!n) { alert('هیچ‌کدام از جدول‌های این بخش الان ردیفی ندارند.'); return false; }
       write(wb, title);
+      /* جدولِ خالی بی‌صدا رد نشود: کاربری که سه جدول می‌بیند و فایلی
+         تک‌برگه می‌گیرد، حق دارد بداند چرا. */
+      if (skipped.length)
+        alert('این جدول‌ها ردیفی نداشتند و در فایل نیامدند:\n— ' + skipped.join('\n— '));
       return true;
     } catch (e) {
       console.error('[خروجیِ بخش]', e);
@@ -328,18 +335,57 @@ window.TBLX = (function () {
           .then(function () { b.disabled = false; });
       });
       head.appendChild(b);
+      /* عدد سرِ رندر حساب شده؛ اگر جدولی بعداً آمد یا رفت، برچسب
+         دروغ می‌گوید. پس هر بار که موس روی دکمه می‌رود تازه‌اش
+         می‌کنیم — فایل از اول درست بود، حالا برچسب هم هست. */
+      b.addEventListener('pointerenter', function () {
+        var now = tablesIn(sec).length;
+        var sp = b.querySelector('span');
+        if (sp) sp.textContent = 'اکسلِ همهٔ جدول‌ها (' + faN(now) + ')';
+      });
     });
+  }
+
+  /* سرتیترِ پانل، هر جای پانل که باشد.
+
+     پیش از این فقط «.panel > h3» بود — یعنی سرتیتری که بچهٔ مستقیمِ
+     پانل باشد. سه جدولِ بخشِ «وی‌ام» سرتیترشان داخلِ .vm-head است،
+     پس هیچ دکمه‌ای نمی‌گرفتند و فقط چون آن بخش اتفاقاً سه جدول دارد
+     با دکمهٔ «همهٔ جدول‌ها» قابلِ خروجی بودند. یک جدول کمتر، و اصلاً
+     راهی نبود. */
+  function headOf(pan) {
+    var h = pan.querySelector('h3, h4');
+    if (h && h.closest('.panel') === pan) return h;
+
+    /* پانلی که اصلاً سرتیتر ندارد — بخش‌های مشترک همین‌طورند: ردیفِ
+       اولشان یک نوارِ ابزار است. دکمه را روی همان نوار می‌نشانیم، و
+       اگر نواری هم نبود خودمان یک نوارِ خالی پیش از جدول می‌سازیم.
+       وگرنه آن جدول هیچ راهی برای خروجی ندارد و هیچ‌کس هم خبردار
+       نمی‌شود. */
+    var bar = pan.querySelector(':scope > .sh-bar, :scope > .toolbar, :scope > .vm-head');
+    if (bar) return bar;
+
+    var wrap = pan.querySelector(':scope > .tbl-wrap');
+    if (!wrap) return null;
+    var made = pan.querySelector(':scope > .tx-bar');
+    if (!made) {
+      made = document.createElement('div');
+      made.className = 'tx-bar';
+      pan.insertBefore(made, wrap);
+    }
+    return made;
   }
 
   function fit(root) {
     if (!allowed()) return;
     var scope = root && root.querySelectorAll ? root : document;
     fitSection(scope);
-    [].slice.call(scope.querySelectorAll('.panel > h3')).forEach(function (h) {
-      if (h.querySelector('.tx-go')) return;
-      var pan = h.parentElement;
+    [].slice.call(scope.querySelectorAll('.panel')).forEach(function (pan) {
+      var h = headOf(pan);
+      if (!h || h.querySelector('.tx-go')) return;
       var tbl = pan.querySelector('.tbl-wrap table');
-      if (!tbl || !tbl.querySelector('tbody')) return;
+      if (!tbl || tbl.closest('.panel') !== pan) return;
+      if (!tbl.querySelector('tbody')) return;
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'tx-go';
