@@ -426,9 +426,25 @@ window.SYSTEMS = (function () {
           done(touched(url, t0) ? { state: 'up', ms: ms } : { state: 'blocked', ms: ms });
         }, 60);
       }
+      /* targetAddressSpace یعنی «می‌دانم این نشانی در شبکهٔ محلی
+         است». بی این، کروم درخواست را بی‌صدا می‌اندازد و هیچ‌وقت هم
+         از کاربر اجازه نمی‌پرسد — وضعیتِ اجازه روی prompt می‌ماند و
+         همهٔ ردیف‌ها «نامعلوم» می‌شوند. با این، همان درخواست راهِ
+         پرسیدنِ اجازه را باز می‌کند.
+
+         مرورگری که این گزینه را نمی‌شناسد نادیده‌اش می‌گیرد (کلیدِ
+         ناشناس در RequestInit خطا نمی‌دهد)، پس جای دیگری چیزی خراب
+         نمی‌شود. مقدارش در کروم ۱۵۸ «local» است؛ «private» هم
+         پذیرفته می‌شود و به همان نگاشته می‌شود. */
+      var init = { mode: 'no-cors', cache: 'no-store' };
+      try { init.targetAddressSpace = 'local'; } catch (e) { }
       try {
-        fetch(url, { mode: 'no-cors', cache: 'no-store' }).then(fin, fin);
-      } catch (e) { fin(); }
+        fetch(url, init).then(fin, fin);
+      } catch (e) {
+        /* اگر همین گزینه را نپذیرفت، بی آن یک بار دیگر. */
+        try { fetch(url, { mode: 'no-cors', cache: 'no-store' }).then(fin, fin); }
+        catch (e2) { fin(); }
+      }
     });
   }
 
