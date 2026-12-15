@@ -83,13 +83,6 @@
   var NAMED = /[A-Za-z\u0621-\u06CC]/;
   function usable(th) {
     if (!th) return false;
-    /* ستونی که خودش گفته داده نیست. تا پیش از این تنها راهِ کنار
-       گذاشتنِ یک ستون، بی‌اسم بودنِ سرش بود؛ ولی ستونی مثلِ «پینگ»
-       هم اسم دارد هم ستونِ داده نیست — خانه‌هایش دکمه‌اند و مقدارشان
-       هر لحظه عوض می‌شود. مرتب‌سازی روی چنین ستونی یعنی ترتیبی که
-       زیرِ دستِ آدم تکان می‌خورد، و کادرِ فیلترش پیش از زدنِ دکمه
-       روی هیچ‌چیز کار می‌کند. */
-    if (th.classList.contains("ts-skip")) return false;
     if (th.querySelector(".edit-toggle-wrap, .del-toggle-wrap")) return false;
     var t = th.textContent.replace(/\s+/g, "");
     if (!t || t === "#" || t === "ردیف") return false;

@@ -1477,13 +1477,6 @@ window.KARTABL_IDB      = "{{IDB}}";
         <input type="text" id="syFind" data-ascii placeholder="جست‌وجو در همهٔ ستون‌های این برگه…"
                autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
         <span class="sy-count" id="syCount"></span>
-        <span class="sy-png" id="syPingBar" hidden>
-          <button type="button" class="btn btn-ghost btn-sm" id="syPingAll"
-                  title="از همین مرورگر و همین شبکه، نه از سرور">
-            <svg class="st-ic ic-wifi" aria-hidden="true"><use href="#i-wifi"></use></svg> پینگِ همه</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="syPingStop" hidden>ایست</button>
-          <span class="sy-count" id="syPingNote"></span>
-        </span>
       </div>
 
       <div class="cards" id="syCards"></div>
@@ -1498,7 +1491,7 @@ window.KARTABL_IDB      = "{{IDB}}";
         </div>
 
         <div class="sy-add" id="syAdd"></div>
-        <div class="save-hint" style="margin-top:9px;">هر خانه را همان‌جا تغییر دهید؛ خودش ذخیره می‌شود. آی‌پی یا یوزرِ تکراری قرمز می‌شود. خواندن از اکسل چیزی را پاک نمی‌کند: ردیف‌های تازه اضافه می‌شوند و تکراری‌ها رد. ستونِ پینگ از همین مرورگر و همین شبکه می‌پرسد، نه از سرور — پس آی‌پیِ داخلیِ شرکت را هم می‌بیند. سبز یعنی جواب داد، قرمز یعنی تا دو ثانیه و نیم جوابی نیامد (خاموش، یا فایروالی که بسته‌ها را می‌اندازد). «؟» یعنی مرورگر این درخواست را نفرستاد و از این‌جا چیزی معلوم نیست؛ در کروم باید از قفلِ کنارِ نشانیِ سایت «شبکهٔ محلی» را روی «اجازه» گذاشت.</div>
+        <div class="save-hint" style="margin-top:9px;">هر خانه را همان‌جا تغییر دهید؛ خودش ذخیره می‌شود. آی‌پی یا یوزرِ تکراری قرمز می‌شود. خواندن از اکسل چیزی را پاک نمی‌کند: ردیف‌های تازه اضافه می‌شوند و تکراری‌ها رد.</div>
       </div>
     </section>
 

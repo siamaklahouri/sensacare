@@ -281,11 +281,7 @@
       var rows = [].slice.call(tb.querySelectorAll('tr'));
       var cells = [].slice.call(head.children);
       cells.forEach(function (th, i) {
-        /* ستونِ پینگ اسم دارد، پس قاعدهٔ «بی‌اسم‌ها را بینداز» نگهش
-           می‌داشت — ولی خانه‌هایش فقط دکمه‌اند و دکمه چاپ نمی‌شود،
-           یعنی روی کاغذ یک ستونِ خالی با سرِ «پینگ» می‌ماند. */
         var drop = th.classList.contains('col-del') ||
-                   th.classList.contains('col-png') ||
                    !!th.querySelector('.edit-toggle-wrap, .del-toggle-wrap');
         if (!drop) {
           var name = String(th.textContent || '').replace(/\s+/g, '');
@@ -446,7 +442,6 @@
       var n = 0;
       [].forEach.call(head.children, function (th, i) {
         if (th.classList.contains('col-del')) return;
-        if (th.classList.contains('col-png')) return;
         if (th.querySelector('.edit-toggle-wrap, .del-toggle-wrap')) return;
         var name = String(th.textContent || '').replace(/\s+/g, '');
         if ((!name || !NAMED_TH.test(name)) && rows.every(function (tr) {
