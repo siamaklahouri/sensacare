@@ -331,7 +331,7 @@ window.SYSTEMS = (function () {
   var LANE = 4;      /* بیشترین درخواستِ هم‌زمان — شبکهٔ شرکت نباید زیر بار برود */
   var CAP  = 150;    /* بیشترین ردیف در یک بار زدنِ دکمه */
 
-  var PG = { seen: {}, busy: false, stop: false, note: '' };
+  var PG = { seen: {}, busy: false, stop: false, note: '', want: {} };
 
   function ascii(v) {
     return txt(v)
@@ -368,7 +368,30 @@ window.SYSTEMS = (function () {
      رفته، مدت دارد — حتی وقتی شکست خورده (۲٫۴ و ۹٫۶ و ۳۰۶۲
      میلی‌ثانیه در سه حالتِ سنجیده‌شده). پس مدتِ صفر یعنی «نفرستاد»،
      نه «جواب داد». */
+  /* ردها را خودمان برمی‌داریم، نه از بافرِ performance.
+
+     این هم از یک اشتباهِ واقعی آمد: نسخهٔ اول getEntriesByName را
+     می‌خواند و روی کارتابلِ واقعی همهٔ ردیف‌ها «نامعلوم» شدند. علتش
+     این است که بافرِ ردهای شبکه در کروم سقف دارد — دویست و پنجاه رد
+     — و کارتابل با درخواست‌های ذخیره و تازه‌سازی پُرش می‌کند. از آن
+     به بعد getEntriesByName هیچ برنمی‌گرداند، و کدِ ما نبودنِ رد را
+     «مرورگر نفرستاد» می‌فهمید. این را سنجیدم: پس از ۲۵۰ درخواست،
+     getEntriesByName صفر داد و PerformanceObserver همان رد را دید.
+     Observer سقف ندارد، پس منبعِ اصلی همین است و بافر فقط پشتیبان. */
+  var MARK = {};
+  try {
+    new PerformanceObserver(function (list) {
+      var e = list.getEntries();
+      for (var i = 0; i < e.length; i++) {
+        /* فقط ردِ همان چیزهایی که خودمان خواسته‌ایم، وگرنه این
+           شیء با هر درخواستِ صفحه بزرگ و بزرگ‌تر می‌شود. */
+        if (PG.want[e[i].name]) MARK[e[i].name] = e[i].duration;
+      }
+    }).observe({ type: 'resource', buffered: false });
+  } catch (x) { }
+
   function touched(url, t0) {
+    if (Object.prototype.hasOwnProperty.call(MARK, url)) return MARK[url] > 0;
     try {
       var e = performance.getEntriesByName(url);
       for (var i = e.length - 1; i >= 0; i--) {
@@ -382,8 +405,14 @@ window.SYSTEMS = (function () {
        up      — چیزی آن‌جا جواب داد
        down    — تا پایانِ مهلت هیچ جوابی نیامد
        blocked — مرورگر اصلاً نفرستاد؛ از این‌جا چیزی نمی‌شود فهمید */
+  var SEQ = 0;
+
   function probe(h) {
-    var url = 'https://' + h + '/';
+    /* هر بار نشانیِ تازه: اگر نشانی یکی باشد، ردِ بررسیِ قبلی
+       جوابِ این بررسی می‌شود — و نتیجه‌ای از پنج دقیقه پیش به اسمِ
+       همین حالا نوشته می‌شود. */
+    var url = 'https://' + h + '/?p=' + (++SEQ);
+    PG.want[url] = 1;
     var t0 = now();
     return new Promise(function (done) {
       var over = false;
@@ -956,5 +985,5 @@ window.SYSTEMS = (function () {
   return { wire: wire, render: render, rows: rows, cols: cols, v1: v1,
            sheets: sheets, go: go, book: book, schema: SCHEMA, legacy: LEGACY,
            /* برای آزمون: خودِ بررسی، و نتیجه‌های همین لحظه. */
-           pingAll: pngAll, pingHost: host, pingSeen: PG };
+           pingAll: pngAll, pingHost: host, pingSeen: PG, pingMarks: MARK };
 })();

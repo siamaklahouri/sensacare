@@ -34,7 +34,8 @@ async function sheet(withIp) {
           { c0: 'انبار',  c1: ip ? '۱۰.۱.۱.۲۰' : 'دو' },
           { c0: 'سرور',   c1: ip ? '10.1.1.10' : 'سه' },
           { c0: 'بی‌آیپی', c1: ip ? 'ندارد'     : 'چهار' },
-          { c0: 'سدشده', c1: ip ? '10.1.1.30' : 'پنج' }
+          { c0: 'سدشده', c1: ip ? '10.1.1.30' : 'پنج' },
+          { c0: 'بافرپر', c1: ip ? '10.1.1.41' : 'شش' }
         ]
       }]
     };
@@ -53,7 +54,7 @@ async function sheet(withIp) {
 
    پس سه دسته نشانی می‌سازیم: جواب‌دهنده، بی‌جواب، و آن‌که مرورگر
    اصلاً نفرستاده (ردِ performance با مدتِ صفر). */
-async function fakeFetch(up, blocked) {
+async function fakeFetch(up, blocked, deaf) {
   await p.evaluate(a => {
     window.__pg = { calls: [], live: 0, peak: 0, marks: {} };
     var realGet = performance.getEntriesByName.bind(performance);
@@ -73,6 +74,12 @@ async function fakeFetch(up, blocked) {
           /* مرورگر نفرستاد: خطای فوری، و ردی با مدتِ صفر */
           window.__pg.marks[url] = { startTime: t0, duration: 0 };
           setTimeout(function () { window.__pg.live--; rej(new TypeError('x')); }, 1);
+        } else if (a.deaf.indexOf(ip) >= 0) {
+          /* درخواست رفته و شکست خورده، ولی بافرِ ردها پر است و
+             getEntriesByName چیزی نمی‌دهد. ردش فقط آن‌جایی هست که
+             Observer می‌نویسد. */
+          SYSTEMS.pingMarks[url] = 7.4;
+          setTimeout(function () { window.__pg.live--; rej(new TypeError('x')); }, 30);
         } else if (a.up.indexOf(ip) >= 0) {
           window.__pg.marks[url] = { startTime: t0, duration: 9.6 };
           setTimeout(function () { window.__pg.live--; rej(new TypeError('x')); }, 30);
@@ -80,7 +87,7 @@ async function fakeFetch(up, blocked) {
         /* بقیه هیچ‌وقت جواب نمی‌دهند */
       });
     };
-  }, { up: up, blocked: blocked || [] });
+  }, { up: up, blocked: blocked || [], deaf: deaf || [] });
 }
 
 console.log('===== ستون فقط وقتی هست که آی‌پی باشد =====');
@@ -93,7 +100,7 @@ console.log('===== ستون فقط وقتی هست که آی‌پی باشد ===
     bar: !document.getElementById('syPingBar').hidden
   }));
   t(a.th, 'سرستونِ «پینگ» آمد');
-  t(a.btn === 4, 'ردیف‌های آی‌پی‌دار دکمه گرفتند', a.btn + ' دکمه');
+  t(a.btn === 5, 'ردیف‌های آی‌پی‌دار دکمه گرفتند', a.btn + ' دکمه');
   t(a.dash === 1, 'و ردیفی که آی‌پی ندارد، دکمه هم ندارد', a.dash + ' خط تیره');
   t(a.bar, 'و «پینگِ همه» بالای جدول پیداست');
 
@@ -110,7 +117,7 @@ console.log('===== ستون فقط وقتی هست که آی‌پی باشد ===
 console.log('\n===== بی‌کلیک، هیچ درخواستی نمی‌رود =====');
 {
   await sheet(true);
-  await fakeFetch(['10.1.1.10'], ['10.1.1.30']);
+  await fakeFetch(['10.1.1.10'], ['10.1.1.30'], ['10.1.1.41']);
   await p.evaluate(() => SYSTEMS.render());
   await p.waitForTimeout(600);
   const n = await p.evaluate(() => window.__pg.calls.length);
@@ -154,6 +161,19 @@ console.log('\n===== یک ردیف =====');
   t(/png-dun/.test(k.cls) && !/png-up/.test(k.cls),
     'درخواستی که مرورگر نفرستاد، سبز نمی‌شود', k.cls);
   t(/نامعلوم/.test(k.tip), 'و می‌گوید نامعلوم است، نه اینکه دستگاه خاموش است', k.tip);
+
+  /* بافرِ ردهای شبکه در کروم سقف دارد (۲۵۰) و کارتابل پُرش می‌کند؛
+     از آن به بعد getEntriesByName هیچ نمی‌دهد. اگر کد فقط به آن
+     تکیه کند، درخواستی که واقعاً رفته «نامعلوم» می‌شود — و یک بار
+     روی کارتابلِ واقعی همین شد و همهٔ ردیف‌ها «؟» شدند. */
+  await p.evaluate(() => document.querySelector('#syBody [data-sy-png="10.1.1.41"]').click());
+  await p.waitForTimeout(500);
+  const g = await p.evaluate(() => {
+    const el = document.querySelector('#syBody [data-sy-png="10.1.1.41"]');
+    return { cls: el.className, tip: el.title };
+  });
+  t(/png-up/.test(g.cls),
+    'درخواستی که رفته ولی ردش در بافر نیست، سبز می‌شود — نه نامعلوم', g.cls);
 }
 
 console.log('\n===== پینگِ همه =====');
