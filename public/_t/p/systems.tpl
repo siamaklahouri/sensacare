@@ -354,21 +354,67 @@ window.SYSTEMS = (function () {
     try { return Math.round(performance.now()); } catch (e) { return Date.now(); }
   }
 
-  /* یک نشانی. هر جوابی پیش از مهلت یعنی «هست»، مهلت یعنی «نیست». */
+  /* آیا این درخواست واقعاً به شبکه رفت؟
+
+     این نگهبانِ اصلیِ این ستون است و از یک اشتباهِ واقعی آمده:
+     نسخهٔ اولِ همین کد هر خطایی را «جواب داد» می‌خواند، و روی
+     کروم همهٔ ردیف‌ها — حتی دستگاه‌های خاموش — سبز شدند. چون کروم
+     دسترسی صفحهٔ اینترنتی به شبکهٔ محلی را پشتِ یک اجازه گذاشته
+     (Local Network Access) و تا آن اجازه داده نشود، درخواست را
+     خودش می‌اندازد. خطایش هم دقیقاً همان شکلِ «پورت بسته» است.
+
+     راهِ جداکردنشان اندازه‌گیری شد: درخواستی که مرورگر پیش از
+     شبکه انداخته، در performance مدتش صفر است؛ درخواستی که واقعاً
+     رفته، مدت دارد — حتی وقتی شکست خورده (۲٫۴ و ۹٫۶ و ۳۰۶۲
+     میلی‌ثانیه در سه حالتِ سنجیده‌شده). پس مدتِ صفر یعنی «نفرستاد»،
+     نه «جواب داد». */
+  function touched(url, t0) {
+    try {
+      var e = performance.getEntriesByName(url);
+      for (var i = e.length - 1; i >= 0; i--) {
+        if (e[i].startTime + 2 >= t0) return e[i].duration > 0;
+      }
+    } catch (x) { }
+    return false;
+  }
+
+  /* یک نشانی، با سه جواب:
+       up      — چیزی آن‌جا جواب داد
+       down    — تا پایانِ مهلت هیچ جوابی نیامد
+       blocked — مرورگر اصلاً نفرستاد؛ از این‌جا چیزی نمی‌شود فهمید */
   function probe(h) {
+    var url = 'https://' + h + '/';
     var t0 = now();
     return new Promise(function (done) {
       var over = false;
-      var tmr = setTimeout(function () { over = true; done({ up: false, ms: WAIT }); }, WAIT);
+      var tmr = setTimeout(function () { over = true; done({ state: 'down', ms: WAIT }); }, WAIT);
       function fin() {
         if (over) return;
         clearTimeout(tmr);
-        done({ up: true, ms: Math.max(0, now() - t0) });
+        var ms = Math.max(0, now() - t0);
+        /* ردِ performance کمی بعد از خودِ جواب نوشته می‌شود. */
+        setTimeout(function () {
+          done(touched(url, t0) ? { state: 'up', ms: ms } : { state: 'blocked', ms: ms });
+        }, 60);
       }
       try {
-        fetch('https://' + h + '/', { mode: 'no-cors', cache: 'no-store' }).then(fin, fin);
+        fetch(url, { mode: 'no-cors', cache: 'no-store' }).then(fin, fin);
       } catch (e) { fin(); }
     });
+  }
+
+  /* اگر مرورگر اجازهٔ شبکهٔ محلی را نداده باشد، همین را می‌گوید —
+     به‌جای اینکه آدم بنشیند و حدس بزند چرا همه‌چیز نامعلوم است. */
+  function why(cb) {
+    try {
+      navigator.permissions.query({ name: 'local-network-access' }).then(function (st) {
+        cb(st.state === 'denied'
+          ? 'مرورگر دسترسی به شبکهٔ محلی را رد کرده — از قفلِ کنارِ نشانیِ سایت، «شبکهٔ محلی» را روی «اجازه» بگذارید.'
+          : (st.state === 'prompt'
+             ? 'مرورگر هنوز اجازهٔ شبکهٔ محلی را نگرفته — وقتی پرسید «اجازه» را بزنید.'
+             : ''));
+      }, function () { cb(''); });
+    } catch (e) { cb(''); }
   }
 
   /* نشانیِ آزمایشی: در همان شبکه، ولی در جدول نیست. */
@@ -383,8 +429,10 @@ window.SYSTEMS = (function () {
     }
     if (!pick) return Promise.resolve('');
     return probe(pick).then(function (r) {
-      return r.up ? ('نتیجه‌ها مشکوک‌اند: نشانیِ ' + pick + ' هم که در جدول نیست «جواب داد» — ' +
-                     'یعنی یا آن دستگاه هست، یا مرورگر اجازهٔ شبکهٔ داخلی را نمی‌دهد.') : '';
+      return r.state === 'up'
+        ? ('نتیجه‌ها مشکوک‌اند: نشانیِ ' + pick + ' هم که در جدول نیست جواب داد — ' +
+           'یعنی چیزی در این شبکه به‌جای همهٔ نشانی‌ها جواب می‌دهد.')
+        : '';
     });
   }
 
@@ -393,14 +441,26 @@ window.SYSTEMS = (function () {
     return '<td class="sy-png-c">' + pngBtn(h) + '</td>';
   }
 
+  /* نتیجه فقط رنگ است، بی متن — خواستهٔ خودِ کاربر: سبز یعنی جواب
+     داد، قرمز یعنی نداد. ولی حرفش در title و aria-label می‌ماند، پس
+     نگه‌داشتنِ ماوس و صفحه‌خوان هر دو همان را می‌گویند. حالتِ سوم
+     عمداً نه سبز است نه قرمز: «نامعلوم» یعنی مرورگر نفرستاده و از
+     این‌جا چیزی معلوم نیست — و آن را نباید به رنگِ «نداد» نشان داد،
+     چون دستگاه ممکن است روشن باشد. */
   function pngBtn(h) {
     var s = PG.seen[h];
-    var cls = 'btn-png', lbl = 'پینگ';
-    if (s && s.wait) { cls += ' png-wait'; lbl = '…'; }
-    else if (s && s.up) { cls += ' png-up'; lbl = 'جواب داد <i>' + fa(s.ms) + '</i>'; }
-    else if (s) { cls += ' png-no'; lbl = 'جوابی نداد'; }
+    var cls = 'btn-png', lbl = 'پینگ', tip = 'بررسی از همین مرورگر و همین شبکه';
+    if (s && s.wait) { cls += ' png-wait'; lbl = '•'; tip = 'در حال بررسی…'; }
+    else if (s && s.state === 'up') {
+      cls += ' png-up'; lbl = ''; tip = 'جواب داد — ' + fa(s.ms) + ' میلی‌ثانیه';
+    } else if (s && s.state === 'down') {
+      cls += ' png-no'; lbl = ''; tip = 'جوابی نداد';
+    } else if (s) {
+      cls += ' png-dun'; lbl = '؟';
+      tip = 'نامعلوم: مرورگر این درخواست را نفرستاد، پس از این‌جا نمی‌شود فهمید دستگاه روشن است یا نه';
+    }
     return '<button type="button" class="' + cls + '" data-sy-png="' + esc(h) + '"' +
-           ' title="از همین مرورگر و همین شبکه">' + lbl + '</button>';
+           ' title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' + lbl + '</button>';
   }
 
   /* فقط خانه‌های همین نشانی را تازه می‌کند. render‌ِ کامل همهٔ
@@ -491,13 +551,25 @@ window.SYSTEMS = (function () {
        می‌کشد، و پشتِ آن ماندن یعنی دکمه زده شود و دو ثانیه و نیم
        هیچ اتفاقی نیفتد. */
     function finish(warn) {
-      var up = 0;
-      for (var j = 0; j < jobs.length; j++) if (PG.seen[jobs[j]] && PG.seen[jobs[j]].up) up++;
+      var up = 0, dun = 0;
+      for (var j = 0; j < jobs.length; j++) {
+        var r = PG.seen[jobs[j]];
+        if (!r) continue;
+        if (r.state === 'up') up++;
+        else if (r.state === 'blocked') dun++;
+      }
       PG.busy = false;
       PG.note = (PG.stop ? 'ایستاد — ' : '') + fa(up) + ' از ' + fa(done) + ' جواب داد' +
                 (cut ? '؛ فقط ' + fa(CAP) + ' ردیفِ اول' : '') +
                 (warn ? ' • ' + warn : '');
       pngBar();
+      /* اگر مرورگر نفرستاده، همان را بنویس — و اگر دلیلش را از خودِ
+         مرورگر می‌شود پرسید، دلیل را هم. */
+      if (dun) {
+        PG.note += ' • ' + fa(dun) + ' تا نامعلوم ماند: مرورگر نفرستاد';
+        pngBar();
+        why(function (msg) { if (msg) { PG.note += ' — ' + msg; pngBar(); } });
+      }
     }
 
     var ward = guard(jobs);
@@ -520,7 +592,7 @@ window.SYSTEMS = (function () {
       cols().map(function (c) {
         return '<th style="width:' + width(c, all) + 'ch;">' + esc(c.t) + '</th>';
       }).join('') +
-      (colFor('ip') ? '<th style="width:104px;" class="col-png ts-skip">پینگ</th>' : '') +
+      (colFor('ip') ? '<th style="width:62px;" class="col-png ts-skip">پینگ</th>' : '') +
       '<th style="width:96px;" class="col-del"></th></tr>';
   }
 

@@ -33,7 +33,8 @@ async function sheet(withIp) {
           { c0: 'پذیرش',  c1: ip ? '10.1.1.10' : 'یک' },
           { c0: 'انبار',  c1: ip ? '۱۰.۱.۱.۲۰' : 'دو' },
           { c0: 'سرور',   c1: ip ? '10.1.1.10' : 'سه' },
-          { c0: 'بی‌آیپی', c1: ip ? 'ندارد'     : 'چهار' }
+          { c0: 'بی‌آیپی', c1: ip ? 'ندارد'     : 'چهار' },
+          { c0: 'سدشده', c1: ip ? '10.1.1.30' : 'پنج' }
         ]
       }]
     };
@@ -42,23 +43,44 @@ async function sheet(withIp) {
   await p.waitForTimeout(200);
 }
 
-/* fetchِ ساختگی: هر نشانی که در «up» باشد زود جواب می‌دهد، بقیه
-   هرگز — یعنی مهلت می‌خورند، همان‌طور که میزبانِ نبوده. */
-async function fakeFetch(up) {
-  await p.evaluate(list => {
-    window.__pg = { calls: [], live: 0, peak: 0 };
+/* fetchِ ساختگی، و کنارش performance ساختگی — چون قاعدهٔ این ستون
+   همین است: خطای زود فقط وقتی «جواب داد» است که درخواست واقعاً به
+   شبکه رفته باشد، و «رفتن به شبکه» از مدتِ ردِ performance فهمیده
+   می‌شود. نسخهٔ اولِ این کد این شرط را نداشت و روی کرومِ واقعی همهٔ
+   ردیف‌ها — حتی دستگاه‌های خاموش — سبز شدند، چون کروم دسترسی به
+   شبکهٔ محلی را پشتِ اجازه گذاشته و خودش درخواست را می‌اندازد؛
+   خطایش هم همان شکلِ «پورت بسته» است.
+
+   پس سه دسته نشانی می‌سازیم: جواب‌دهنده، بی‌جواب، و آن‌که مرورگر
+   اصلاً نفرستاده (ردِ performance با مدتِ صفر). */
+async function fakeFetch(up, blocked) {
+  await p.evaluate(a => {
+    window.__pg = { calls: [], live: 0, peak: 0, marks: {} };
+    var realGet = performance.getEntriesByName.bind(performance);
+    performance.getEntriesByName = function (name) {
+      if (window.__pg.marks[name]) return [window.__pg.marks[name]];
+      return realGet(name);
+    };
     window.fetch = function (u) {
-      var m = String(u).match(/^https:\/\/([0-9.]+)\//);
-      var ip = m ? m[1] : '';
+      var url = String(u);
+      var ip = (url.match(/^https:\/\/([0-9.]+)\//) || [])[1] || '';
+      var t0 = performance.now();
       window.__pg.calls.push(ip);
       window.__pg.live++;
       if (window.__pg.live > window.__pg.peak) window.__pg.peak = window.__pg.live;
       return new Promise(function (res, rej) {
-        if (list.indexOf(ip) >= 0) setTimeout(function () { window.__pg.live--; rej(new TypeError('x')); }, 30);
+        if (a.blocked.indexOf(ip) >= 0) {
+          /* مرورگر نفرستاد: خطای فوری، و ردی با مدتِ صفر */
+          window.__pg.marks[url] = { startTime: t0, duration: 0 };
+          setTimeout(function () { window.__pg.live--; rej(new TypeError('x')); }, 1);
+        } else if (a.up.indexOf(ip) >= 0) {
+          window.__pg.marks[url] = { startTime: t0, duration: 9.6 };
+          setTimeout(function () { window.__pg.live--; rej(new TypeError('x')); }, 30);
+        }
         /* بقیه هیچ‌وقت جواب نمی‌دهند */
       });
     };
-  }, up);
+  }, { up: up, blocked: blocked || [] });
 }
 
 console.log('===== ستون فقط وقتی هست که آی‌پی باشد =====');
@@ -71,7 +93,7 @@ console.log('===== ستون فقط وقتی هست که آی‌پی باشد ===
     bar: !document.getElementById('syPingBar').hidden
   }));
   t(a.th, 'سرستونِ «پینگ» آمد');
-  t(a.btn === 3, 'سه ردیفِ آی‌پی‌دار دکمه گرفتند', a.btn + ' دکمه');
+  t(a.btn === 4, 'ردیف‌های آی‌پی‌دار دکمه گرفتند', a.btn + ' دکمه');
   t(a.dash === 1, 'و ردیفی که آی‌پی ندارد، دکمه هم ندارد', a.dash + ' خط تیره');
   t(a.bar, 'و «پینگِ همه» بالای جدول پیداست');
 
@@ -88,7 +110,7 @@ console.log('===== ستون فقط وقتی هست که آی‌پی باشد ===
 console.log('\n===== بی‌کلیک، هیچ درخواستی نمی‌رود =====');
 {
   await sheet(true);
-  await fakeFetch(['10.1.1.10']);
+  await fakeFetch(['10.1.1.10'], ['10.1.1.30']);
   await p.evaluate(() => SYSTEMS.render());
   await p.waitForTimeout(600);
   const n = await p.evaluate(() => window.__pg.calls.length);
@@ -103,21 +125,35 @@ console.log('\n===== یک ردیف =====');
   const r = await p.evaluate(() => ({
     calls: window.__pg.calls.slice(),
     cls: document.querySelector('#syBody [data-sy-png="10.1.1.10"]').className,
-    txt: document.querySelector('#syBody [data-sy-png="10.1.1.10"]').textContent.trim()
+    txt: document.querySelector('#syBody [data-sy-png="10.1.1.10"]').textContent.trim(),
+    tip: document.querySelector('#syBody [data-sy-png="10.1.1.10"]').title
   }));
   t(r.calls.length === 1 && r.calls[0] === '10.1.1.10',
     'فقط همان نشانی زده شد، فقط یک بار', JSON.stringify(r.calls));
-  t(/png-up/.test(r.cls) && r.txt.indexOf('جواب داد') === 0,
-    'جوابِ زود یعنی «جواب داد»', r.txt);
+  t(/png-up/.test(r.cls) && !r.txt, 'جوابِ زودِ واقعی سبز می‌شود، بی متن', r.txt || '(بی متن)');
+  t(/جواب داد/.test(r.tip), 'و حرفش در راهنمای روی نشانگر می‌ماند', r.tip);
 
   await p.evaluate(() => document.querySelector('#syBody [data-sy-png="10.1.1.20"]').click());
   await p.waitForTimeout(2900);
   const d = await p.evaluate(() => ({
     cls: document.querySelector('#syBody [data-sy-png="10.1.1.20"]').className,
-    txt: document.querySelector('#syBody [data-sy-png="10.1.1.20"]').textContent.trim()
+    txt: document.querySelector('#syBody [data-sy-png="10.1.1.20"]').textContent.trim(),
+    tip: document.querySelector('#syBody [data-sy-png="10.1.1.20"]').title
   }));
-  t(/png-no/.test(d.cls) && d.txt === 'جوابی نداد',
-    'و بی‌جواب ماندن تا پایانِ مهلت یعنی «جوابی نداد»', d.txt);
+  t(/png-no/.test(d.cls) && !d.txt, 'و بی‌جواب ماندن تا پایانِ مهلت قرمز می‌شود', d.cls);
+  t(/جوابی نداد/.test(d.tip), 'با همان حرف در راهنما', d.tip);
+
+  /* مهم‌ترین سنجهٔ این فایل: درخواستی که مرورگر نفرستاده نباید سبز
+     شود. یک بار همین اتفاق افتاد و همهٔ ردیف‌ها دروغ سبز شدند. */
+  await p.evaluate(() => document.querySelector('#syBody [data-sy-png="10.1.1.30"]').click());
+  await p.waitForTimeout(500);
+  const k = await p.evaluate(() => {
+    const el = document.querySelector('#syBody [data-sy-png="10.1.1.30"]');
+    return { cls: el.className, txt: el.textContent.trim(), tip: el.title };
+  });
+  t(/png-dun/.test(k.cls) && !/png-up/.test(k.cls),
+    'درخواستی که مرورگر نفرستاد، سبز نمی‌شود', k.cls);
+  t(/نامعلوم/.test(k.tip), 'و می‌گوید نامعلوم است، نه اینکه دستگاه خاموش است', k.tip);
 }
 
 console.log('\n===== پینگِ همه =====');

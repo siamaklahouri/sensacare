@@ -118,21 +118,36 @@
   .sy-png-c{ text-align:center; white-space:nowrap; }
   .png-non{ color:var(--ink-faint); }
 
+  /* نتیجه نقطه است، نه جمله: سبز جواب داد، قرمز نداد. حرفش در
+     title و aria-label هست، پس ماوس و صفحه‌خوان هر دو می‌گویندش. */
   .btn-png{
-    font-family:var(--font); font-size:11px; line-height:1.6;
-    padding:3px 9px; border-radius:8px; cursor:pointer;
-    border:1px solid var(--card-border); background:var(--white);
-    color:var(--ink-soft); transition:border-color .15s, color .15s, background .15s;
+    width:22px; height:22px; padding:0; border-radius:50%;
+    display:inline-flex; align-items:center; justify-content:center;
+    font-family:var(--font); font-size:11px; line-height:1; cursor:pointer;
+    border:1px dashed var(--card-border); background:transparent;
+    color:var(--ink-faint);
+    transition:border-color .15s, background .15s, color .15s, transform .12s;
   }
-  .btn-png:hover{ border-color:var(--brass); color:var(--brass-ink); }
-  .btn-png i{ font-style:normal; opacity:.75; font-size:10px; }
-  .btn-png.png-wait{ color:var(--ink-faint); }
+  .btn-png:hover{ border-color:var(--brass); color:var(--brass-ink); transform:scale(1.12); }
+  .btn-png.png-wait{ border-style:solid; color:var(--ink-faint); }
+  /* سبزِ روشن‌تر و قرمزِ تیره‌تر از سبز و قرمزِ عمومیِ کارتابل —
+     خواستهٔ خودِ کاربر. این دو نقطه متن ندارند، پس برخلافِ جاهای
+     دیگر لازم نیست رنگشان با نوشتهٔ سفیدِ رویشان کنتراست بدهد؛ فقط
+     باید از زمینهٔ ردیف جدا باشند و از هم. */
   .btn-png.png-up{
-    border-color:color-mix(in srgb, var(--green) 45%, var(--card-border));
-    background:var(--green-bg); color:var(--green-ink);
+    border:1px solid #1BA85C; background:#1BA85C; color:#fff;
   }
   .btn-png.png-no{
-    border-color:color-mix(in srgb, var(--amber) 45%, var(--card-border));
-    background:var(--amber-bg); color:var(--amber-ink);
+    border:1px solid #7A121A; background:#7A121A; color:#fff;
+  }
+  /* روی تمِ شب، قرمزِ تیره توی زمینهٔ تیره گم می‌شود. همان‌قدر تیره
+     می‌ماند که از سبز و از زمینه جدا باشد، نه تیره‌تر. */
+  :root[data-theme="dark"] .btn-png.png-no{
+    border-color:#A3202A; background:#A3202A;
+  }
+  /* نه سبز نه قرمز: این‌جا هیچ‌چیز معلوم نشد. */
+  .btn-png.png-dun{
+    border:1px solid var(--amber, #B8860B); background:var(--amber-bg);
+    color:var(--amber-ink); font-weight:700;
   }
   @media print{ .sy-png{ display:none !important; } }
