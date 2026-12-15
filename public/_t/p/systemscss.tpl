@@ -108,3 +108,31 @@
     border-radius:10px; padding:8px 12px; margin-bottom:12px;
   }
   @media print{ .sy-old{ display:none !important; } }
+
+  /* ---------- ستونِ پینگ ----------
+     نتیجه سه حالت دارد و هر سه باید بی‌رنگ هم خوانده شوند، چون
+     رنگ‌کوری هست و چاپِ سیاه‌وسفید هم: متنِ خودِ دکمه حالت را
+     می‌گوید، رنگ فقط کمکِ چشم است. */
+  .sy-png{ display:inline-flex; align-items:center; gap:6px; }
+  .sy-png .btn-sm svg.st-ic{ width:14px; height:14px; }
+  .sy-png-c{ text-align:center; white-space:nowrap; }
+  .png-non{ color:var(--ink-faint); }
+
+  .btn-png{
+    font-family:var(--font); font-size:11px; line-height:1.6;
+    padding:3px 9px; border-radius:8px; cursor:pointer;
+    border:1px solid var(--card-border); background:var(--white);
+    color:var(--ink-soft); transition:border-color .15s, color .15s, background .15s;
+  }
+  .btn-png:hover{ border-color:var(--brass); color:var(--brass-ink); }
+  .btn-png i{ font-style:normal; opacity:.75; font-size:10px; }
+  .btn-png.png-wait{ color:var(--ink-faint); }
+  .btn-png.png-up{
+    border-color:color-mix(in srgb, var(--green) 45%, var(--card-border));
+    background:var(--green-bg); color:var(--green-ink);
+  }
+  .btn-png.png-no{
+    border-color:color-mix(in srgb, var(--amber) 45%, var(--card-border));
+    background:var(--amber-bg); color:var(--amber-ink);
+  }
+  @media print{ .sy-png{ display:none !important; } }

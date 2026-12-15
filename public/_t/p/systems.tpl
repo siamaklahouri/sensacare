@@ -292,6 +292,226 @@ window.SYSTEMS = (function () {
     return Math.max(6, Math.min(34, n + 4));
   }
 
+  /* ---------- پینگ، از همین مرورگر ----------
+     این ستون عمداً از سرور نمی‌پرسد. آی‌پی‌های این جدول داخلیِ خودِ
+     شرکت‌اند و سرورِ ما بیرونِ آن شبکه است: هر چه از آن‌جا بپرسیم
+     جوابش «نرسیدم» است، چه دستگاه روشن باشد چه خاموش. تنها جایی که
+     واقعاً داخلِ آن شبکه است، همین مرورگرِ کسی است که جدول را باز
+     کرده. پس بررسی همین‌جا انجام می‌شود، با شبکهٔ خودِ او.
+
+     مرورگر ICMP ندارد، پس این «پینگ» به معنیِ دقیقِ کلمه نیست. کاری
+     که می‌کند این است: یک درخواست به https://<آی‌پی>/ می‌فرستد و
+     فقط به زمانِ جواب نگاه می‌کند، نه به محتوای آن:
+
+       • هر جوابی که زود برسد — حتی «پورت بسته است» یا «گواهی خراب
+         است» — یعنی چیزی آن‌جا هست و جواب داده.
+       • هیچ جوابی تا پایانِ مهلت نرسد یعنی کسی جواب نداد.
+
+     این را روی همین کانتینر سنجیدم: نشانیِ زنده با پورتِ بسته در
+     دو تا هشت هزارم ثانیه رد شد، و نشانیِ بی‌میزبان سه ثانیه طول
+     کشید تا رد شود. یعنی فاصله واقعی است و قابلِ اتکا.
+
+     https عمدی است، نه سلیقه: کارتابل روی https باز می‌شود و
+     درخواستِ http از صفحهٔ https را خودِ مرورگر پیش از رفتن به شبکه
+     می‌اندازد («محتوای مخلوط»). آن‌وقت همهٔ ردیف‌ها بی‌آنکه حتی به
+     شبکه برسند «جواب داد» می‌شدند — یعنی دروغ. با https درخواست
+     واقعاً فرستاده می‌شود.
+
+     و یک نگهبان: اگر مرورگر روزی دسترسی به شبکهٔ داخلی را ببندد،
+     همهٔ درخواست‌ها فوراً رد می‌شوند و همه‌چیز «جواب داد» می‌شود.
+     برای همین پیش از پینگِ گروهی یک نشانیِ آزمایشی در همان شبکه که
+     در جدول نیست هم زده می‌شود؛ اگر آن هم جواب داد، بالای جدول
+     می‌نویسد که به این نتیجه‌ها نباید اعتماد کرد.
+
+     هیچ‌چیز خودکار نیست و هیچ‌چیز ذخیره نمی‌شود. فقط با زدنِ دکمه،
+     با سقفِ هم‌زمانی، و نتیجه‌ها با بستنِ صفحه می‌روند — چون «زنده
+     بود» خبرِ همین لحظه است. */
+
+  var WAIT = 2500;   /* مهلتِ هر نشانی، به میلی‌ثانیه */
+  var LANE = 4;      /* بیشترین درخواستِ هم‌زمان — شبکهٔ شرکت نباید زیر بار برود */
+  var CAP  = 150;    /* بیشترین ردیف در یک بار زدنِ دکمه */
+
+  var PG = { seen: {}, busy: false, stop: false, note: '' };
+
+  function ascii(v) {
+    return txt(v)
+      .replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+      .replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
+  }
+
+  /* فقط آی‌پیِ نسخهٔ ۴. نامِ میزبان عمداً بیرون است: اگر نامی حل
+     نشود مرورگر فوراً رد می‌کند و «زود رد شد» این‌جا یعنی «جواب
+     داد» — یعنی یک نامِ غلط سبز می‌شد. */
+  function host(v) {
+    var s = ascii(v).replace(/^https?:\/\//i, '').replace(/[\/\s].*$/, '');
+    if (!/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(s)) return '';
+    var p = s.split('.');
+    for (var i = 0; i < 4; i++) if (parseInt(p[i], 10) > 255) return '';
+    return s;
+  }
+
+  function now() {
+    try { return Math.round(performance.now()); } catch (e) { return Date.now(); }
+  }
+
+  /* یک نشانی. هر جوابی پیش از مهلت یعنی «هست»، مهلت یعنی «نیست». */
+  function probe(h) {
+    var t0 = now();
+    return new Promise(function (done) {
+      var over = false;
+      var tmr = setTimeout(function () { over = true; done({ up: false, ms: WAIT }); }, WAIT);
+      function fin() {
+        if (over) return;
+        clearTimeout(tmr);
+        done({ up: true, ms: Math.max(0, now() - t0) });
+      }
+      try {
+        fetch('https://' + h + '/', { mode: 'no-cors', cache: 'no-store' }).then(fin, fin);
+      } catch (e) { fin(); }
+    });
+  }
+
+  /* نشانیِ آزمایشی: در همان شبکه، ولی در جدول نیست. */
+  function guard(ips) {
+    var base = ips[0].split('.').slice(0, 3).join('.');
+    var have = {};
+    for (var i = 0; i < ips.length; i++) have[ips[i]] = 1;
+    var pick = '';
+    var try4 = [253, 251, 249, 247];
+    for (var j = 0; j < try4.length && !pick; j++) {
+      if (!have[base + '.' + try4[j]]) pick = base + '.' + try4[j];
+    }
+    if (!pick) return Promise.resolve('');
+    return probe(pick).then(function (r) {
+      return r.up ? ('نتیجه‌ها مشکوک‌اند: نشانیِ ' + pick + ' هم که در جدول نیست «جواب داد» — ' +
+                     'یعنی یا آن دستگاه هست، یا مرورگر اجازهٔ شبکهٔ داخلی را نمی‌دهد.') : '';
+    });
+  }
+
+  function pngCell(h) {
+    if (!h) return '<td class="sy-png-c"><span class="png-non">—</span></td>';
+    return '<td class="sy-png-c">' + pngBtn(h) + '</td>';
+  }
+
+  function pngBtn(h) {
+    var s = PG.seen[h];
+    var cls = 'btn-png', lbl = 'پینگ';
+    if (s && s.wait) { cls += ' png-wait'; lbl = '…'; }
+    else if (s && s.up) { cls += ' png-up'; lbl = 'جواب داد <i>' + fa(s.ms) + '</i>'; }
+    else if (s) { cls += ' png-no'; lbl = 'جوابی نداد'; }
+    return '<button type="button" class="' + cls + '" data-sy-png="' + esc(h) + '"' +
+           ' title="از همین مرورگر و همین شبکه">' + lbl + '</button>';
+  }
+
+  /* فقط خانه‌های همین نشانی را تازه می‌کند. render‌ِ کامل همهٔ
+     کادرهای متنی را دوباره می‌سازد و فوکوسِ کسی که وسطِ تایپ است
+     می‌پرد. */
+  function pngPaint(h) {
+    var body = document.getElementById('syBody');
+    if (!body) return;
+    var list = body.querySelectorAll('[data-sy-png="' + h + '"]');
+    for (var i = 0; i < list.length; i++) {
+      var td = list[i].parentNode;
+      if (td) td.innerHTML = pngBtn(h);
+    }
+    pngWire();
+  }
+
+  function pngWire() {
+    var body = document.getElementById('syBody');
+    if (!body) return;
+    body.querySelectorAll('[data-sy-png]').forEach(function (b) {
+      if (b.__png) return;
+      b.__png = 1;
+      b.addEventListener('click', function () {
+        var h = b.getAttribute('data-sy-png');
+        if (!h || (PG.seen[h] && PG.seen[h].wait)) return;
+        PG.seen[h] = { wait: true };
+        pngPaint(h);
+        probe(h).then(function (r) { PG.seen[h] = r; pngPaint(h); });
+      });
+    });
+  }
+
+  function pngBar() {
+    var bar = document.getElementById('syPingBar');
+    if (!bar) return;
+    var k = colFor('ip');
+    bar.hidden = !k;
+    if (!k) return;
+    var btn = document.getElementById('syPingAll');
+    var stp = document.getElementById('syPingStop');
+    var nt  = document.getElementById('syPingNote');
+    /* همین‌جا وصل می‌شود، نه در wire: اگر بخش پیش از نخستین wire
+       کشیده شود، دکمه مرده می‌ماند و آدم می‌زند و هیچ اتفاقی
+       نمی‌افتد. نگهبانِ __png یعنی یک بار، هرچند بار که کشیده شود. */
+    if (btn && !btn.__png) { btn.__png = 1; btn.addEventListener('click', pngAll); }
+    if (stp && !stp.__png) { stp.__png = 1; stp.addEventListener('click', function () { PG.stop = true; }); }
+    if (btn) btn.disabled = PG.busy;
+    if (stp) stp.hidden = !PG.busy;
+    if (nt) nt.textContent = PG.note;
+  }
+
+  function pngAll() {
+    if (PG.busy) return Promise.resolve();
+    var k = colFor('ip');
+    if (!k) return Promise.resolve();
+    var jobs = [], seenIp = {};
+    rows().forEach(function (r) {
+      if (!hit(r)) return;
+      var h = host(r[k]);
+      if (!h || seenIp[h]) return;
+      seenIp[h] = 1;
+      jobs.push(h);
+    });
+    if (!jobs.length) { PG.note = 'در این برگه آی‌پیِ درستی نیست'; pngBar(); return Promise.resolve(); }
+    var cut = jobs.length > CAP;
+    if (cut) jobs = jobs.slice(0, CAP);
+
+    PG.busy = true; PG.stop = false;
+    PG.note = 'در حال بررسی…'; pngBar();
+
+    var at = 0, done = 0;
+    function step() {
+      if (PG.stop || at >= jobs.length) return Promise.resolve();
+      var h = jobs[at++];
+      PG.seen[h] = { wait: true };
+      pngPaint(h);
+      return probe(h).then(function (r) {
+        PG.seen[h] = r;
+        done++;
+        PG.note = 'در حال بررسی… ' + fa(done) + ' از ' + fa(jobs.length);
+        pngPaint(h); pngBar();
+        return step();
+      });
+    }
+
+    /* نشانیِ آزمایشی هم‌زمان با بقیه می‌رود، نه پیش از آن‌ها: اگر
+       جواب ندهد — که حالتِ درست همین است — تا پایانِ مهلت طول
+       می‌کشد، و پشتِ آن ماندن یعنی دکمه زده شود و دو ثانیه و نیم
+       هیچ اتفاقی نیفتد. */
+    function finish(warn) {
+      var up = 0;
+      for (var j = 0; j < jobs.length; j++) if (PG.seen[jobs[j]] && PG.seen[jobs[j]].up) up++;
+      PG.busy = false;
+      PG.note = (PG.stop ? 'ایستاد — ' : '') + fa(up) + ' از ' + fa(done) + ' جواب داد' +
+                (cut ? '؛ فقط ' + fa(CAP) + ' ردیفِ اول' : '') +
+                (warn ? ' • ' + warn : '');
+      pngBar();
+    }
+
+    var ward = guard(jobs);
+    var lanes = [];
+    for (var i = 0; i < Math.min(LANE, jobs.length); i++) lanes.push(step());
+    return Promise.all(lanes).then(function () {
+      /* نتیجه همان لحظه نوشته می‌شود. نگهبان دیرتر می‌رسد — چون
+         نرسیدنِ جوابش همان مهلتِ کامل است — و فقط اگر حرفی داشته
+         باشد خودش را به همین خط می‌چسباند. */
+      finish('');
+      return ward.then(function (w) { if (w) finish(w); });
+    });
+  }
+
   function head() {
     var el = document.getElementById('syHead');
     if (!el) return;
@@ -300,6 +520,7 @@ window.SYSTEMS = (function () {
       cols().map(function (c) {
         return '<th style="width:' + width(c, all) + 'ch;">' + esc(c.t) + '</th>';
       }).join('') +
+      (colFor('ip') ? '<th style="width:104px;" class="col-png ts-skip">پینگ</th>' : '') +
       '<th style="width:96px;" class="col-del"></th></tr>';
   }
 
@@ -372,7 +593,7 @@ window.SYSTEMS = (function () {
     if (!body) return;
     tabs(); cards(); head(); form(); oldNote();
 
-    var all = rows(), cs = cols();
+    var all = rows(), cs = cols(), ipk = colFor('ip');
     /* فقط ستون‌هایی که تکراری بودنشان معنی دارد. */
     var dup = {};
     ['ip', 'user'].forEach(function (role) {
@@ -388,11 +609,12 @@ window.SYSTEMS = (function () {
       return '<tr data-idx="' + x.i + '">' +
         '<td class="sy-no">' + fa(n + 1) + '</td>' +
         cs.map(function (c) { return cell(x.r, x.i, c, dup); }).join('') +
+        (ipk ? pngCell(host(x.r[ipk])) : '') +
         '<td class="sy-acts">' +
           (rn() ? rn().btn(!!txt(x.r.note), { 'data-sy-note': x.i }, 'یادداشتِ فنیِ این ردیف') : '') +
           '<button class="btn-del" data-sy-del="' + x.i + '" title="حذف این ردیف">✕</button></td>' +
       '</tr>';
-    }).join('') || ('<tr class="tbl-empty"><td colspan="' + (cs.length + 2) + '">' +
+    }).join('') || ('<tr class="tbl-empty"><td colspan="' + (cs.length + 2 + (ipk ? 1 : 0)) + '">' +
       '<span class="te-ic"><svg class="st-ic ic-monitor" aria-hidden="true"><use href="#i-monitor"></use></svg></span>' +
       '<div class="te-h">' + (all.length ? 'با این جست‌وجو چیزی پیدا نشد' : 'این برگه هنوز خالی است') + '</div>' +
       '<div class="te-p">' + (all.length ? 'عبارتِ دیگری را امتحان کنید.'
@@ -438,6 +660,9 @@ window.SYSTEMS = (function () {
           function () { render(); scheduleSave(); });
       });
     });
+
+    pngWire();
+    pngBar();
   }
 
   /* ---------- فرمِ افزودن، از روی ستون‌های همین برگه ---------- */
@@ -657,5 +882,7 @@ window.SYSTEMS = (function () {
   }
 
   return { wire: wire, render: render, rows: rows, cols: cols, v1: v1,
-           sheets: sheets, go: go, book: book, schema: SCHEMA, legacy: LEGACY };
+           sheets: sheets, go: go, book: book, schema: SCHEMA, legacy: LEGACY,
+           /* برای آزمون: خودِ بررسی، و نتیجه‌های همین لحظه. */
+           pingAll: pngAll, pingHost: host, pingSeen: PG };
 })();
