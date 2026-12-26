@@ -213,6 +213,10 @@ let signedIn = false;   /* نتیجه‌اش: وارد شده‌ایم یا نه
         if(r.data.lastLogin) window.__lastLogin = Number(r.data.lastLogin);
         /* تلاش‌های ناموفقِ ورود — زنگوله از همین‌جا برمی‌دارد */
         if(r.data.badPass) window.__badPass = r.data.badPass;
+        /* دسترسیِ فقط‌خواندنی: پیش از باز شدنِ صفحه گذاشته می‌شود تا
+           ابزارهای ویرایش اصلاً یک لحظه هم دیده نشوند. */
+        if(r.data.ro){ window.KARTABL_RO = true;
+          try{ if(window.KARTABL_RO_APPLY) KARTABL_RO_APPLY(); }catch(e){} }
         closeGate(); letMeIn(true);
       }
       else openGate();

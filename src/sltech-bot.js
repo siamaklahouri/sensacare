@@ -186,7 +186,26 @@ export async function toUser(env, pf, chat, text) {
    digest-link را وارد می‌کرد، حلقهٔ digest-link → sltech-bot →
    digest-link بسته می‌شد. همان کاری که مسیرِ کارتابل هم با helpers
    می‌کند. */
-export async function handleSlUpdate(env, kind, update, onPair = null) {
+export async function handleSlUpdate(env, kind, update, onPair = null, onButton = null) {
+  /* --- کلیکِ دکمهٔ زیرِ پیام ---
+     پیشِ همهٔ گاردها می‌آید، چون این «پیام» اصلاً message ندارد.
+     جوابِ answerCallbackQuery هم لازم است، وگرنه دکمه در تلگرام
+     تا چند ثانیه چرخانِ انتظار نشان می‌دهد. */
+  const cbq = update && update.callback_query;
+  if (cbq) {
+    if (!onButton) return;
+    const cchat = String(cbq.message && cbq.message.chat && cbq.message.chat.id || '');
+    const data = String(cbq.data || '');
+    if (!cchat || !data) return;
+    const out = await onButton(env, data, kind, cchat);
+    await slSend(env, kind, { callback_query_id: cbq.id,
+      text: (out && out.toast) || '', show_alert: false }, 'answerCallbackQuery');
+    if (out && out.text)
+      await slSend(env, kind, Object.assign({ chat_id: cchat, text: out.text },
+        out.markup ? { reply_markup: out.markup } : {}));
+    return;
+  }
+
   const msg = update && (update.message || update.edited_message);
   if (!msg) return;
   const chat = String(msg.chat && msg.chat.id || '');

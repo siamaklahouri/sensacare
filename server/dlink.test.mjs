@@ -10,7 +10,7 @@
    • کدِ خبرها و کدِ ورودِ SLTech نباید همدیگر را قبول کنند؛ پیشوندشان
      برای همین فرق دارد. */
 import { pairLinks, pairReady, takePairCode, pairedChats, unpair, prunePairCodes,
-         PAIR_PREFIX } from '../src/digest-link.js';
+         PAIR_PREFIX , offButton, OFF_DATA, digestOff, digestOn } from '../src/digest-link.js';
 
 let ok = 0, bad = 0;
 const t = (c, m, d) => { console.log((c ? '   ok  ' : '   BAD ') + ' ' + m + (d !== undefined ? '  — ' + d : '')); c ? ok++ : bad++; };
@@ -154,6 +154,70 @@ const PANEL = { slug: 'nasrin', id: 'nasrin', name: 'نسرین' };
   await takePairCode(env, r.code, 'telegram', '555');
   t((await pairedChats(env, 'sina')).length === 0,
     'گفتگو فقط زیرِ همان کارتابلی می‌نشیند که کد را ساخته');
+}
+
+/* ---------- دکمهٔ قطع و وصل، زیرِ خودِ پیام ----------
+   «چطور قطعش کنم؟» سؤالِ همیشگیِ هر پیامِ خودکار است و جوابش نباید
+   «برو به تنظیماتِ کارتابل» باشد. قطع بی‌خطر است چون شناسهٔ گفتگو را
+   از خودِ تلگرام می‌گیریم؛ وصلِ دوباره نشانهٔ تصادفی می‌خواهد، وگرنه
+   هر کسی که نامِ کارتابل را بداند خودش را وصل می‌کرد. */
+{
+  const { env } = makeEnv({ sltechSite: SITE });
+  const r = await pairLinks(env, PANEL);
+  await takePairCode(env, r.code, 'telegram', '4242');
+
+  const m = offButton(PANEL.slug);
+  const btn = m.inline_keyboard[0][0];
+  t(/قطع/.test(btn.text), 'زیرِ پیام یک دکمهٔ قطع هست', btn.text);
+  t(btn.callback_data === OFF_DATA(PANEL.slug), 'و نامِ کارتابل را با خود می‌برد');
+
+  const off = await digestOff(env, PANEL.slug, 'telegram', '4242');
+  t(off.ok === true && !!off.token, 'زدنش گفتگو را قطع می‌کند و نشانهٔ بازگشت می‌دهد');
+  t((await pairedChats(env, PANEL.slug)).length === 0, 'و دیگر وصل نیست');
+
+  const back = await digestOn(env, off.token, 'telegram', '4242');
+  t(back.ok === true && back.slug === PANEL.slug, 'دکمهٔ «وصل کردنِ دوباره» برش می‌گرداند');
+  t((await pairedChats(env, PANEL.slug)).length === 1, 'و یک بار وصل می‌شود، نه دو بار');
+}
+
+{
+  /* گفتگویی که وصل نیست، قطع‌کردنی هم نیست: دکمهٔ دست‌کاری‌شده نباید
+     چیزی را از جایی بردارد. */
+  const { env } = makeEnv({ sltechSite: SITE });
+  const r = await pairLinks(env, PANEL);
+  await takePairCode(env, r.code, 'telegram', '111');
+  const off = await digestOff(env, PANEL.slug, 'telegram', '999');
+  t(off.ok === false, 'گفتگوی بیگانه نمی‌تواند قطع کند');
+  t((await pairedChats(env, PANEL.slug)).length === 1, 'و گفتگوی وصل‌شده سرِ جایش می‌ماند');
+}
+
+{
+  /* مهم‌ترینش: نشانهٔ بازگشت فقط همان گفتگو را برمی‌گرداند. اگر این
+     نبود، هر کسی که نشانه‌ای را می‌دید خودش را وصل می‌کرد. */
+  const { env } = makeEnv({ sltechSite: SITE });
+  const r = await pairLinks(env, PANEL);
+  await takePairCode(env, r.code, 'telegram', '777');
+  const off = await digestOff(env, PANEL.slug, 'telegram', '777');
+  const stolen = await digestOn(env, off.token, 'telegram', '888');
+  t(stolen.ok === false, 'نشانهٔ بازگشت در گفتگوی دیگری کار نمی‌کند');
+  const wrongKind = await digestOn(env, off.token, 'bale', '777');
+  t(wrongKind.ok === false, 'و در پیام‌رسانِ دیگری هم کار نمی‌کند');
+  t((await pairedChats(env, PANEL.slug)).length === 0, 'و هیچ‌کدام چیزی وصل نکرده‌اند');
+  t((await digestOn(env, 'db-nabashad', 'telegram', '777')).ok === false,
+    'نشانهٔ ساختگی هم کار نمی‌کند');
+}
+
+{
+  /* نشانهٔ بازگشت عمر دارد؛ دکمهٔ یک پیامِ خیلی قدیمی نباید تا ابد
+     زنده بماند. */
+  const { env, store } = makeEnv({ sltechSite: SITE });
+  const r = await pairLinks(env, PANEL);
+  await takePairCode(env, r.code, 'telegram', '333');
+  const off = await digestOff(env, PANEL.slug, 'telegram', '333');
+  const k = 'dback:' + off.token;
+  store.set(k, Object.assign({}, store.get(k), { exp: Date.now() - 1000 }));
+  t((await digestOn(env, off.token, 'telegram', '333')).ok === false,
+    'نشانهٔ گذشته‌ازعمر کار نمی‌کند');
 }
 
 console.log('\n' + (bad ? 'BAD ' + bad : 'همه خوب') + '  —  ' + ok + ' ok, ' + bad + ' bad');

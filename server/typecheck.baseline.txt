@@ -94,6 +94,8 @@ src/templates.js: error TS2307: Cannot find module '../public/_t/p/ledgers.tpl' 
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/ledgerviews.tpl' or its corresponding type declarations.
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/mergemonths.tpl' or its corresponding type declarations.
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/mobilecss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/monthcmp.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/monthcmpcss.tpl' or its corresponding type declarations.
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/monthpop.tpl' or its corresponding type declarations.
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/monthpopjs.tpl' or its corresponding type declarations.
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/multifilter.tpl' or its corresponding type declarations.
@@ -113,6 +115,8 @@ src/templates.js: error TS2307: Cannot find module '../public/_t/p/overdue.tpl' 
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/overduecss.tpl' or its corresponding type declarations.
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/pace.tpl' or its corresponding type declarations.
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/pacecss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/party.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/partycss.tpl' or its corresponding type declarations.
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/ping.tpl' or its corresponding type declarations.
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/pingcss.tpl' or its corresponding type declarations.
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/plural.tpl' or its corresponding type declarations.
@@ -126,6 +130,8 @@ src/templates.js: error TS2307: Cannot find module '../public/_t/p/pwacss.tpl' o
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/rates.tpl' or its corresponding type declarations.
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/ratescss.tpl' or its corresponding type declarations.
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/ratesview.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/readonly.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/readonlycss.tpl' or its corresponding type declarations.
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/remind.tpl' or its corresponding type declarations.
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/report.tpl' or its corresponding type declarations.
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/reportjs.tpl' or its corresponding type declarations.

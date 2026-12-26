@@ -422,6 +422,11 @@ window.KARTABL_IDB      = "{{IDB}}";
     text-align:center; cursor:pointer; transition:border-color .15s;
   }
   .reminder-popup select:focus{ outline:none; border-color:var(--brass); }
+  .reminder-popup .rp-send{
+    display:flex; align-items:center; gap:7px; padding:2px 14px 10px;
+    font-size:12px; color:var(--ink); cursor:pointer;
+  }
+  .reminder-popup .rp-send input{ accent-color:var(--brass); width:15px; height:15px; cursor:pointer; }
   .reminder-popup .rp-row{ display:flex; gap:6px; padding:0 14px 14px; }
   .reminder-popup .rp-row button{
     flex:1; border-radius:8px; padding:8px 6px; font-size:11.5px; cursor:pointer; font-family:var(--font-body);
@@ -830,6 +835,9 @@ window.KARTABL_IDB      = "{{IDB}}";
 {{PART:navgrpcss}}
 {{PART:bellcss}}
 {{PART:digestlinkcss}}
+{{PART:readonlycss}}
+{{PART:partycss}}
+{{PART:monthcmpcss}}
 {{PART:colorcss}}
 {{PART:veeamcss}}
   .theme-btn:hover{ border-color:var(--brass); background:var(--brass-bg); }
@@ -1101,6 +1109,16 @@ window.KARTABL_IDB      = "{{IDB}}";
           </table>
         </div>
       </div>
+
+      <!-- ماه تمام می‌شود ولی تا امروز هیچ جمع‌بندی‌ای نداشت: بایگانی
+           پر از ماه بود و هیچ‌جا نمی‌شد دید آذر بهتر بود یا دی. -->
+      <div class="panel" id="mcBox">
+        <h3><svg class="h-ic ic-report" aria-hidden="true"><use href="#i-report"></use></svg> مقایسهٔ ماه‌ها</h3>
+        <p class="hint">ماه‌های بایگانی‌شده کنار هم — چند کار بود، چند تا انجام شد، چند تا عقب افتاد.
+          <button type="button" class="btn btn-ghost btn-sm" id="mcRefresh">تازه‌سازی</button>
+        </p>
+        <div id="mcBody"><p class="mc-empty">در حال خواندن…</p></div>
+      </div>
     </section>
 
     <!-- CHECKLIST -->
@@ -1308,6 +1326,19 @@ window.KARTABL_IDB      = "{{IDB}}";
         <button class="btn btn-brass" id="refreshDateBtn"><svg class="st-ic ic-up" aria-hidden="true"><use href="#i-up"></use></svg> خواندن از فایل اکسل</button>
         <button class="btn btn-ghost" id="sampleCompaniesBtn" title="یک فایلِ آماده با همین ستون‌ها"><svg class="st-ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg> نمونهٔ اکسل</button>
         <span class="save-hint" id="dateSyncStatus" style="font-size:11.5px;"></span>
+      </div>
+
+      <!-- یک نام، هرچه از او در کارتابل هست: بازدیدها، خطِ MVPN،
+           و هر سروری که به نامِ همان شرکت ثبت شده. -->
+      <div class="panel" id="partyBox">
+        <h3><svg class="h-ic ic-users" aria-hidden="true"><use href="#i-users"></use></svg> پروندهٔ طرف‌حساب</h3>
+        <p class="hint">هرچه از یک نام در این کارتابل هست — بازدید، خط، سرور — یک‌جا.</p>
+        <div class="pty-head">
+          <select id="partyPick" aria-label="نامِ طرف‌حساب"><option value="">— انتخاب کنید —</option></select>
+          <button type="button" class="btn btn-ghost btn-sm" id="partyRefresh">تازه‌سازیِ فهرست</button>
+          <span class="pty-count" id="partyCount"></span>
+        </div>
+        <div id="partyBody"><p class="pty-empty">یک نام انتخاب کنید.</p></div>
       </div>
 
       <div id="companiesWrap"></div>
@@ -3134,6 +3165,11 @@ function ensureReminderPopup(){
       <span style="align-self:center;">:</span>
       <select id="rpHour"></select>
     </div>
+    <!-- ستاره تا امروز فقط یادآورِ روی صفحه و وب‌پوش را روشن می‌کرد.
+         این گزینهٔ دوم همان ردیف را در خلاصهٔ صبحگاهیِ پیام‌رسان هم
+         می‌آورد، همان روزی که یادآوری‌اش برای آن است. -->
+    <label class="rp-send"><input type="checkbox" id="rpDigest">
+      <span>در پیام‌رسان هم بفرست</span></label>
     <div class="rp-row">
       <button type="button" class="rp-save" id="reminderPopupSave">ذخیره</button>
       <button type="button" class="rp-clear" id="reminderPopupClear">پاک کردن</button>
@@ -3171,6 +3207,7 @@ function ensureReminderPopup(){
     state.days[idx].important = true;
     state.days[idx].reminderAt = val;
     state.days[idx].reminderFired = false;
+    state.days[idx].digestSend = !!document.getElementById("rpDigest").checked;
     closeReminderPopup();
     renderDaily();
     renderRemindersBanner();
@@ -3181,6 +3218,7 @@ function ensureReminderPopup(){
     state.days[idx].important = false;
     state.days[idx].reminderAt = "";
     state.days[idx].reminderFired = false;
+    state.days[idx].digestSend = false;
     closeReminderPopup();
     renderDaily();
     renderRemindersBanner();
@@ -3218,6 +3256,7 @@ function openReminderPopup(anchorEl, idx){
   document.getElementById("rpDay").innerHTML = jalaliMonthDayOptions(jy, jm, jd);
   document.getElementById("rpHour").value = hh;
   document.getElementById("rpMinute").value = mi;
+  document.getElementById("rpDigest").checked = !!d.digestSend;
 
   popup.setAttribute("data-target-idx", idx);
   const rect = anchorEl.getBoundingClientRect();
@@ -5051,6 +5090,29 @@ function dbSnapshot(){
   };
 }
 
+/* ---------- منبع‌های «پروندهٔ طرف‌حساب» ----------
+   شرکت‌ها این‌جا آرایه نیستند، یک شیء‌اند: نامِ شرکت کلید است و
+   مقدارش فهرستِ بازدیدها. پس اول صافش می‌کنیم تا شکلِ همان ردیف‌هایی
+   را بگیرد که پاره می‌فهمد. */
+window.PARTY_SOURCES = function(){
+  const visits = [];
+  const cs = (companiesData && companiesData.companies) || {};
+  Object.keys(cs).forEach(function(name){
+    (cs[name] || []).forEach(function(v){
+      visits.push({ company: name, dateStr: v.dateStr || "", time: v.time || "", type: v.type || "" });
+    });
+  });
+  return [
+    { key:"visits", label:"بازدیدها و پشتیبانی", rows: visits, name:["company"],
+      cols:[["dateStr","تاریخ"],["time","ساعت"],["type","نوع"]] },
+    { key:"lines", label:"خطوط MVPN", rows: (mvpnData && mvpnData.lines) || [], name:["owner"],
+      cols:[["phone","شماره"],["owner","صاحب"],["stage","مرحله"],["ext","داخلی"],["plan","طرح"]] },
+    { key:"vm", label:"سرورها", rows: (backupData && backupData.vm) || [], name:["location","server"],
+      cols:[["server","سرور"],["location","محل"],["size","حجم"],
+            ["lastFullBackup","آخرین بکاپِ کامل"],["lastRestore","آخرین تستِ ری‌استور"]] }
+  ].filter(s => Array.isArray(s.rows) && s.rows.length);
+};
+
 function applyDbSnapshot(c){
   if(!c) return;
   backupData = { vm: c.vm || [] };
@@ -5228,7 +5290,11 @@ window.SEARCH_MAP = [
 {{PART:firstrun}}
 {{PART:pwa}}
 {{PART:bell}}
+window.DIGEST_KIND = "it";
 {{PART:digestlink}}
+{{PART:readonly}}
+{{PART:party}}
+{{PART:monthcmp}}
 {{PART:rowdrag}}
 {{PART:tsort}}
 {{PART:bulkadd}}

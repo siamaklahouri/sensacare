@@ -112,9 +112,35 @@ import { siteManifest, CSS_BLOBS, JS_BLOBS, liftAssets, scriptCsp,
          renderPanelPage, withParts, assetReq, useBundledTemplates,
          appManifest, isDemo, readSession, makeSession, cookieHeader } from './kartabl.js';
 import { kartablDigest } from './kartabl-digest.js';
-import { pairLinks, pairReady, pairedChats, unpair, takePairCode, prunePairCodes } from './digest-link.js';
+import { pairLinks, pairReady, pairedChats, unpair, takePairCode, prunePairCodes,
+         digestOff, digestOn, ON_DATA } from './digest-link.js';
 /* دستهٔ توابعِ وصل‌کردنِ خبرها، همان‌جا که rateLimit هم رد می‌شود. */
 const DIGEST_HELPERS = { pairLinks, pairReady, pairedChats, unpair };
+
+/* ---------- دکمهٔ «قطعِ خلاصهٔ روزانه»، زیرِ خودِ پیام ----------
+   این‌جا نشسته و نه در sltech-bot.js، چون آن فایل نباید digest-link
+   را وارد کند: digest-link خودش sltech-bot را می‌خوانَد و حلقه
+   می‌شد. همان جایی که اتصالِ اولیه هم از آن تزریق شده است. */
+async function digestButton(env, data, kind, chat) {
+  if (data.startsWith('dgoff:')) {
+    const slug = data.slice(6);
+    const r = await digestOff(env, slug, kind, chat);
+    if (!r.ok) return { toast: 'این گفتگو وصل نیست.' };
+    return {
+      toast: 'قطع شد',
+      text: 'خلاصهٔ روزانه برای این گفتگو قطع شد؛ دیگر صبح‌ها پیامی نمی‌آید.\n\n' +
+            'هر وقت خواستی، با همین دکمه برمی‌گردد.',
+      markup: { inline_keyboard: [[{ text: '🔔 وصل کردنِ دوباره',
+                                     callback_data: ON_DATA(r.token) }]] }
+    };
+  }
+  if (data.startsWith('dgon:')) {
+    const r = await digestOn(env, data.slice(5), kind, chat);
+    if (!r.ok) return { toast: 'این دکمه دیگر کار نمی‌کند؛ از تنظیماتِ کارتابل وصل کن.' };
+    return { toast: 'وصل شد', text: 'برگشت ✅ از فردا صبح دوباره خلاصه می‌آید.' };
+  }
+  return null;
+}
 /* ==========================================================
    سِنسا — نسخهٔ Cloudflare Workers + D1
    ========================================================== */
@@ -3148,7 +3174,7 @@ const worker = {
         const secret = await getSetting(env, 'slBotSecret', '');
         if (secret && url.searchParams.get('s') !== secret) return bad('forbidden', 403);
         if (m !== 'POST') return json({ ok: true });
-        ctx.waitUntil(handleSlUpdate(env, kind, body, takePairCode)
+        ctx.waitUntil(handleSlUpdate(env, kind, body, takePairCode, digestButton)
           .catch(e => console.log('slbot', e.message)));
         return json({ ok: true });
       }

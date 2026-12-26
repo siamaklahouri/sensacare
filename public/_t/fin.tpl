@@ -573,6 +573,9 @@ window.KARTABL_IDB      = "{{IDB}}";
 {{PART:navgrpcss}}
 {{PART:bellcss}}
 {{PART:digestlinkcss}}
+{{PART:readonlycss}}
+{{PART:partycss}}
+{{PART:monthcmpcss}}
 {{PART:colorcss}}
   .theme-btn:hover{ border-color:var(--brass); background:var(--brass-bg); }
   .theme-btn:active{ transform:scale(.94); }
@@ -804,6 +807,17 @@ window.KARTABL_IDB      = "{{IDB}}";
           <h3><svg class="h-ic ic-users" aria-hidden="true"><use href="#i-users"></use></svg> بیشترین مطالبات باز به تفکیک مشتری</h3>
           <div class="chart-box"><canvas id="chartTopDebtors"></canvas></div>
         </div>
+      </div>
+
+
+      <!-- ماه تمام می‌شود ولی تا امروز هیچ جمع‌بندی‌ای نداشت: بایگانی
+           پر از ماه بود و هیچ‌جا نمی‌شد دید آذر بهتر بود یا دی. -->
+      <div class="panel" id="mcBox">
+        <h3><svg class="h-ic ic-report" aria-hidden="true"><use href="#i-report"></use></svg> مقایسهٔ ماه‌ها</h3>
+        <p class="hint">ماه‌های بایگانی‌شده کنار هم — چند کار بود، چند تا انجام شد، چند تا عقب افتاد.
+          <button type="button" class="btn btn-ghost btn-sm" id="mcRefresh">تازه‌سازی</button>
+        </p>
+        <div id="mcBody"><p class="mc-empty">در حال خواندن…</p></div>
       </div>
 
       <div class="dash-group-label g-blue" id="customChartsLabel" hidden><span class="dgl-ic"><svg class="h-ic ic-report" aria-hidden="true"><use href="#i-report"></use></svg></span> نمودارهای خودتان</div>
@@ -1188,6 +1202,20 @@ window.KARTABL_IDB      = "{{IDB}}";
         <button class="btn btn-ghost" id="samplePartiesBtn" title="یک فایلِ آماده با همین ستون‌ها"><svg class="st-ic ic-down" aria-hidden="true"><use href="#i-down"></use></svg> نمونهٔ اکسل</button>
         <span class="save-hint" id="partiesSyncStatus"></span>
       </div>
+      <!-- یک نام، هرچه از او در کارتابل هست. تا امروز برای جوابِ
+           «با پارس چقدر حساب داریم؟» باید پنج جدول را جدا جدا
+           می‌گشتی و خودت جمع می‌زدی. -->
+      <div class="panel" id="partyBox">
+        <h3><svg class="h-ic ic-users" aria-hidden="true"><use href="#i-users"></use></svg> پروندهٔ طرف‌حساب</h3>
+        <p class="hint">هرچه از یک نام در این کارتابل هست — فاکتور، بدهی، چک، هزینه — یک‌جا.</p>
+        <div class="pty-head">
+          <select id="partyPick" aria-label="نامِ طرف‌حساب"><option value="">— انتخاب کنید —</option></select>
+          <button type="button" class="btn btn-ghost btn-sm" id="partyRefresh">تازه‌سازیِ فهرست</button>
+          <span class="pty-count" id="partyCount"></span>
+        </div>
+        <div id="partyBody"><p class="pty-empty">یک نام انتخاب کنید.</p></div>
+      </div>
+
       <div class="panel">
         <h3><svg class="h-ic ic-users" aria-hidden="true"><use href="#i-users"></use></svg> فهرست طرف‌حساب‌ها</h3>
         <div class="tbl-wrap">
@@ -4368,6 +4396,41 @@ function dbSnapshot(){
   };
 }
 
+/* ---------- منبع‌های «پروندهٔ طرف‌حساب» ----------
+   خودِ پاره نمی‌داند این صفحه چه جدول‌هایی دارد و نباید هم بداند؛
+   هر صفحه خودش می‌گوید کجا را بگردد، با کدام ستون نام را بشناسد و
+   کدام ستون پول است.
+
+   «در جریان» یعنی چکی که هنوز پاس نشده: جمعِ همهٔ چک‌ها عددِ بی‌معنایی
+   است، چون چکِ سالِ پیش هم تویش است. */
+window.PARTY_SOURCES = function(){
+  const open = s => !/پاس|وصول|باطل|برگشت/.test(String(s||""));
+  return [
+    { key:"parties", label:"در فهرستِ طرف‌حساب‌ها", rows: partiesData, name:["name"],
+      cols:[["name","نام"],["type","نوع"],["phone","تلفن"],["contact","مسئول تماس"],["note","یادداشت"]] },
+    { key:"invoices", label:"فاکتورها", rows: invoicesData, name:["customer"],
+      cols:[["invoiceNo","شماره"],["date","تاریخ"],["dueDate","سررسید"],
+            ["amount","مبلغ"],["paid","پرداخت‌شده"],["status","وضعیت"]],
+      money:["amount","paid"],
+      sum:{ invoiced:(r,n)=> n(r.amount), received:(r,n)=> n(r.paid),
+            openAR:(r,n)=> Math.max(0, n(r.amount) - n(r.paid)) } },
+    { key:"payables", label:"بدهی‌ها", rows: payablesData, name:["beneficiary"],
+      cols:[["project","پروژه"],["subject","شرح"],["dueDate","سررسید"],["amount","مبلغ"]],
+      money:["amount"], sum:{ payable:(r,n)=> n(r.amount) } },
+    { key:"payableNotes", label:"چک‌های پرداختنی", rows: payableNotesData, name:["beneficiary"],
+      cols:[["checkNo","شمارهٔ چک"],["dueDate","سررسید"],["amount","مبلغ"],["subject","شرح"],["status","وضعیت"]],
+      money:["amount"], note:"«در جریان» یعنی چکی که هنوز پاس نشده.",
+      sum:{ chequeOut:(r,n)=> open(r.status) ? n(r.amount) : 0 } },
+    { key:"receivableNotes", label:"چک‌های دریافتنی", rows: receivableNotesData, name:["buyer"],
+      cols:[["checkNo","شمارهٔ چک"],["dueDate","سررسید"],["amount","مبلغ"],["subject","شرح"],["status","وضعیت"]],
+      money:["amount"], note:"«در جریان» یعنی چکی که هنوز وصول نشده.",
+      sum:{ chequeIn:(r,n)=> open(r.status) ? n(r.amount) : 0 } },
+    { key:"expenses", label:"هزینه‌ها", rows: expensesData, name:["description","category"],
+      cols:[["date","تاریخ"],["category","دسته"],["description","شرح"],["amount","مبلغ"]],
+      money:["amount"], sum:{ spent:(r,n)=> n(r.amount) } }
+  ].filter(s => Array.isArray(s.rows) && s.rows.length);
+};
+
 function applyDbSnapshot(c){
   if(!c) return;
   partiesData = c.parties || [];
@@ -4572,7 +4635,11 @@ window.SEARCH_MAP = [
 {{PART:scrollhint}}
 {{PART:pwa}}
 {{PART:bell}}
+window.DIGEST_KIND = "fin";
 {{PART:digestlink}}
+{{PART:readonly}}
+{{PART:party}}
+{{PART:monthcmp}}
 {{PART:rowdrag}}
 {{PART:tsort}}
 {{PART:bulkadd}}

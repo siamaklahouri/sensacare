@@ -2609,6 +2609,9 @@ function renderPlannersNow(){
         <button class="btn" data-creds="${esc(p.slug)}"
           title="فرستادنِ نام کاربری و رمز برای خودِ این شخص، با بله">ارسال مشخصات</button>
         <button class="btn" data-vpw="${esc(p.slug)}" title="رمز دیتای شخصی">رمز شخصی</button>
+        <button class="btn${p.hasReadOnly ? ' btn-on' : ''}" data-ropw="${esc(p.slug)}"
+          title="رمزی که فقط می‌بیند و چیزی را عوض نمی‌کند">${
+            p.hasReadOnly ? "رمز خواندن ✓" : "رمز خواندن"}</button>
         ${((DATA.views||{})[p.kind]||[]).some(v=> v.id === "veeam")
           ? `<button class="btn" data-vee="${esc(p.slug)}" title="کلیدِ اسکریپتِ گزارشِ Veeam">کلید Veeam</button>` : ``}
         ${p.builtin ? `` : `<button class="btn ${p.closed?'btn-on':'btn-off'}" data-off="${esc(p.slug)}">${
@@ -2624,6 +2627,7 @@ function renderPlannersNow(){
   wrap.querySelectorAll("[data-pw]").forEach(b=> b.onclick = ()=> resetLoginPassword(b.dataset.pw));
   wrap.querySelectorAll("[data-creds]").forEach(b=> b.onclick = ()=> openSendCreds(b.dataset.creds));
   wrap.querySelectorAll("[data-vpw]").forEach(b=> b.onclick = ()=> openVaultReset(b.dataset.vpw));
+  wrap.querySelectorAll("[data-ropw]").forEach(b=> b.onclick = ()=> readOnlyPassword(b.dataset.ropw));
   wrap.querySelectorAll("[data-vee]").forEach(b=> b.onclick = ()=> openVeeamKey(b.dataset.vee));
   wrap.querySelectorAll("[data-off]").forEach(b=> b.onclick = ()=> toggleState(b.dataset.off));
   wrap.querySelectorAll("[data-del]").forEach(b=> b.onclick = ()=> openDelete(b.dataset.del));
@@ -2906,6 +2910,39 @@ async function resetLoginPassword(slug){
   say("رمزِ ورودِ «" + esc(p.name) + "» عوض شد:<br><code>" + esc(r.data.password) + "</code>" +
       ` <button class="copy" data-copy="${esc(r.data.password)}" title="رونوشت">${ICON.copy}</button><br>` +
       "همین حالا جایی یادداشتش کنید — بعد از بستنِ این پیام دیگر هیچ‌جا نیست.");
+  loadPlanners();
+}
+
+/* ---------- رمزِ فقط‌خواندنی ----------
+   برای وقتی که باید جدولی را دستِ کسی داد بی‌آنکه بتواند عوضش کند.
+   دو حالت دارد: اگر رمزی هست، می‌شود برش داشت؛ وگرنه گذاشته می‌شود. */
+async function readOnlyPassword(slug){
+  const p = find(slug);
+  if(!p) return;
+  if(p.hasReadOnly){
+    if(!confirm("رمزِ خواندنِ «" + p.name + "» برداشته شود؟\n\n" +
+      "هر کسی که با آن وارد مانده بیرون می‌افتد. رمزِ اصلی و خودِ " +
+      "دیتا دست نمی‌خورند.")) return;
+    const r = await api("/planners/" + slug + "/ropassword", { method:"DELETE" });
+    if(!r.ok){ say(r.data.error || "نشد.", true); return; }
+    say("رمزِ خواندنِ «" + esc(p.name) + "» برداشته شد.");
+    loadPlanners();
+    return;
+  }
+  const typed = prompt(
+    "رمزِ فقط‌خواندنی برای «" + p.name + "».\n" +
+    "خالی بگذارید تا خودش یک رمزِ قوی بسازد.\n\n" +
+    "با این رمز همه‌چیزِ کارتابل دیده می‌شود ولی هیچ‌چیز عوض نمی‌شود — " +
+    "نه ردیفی اضافه می‌شود، نه حذف، نه ذخیره. «دیتای شخصی» هم مثل " +
+    "همیشه رمزِ خودش را می‌خواهد.");
+  if(typed === null) return;
+  const r = await api("/planners/" + slug + "/ropassword",
+    { method:"POST", body: JSON.stringify({ password: typed.trim() }) });
+  if(!r.ok){ say(r.data.error || "نشد.", true); return; }
+  say("رمزِ خواندنِ «" + esc(p.name) + "»:<br><code>" + esc(r.data.password) + "</code>" +
+      ` <button class="copy" data-copy="${esc(r.data.password)}" title="رونوشت">${ICON.copy}</button><br>` +
+      "با همان نامِ کاربریِ این کارتابل وارد می‌شود. " +
+      "همین حالا یادداشتش کنید — بعد از بستنِ این پیام دیگر هیچ‌جا نیست.");
   loadPlanners();
 }
 

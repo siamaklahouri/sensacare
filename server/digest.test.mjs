@@ -12,7 +12,7 @@
    دو) «چیزی نبود» باید با «نرفت» فرق کند. اولی سکوتِ درست است و دومی
    خرابی؛ اگر یکی شوند، خلاصه می‌تواند ماه‌ها نرود و کسی نفهمد. */
 import { buildDigest, jalali, jalaliPlus, asDate, latin, digestFor, kartablDigest,
-         SOON_DAYS, RESTORE_DAYS, FULLBACKUP_DAYS, DIGEST_LOG } from '../src/kartabl-digest.js';
+         SOON_DAYS, RESTORE_DAYS, FULLBACKUP_DAYS, DIGEST_LOG , pickOf, DIGEST_KEYS } from '../src/kartabl-digest.js';
 
 let ok = 0, bad = 0;
 const t = (c, m, d) => { console.log((c ? '   ok  ' : '   BAD ') + ' ' + m + (d !== undefined ? '  — ' + d : '')); c ? ok++ : bad++; };
@@ -256,6 +256,115 @@ async function withFetch(fn, reply = { ok: true }) {
     { creds: [{ title: 'رمزِ بانک' }] }, TODAY, NOW);
   t(!r.text.includes('secret') && !r.text.includes('رمزِ بانک'),
     'هیچ تکه‌ای از دیتای شخصی در خلاصه نیست');
+}
+
+const GEN = { kind: 'gen', slug: 'x', name: 'نسرین' };
+
+/* ---------- مناسبتِ تقویم ----------
+   تقویم مناسبت دارد — تولد، سالگرد، سررسید — و تا امروز هیچ‌کدام در
+   خلاصه نمی‌آمد. قاعده‌اش همان قاعدهٔ خودِ صفحه است و باید هم باشد،
+   وگرنه آدم در تقویم یک چیز می‌بیند و در پیام چیزِ دیگر. */
+console.log('\n— مناسبتِ تقویم —');
+{
+  const ev = (d, n, r, h) => ({ id: String(Math.random()), d, n, r, h: h || '' });
+  /* کلیدِ تاریخ در خودِ صفحه با رقمِ لاتین نوشته می‌شود. */
+  const one2 = buildDigest(GEN, { calEvt: [ev('1405/10/05', 'سررسیدِ قرارداد', 0)] },
+    {}, '1405/10/05', NOW);
+  t(one2.n === 1 && /سررسیدِ قرارداد/.test(one2.text),
+    'مناسبتِ همین روز می‌آید', one2.n);
+  t(/🎉/.test(one2.text), 'و نشانهٔ خودش را دارد');
+
+  const far = buildDigest(GEN, { calEvt: [ev('1405/10/09', 'بعداً', 0)] }, {}, '1405/10/05', NOW);
+  t(far.n === 0, 'ولی مناسبتِ روزِ دیگر نه', far.n);
+
+  /* سالانه: تولدی که سال‌ها پیش ثبت شده باید امسال هم سرِ همان روز
+     باشد. بی این، مناسبتِ تکرارشونده فقط یک بار در عمرش می‌آمد. */
+  const year = buildDigest(GEN, { calEvt: [ev('1399/10/05', 'تولدِ سارا', 12, '09:00')] },
+    {}, '1405/10/05', NOW);
+  t(year.n === 1 && /تولدِ سارا/.test(year.text), 'مناسبتِ سالانه هر سال می‌آید', year.n);
+  t(/۰۹:۰۰/.test(year.text), 'و ساعتش هم گفته می‌شود');
+
+  const yearOld = buildDigest(GEN, { calEvt: [ev('1399/10/05', 'تولدِ سارا', 'y')] },
+    {}, '1405/10/05', NOW);
+  t(yearOld.n === 1, 'و شکلِ قدیمیِ «y» هم هنوز فهمیده می‌شود', yearOld.n);
+
+  const month = buildDigest(GEN, { calEvt: [ev('1405/07/05', 'قسط', 1)] }, {}, '1405/10/05', NOW);
+  t(month.n === 1, 'ماهانه هم', month.n);
+  const month3 = buildDigest(GEN, { calEvt: [ev('1405/08/05', 'سه‌ماهه', 3)] }, {}, '1405/10/05', NOW);
+  t(month3.n === 0, 'و دورهٔ سه‌ماهه در ماهِ میانی نمی‌آید', month3.n);
+
+  /* ۳۱ اسفند در سالِ غیرکبیسه نیست؛ مناسبتی که آن روز ثبت شده نباید
+     گم شود. همان لبه‌ای که calevt هم جداگانه می‌سنجد. */
+  const esfand = buildDigest(GEN, { calEvt: [ev('1403/12/30', 'سالگرد', 12)] },
+    {}, '1404/12/29', NOW);
+  t(esfand.n === 1, 'و ۳۰ اسفند در سالِ غیرکبیسه روی ۲۹ می‌افتد، نه هیچ', esfand.n);
+}
+
+/* ---------- ستاره‌ای که در پیام‌رسان هم می‌رود ---------- */
+console.log('\n— یادآوریِ ستاره‌دار —');
+{
+  const row = (extra) => Object.assign({ day: 7, main: 'تماس با بانک', meet: '', status: '' }, extra);
+  const at = '2026-12-26T11:30';
+  const on = buildDigest(GEN, { days: [row({ important: true, digestSend: true, reminderAt: at })] },
+    {}, jalali(Date.parse(at)), NOW);
+  t(on.n === 1 && /تماس با بانک/.test(on.text), 'ردیفِ ستاره‌دارِ امروز می‌آید', on.n);
+  t(/⭐/.test(on.text) && /۱۱:۳۰/.test(on.text), 'با ساعتش');
+
+  const off = buildDigest(GEN, { days: [row({ important: true, reminderAt: at })] },
+    {}, jalali(Date.parse(at)), NOW);
+  t(off.n === 0, 'ولی ستاره‌ای که گزینهٔ پیام‌رسانش روشن نیست، نه', off.n);
+
+  const other = buildDigest(GEN, { days: [row({ important: true, digestSend: true,
+    reminderAt: '2026-12-31T11:30' })] }, {}, jalali(Date.parse(at)), NOW);
+  t(other.n === 0, 'و یادآوریِ روزِ دیگر هم نه — وگرنه هر صبح همان فهرست تکرار می‌شد', other.n);
+}
+
+/* ---------- تیک‌های خودِ کاربر ----------
+   «چه چیزی برایم مهم است» را فقط صاحبِ کارتابل می‌داند. نکتهٔ ظریف:
+   چیزی که خاموش شده نباید در شمارش هم بیاید، وگرنه خلاصه‌ای فرستاده
+   می‌شود که تنها محتوایش همان چیزِ خاموش است — یعنی یک پیامِ خالی. */
+console.log('\n— تیک‌های کاربر —');
+{
+  /* تاریخِ «امروز» همیشه از jalali() می‌آید و رقمش لاتین است؛ رقمِ
+     فارسی فقط در *دادهٔ* کارتابل پیدا می‌شود و asDate یک‌دستش می‌کند.
+     نسخهٔ اولِ همین آزمون امروز را فارسی داد و جواب تصادفاً درست
+     درآمد: رقمِ فارسی از هر رقمِ لاتینی بزرگ‌تر است، پس همهٔ کارها
+     «عقب‌افتاده» شدند و عددِ کل اتفاقاً همان شد. */
+  const base = {
+    tasks: [{ task: 'عقب', deadline: '۱۴۰۵/۱۰/۰۱', status: 'انجام نشده' },
+            { task: 'امروز', deadline: '۱۴۰۵/۱۰/۰۵', status: 'انجام نشده' }],
+    days: [{ day: 5, createdDate: '۱۴۰۵/۱۰/۰۵', main: 'بازدید', meet: 'جلسه' }]
+  };
+  const D5 = '1405/10/05';
+  const all = buildDigest(GEN, base, {}, D5, NOW);
+  t(all.n === 2 && /عقب‌افتاده/.test(all.text) && /کارِ امروز/.test(all.text) &&
+    /بازدید/.test(all.text), 'بی‌تنظیم، همه‌چیز می‌آید', all.n);
+
+  const noLate = buildDigest(GEN, Object.assign({ digestPick: { late: false } }, base),
+    {}, D5, NOW);
+  t(!/عقب‌افتاده/.test(noLate.text), 'خاموش‌کردنِ «عقب‌افتاده» آن را برمی‌دارد');
+  t(/کارِ امروز/.test(noLate.text) && /بازدید/.test(noLate.text),
+    'و بقیه سرِ جایشان می‌مانند', noLate.text.split('\n')[2] || '');
+
+  const noDaily = buildDigest(GEN, Object.assign({ digestPick: { daily: false } }, base),
+    {}, D5, NOW);
+  t(!/برنامهٔ امروز/.test(noDaily.text), 'و خاموش‌کردنِ «برنامهٔ روزانه» هم');
+
+  /* تنها چیزِ موجود خاموش است: باید سکوت شود، نه پیامِ بی‌محتوا. */
+  const silent = buildDigest(GEN,
+    { digestPick: { daily: false }, days: base.days }, {}, D5, NOW);
+  t(silent.n === 0 && silent.text === '',
+    'و وقتی تنها محتوای خلاصه خاموش شده باشد، اصلاً پیامی نمی‌رود', silent.n);
+
+  /* کارتابلِ مالی: خاموش‌کردنِ بخشِ مالی باید عددهای مالی را هم ببرد. */
+  const finOff = buildDigest(FIN, { digestPick: { fin: false } },
+    { invoices: [{ invoiceNo: '1', customer: 'پ', dueDate: '۱۴۰۵/۰۹/۰۱', amount: 100, paid: 0 }] },
+    D5, NOW);
+  t(finOff.n === 0, 'و در کارتابلِ مالی هم همین‌طور', finOff.n);
+
+  t(pickOf({}).late === true && pickOf({ digestPick: { late: false } }).late === false,
+    'pickOf: کلیدِ نبوده یعنی روشن، فقط «false»ِ صریح یعنی خاموش');
+  t(DIGEST_KEYS.length === 7, 'هفت گزینه', DIGEST_KEYS.length);
 }
 
 console.log('\n' + (bad ? 'BAD ' + bad : 'همه خوب') + '  —  ' + ok + ' ok, ' + bad + ' bad');

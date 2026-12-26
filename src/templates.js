@@ -127,6 +127,12 @@ import p_news from '../public/_t/p/news.tpl';
 import p_a11y from '../public/_t/p/a11y.tpl';
 import p_demo from '../public/_t/p/demo.tpl';
 import p_democss from '../public/_t/p/democss.tpl';
+import p_monthcmp from '../public/_t/p/monthcmp.tpl';
+import p_monthcmpcss from '../public/_t/p/monthcmpcss.tpl';
+import p_party from '../public/_t/p/party.tpl';
+import p_partycss from '../public/_t/p/partycss.tpl';
+import p_readonly from '../public/_t/p/readonly.tpl';
+import p_readonlycss from '../public/_t/p/readonlycss.tpl';
 import p_digestlink from '../public/_t/p/digestlink.tpl';
 import p_digestlinkcss from '../public/_t/p/digestlinkcss.tpl';
 import p_tour from '../public/_t/p/tour.tpl';
@@ -282,6 +288,12 @@ export const PARTS = new Map([
   ['mobilecss', p_mobilecss],
   ['navmobile', p_navmobile],
   ['dayjump', p_dayjump],
+  ['monthcmp', p_monthcmp],
+  ['monthcmpcss', p_monthcmpcss],
+  ['party', p_party],
+  ['partycss', p_partycss],
+  ['readonly', p_readonly],
+  ['readonlycss', p_readonlycss],
   ['digestlink', p_digestlink],
   ['digestlinkcss', p_digestlinkcss],
   ['bell', p_bell],

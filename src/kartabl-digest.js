@@ -27,7 +27,7 @@
 
 import { getSetting, setSetting, allPanels, loadKartabl, siteBots,
          BOT_API } from './kartabl.js';
-import { pairedChats } from './digest-link.js';
+import { pairedChats, offButton } from './digest-link.js';
 
 /* ---------- تاریخ ----------
    همان شکلی که getTodayJalaliStr در صفحه می‌سازد: رقمِ انگلیسی،
@@ -104,21 +104,109 @@ export const RESTORE_DAYS = 90;
 export const FULLBACKUP_DAYS = 7;
 
 /* ---------- چک‌لیست و برنامهٔ روزانه: مشترکِ هر سه نوع کارتابل ---------- */
-function commonParts(state, today, L) {
+/* ---------- کاربر خودش می‌گوید چه چیزی بیاید ----------
+   تا امروز خلاصه یک بستهٔ ثابت بود. ولی «چه چیزی برایم مهم است» را
+   فقط خودِ صاحبِ کارتابل می‌داند: یکی چک‌لیست می‌خواهد و جلسه‌ها را
+   نه، یکی برعکس. پیش‌فرض همه روشن است — کسی که هیچ‌وقت سراغِ این
+   تنظیم نرود، همان خلاصهٔ کاملِ قبلی را می‌گیرد. */
+export const DIGEST_KEYS = ['late', 'today', 'daily', 'cal', 'star', 'fin', 'it'];
+
+export function pickOf(state) {
+  const raw = state && typeof state.digestPick === 'object' && state.digestPick
+    ? state.digestPick : {};
+  const o = {};
+  /* فقط «false»ِ صریح یعنی خاموش. کلیدِ نبوده یعنی کاربر هنوز سراغش
+     نرفته، و آن‌وقت روشن است. */
+  for (const k of DIGEST_KEYS) o[k] = raw[k] !== false;
+  return o;
+}
+
+/* ---------- مناسبت‌های تقویم ----------
+   همان قاعدهٔ public/_t/p/calevt.tpl، این‌بار روی سرور: مناسبتِ
+   تکرارشونده وقتی روی این روز می‌افتد که فاصلهٔ ماه‌ها بر دوره‌اش
+   بخش‌پذیر باشد و روزش همان باشد.
+
+   یک لبه که آن‌جا هم جداگانه سنجیده شده: ۳۱ اسفند در سالِ غیرکبیسه
+   وجود ندارد، پس مناسبتی که آن روز ثبت شده باید روی آخرین روزِ
+   اسفند بیفتد، نه گم شود. */
+const JLEAP = jy => {
+  /* همان حسابِ کبیسهٔ ۳۳ساله که در خودِ کارتابل هم هست. */
+  const r = [1, 5, 9, 13, 17, 22, 26, 30];
+  return r.indexOf(((jy - 474) % 2820 + 2820) % 2820 % 33) !== -1;
+};
+const jDays = (jy, jm) => jm <= 6 ? 31 : jm <= 11 ? 30 : (JLEAP(jy) ? 30 : 29);
+const clampDay = (jy, jm, jd) => Math.min(jd, jDays(jy, jm));
+
+function calParts(state, today, L) {
+  const evts = Array.isArray(state.calEvt) ? state.calEvt : [];
+  if (!evts.length) return { cal: 0 };
+  const p = String(today).split('/');
+  const jy = +p[0] || 0, jm = +p[1] || 0, jd = +p[2] || 0;
+  if (!jy) return { cal: 0 };
+
+  const hits = evts.filter(e => {
+    const q = String(e && e.d || '').split('/');
+    const qy = +q[0] || 0, qm = +q[1] || 0, qd = +q[2] || 0;
+    if (!qy) return false;
+    const rep = Number(e.r);
+    /* «y:1»ِ قدیمی یعنی سالانه؛ خودِ صفحه هم همین را می‌پذیرد. */
+    const months = isFinite(rep) && rep > 0 ? rep
+      : (e.r === 'y' || (e.r && e.r.y === 1)) ? 12 : 0;
+    if (!months) return String(e.d) === String(today);
+    if (clampDay(jy, jm, qd) !== jd) return false;
+    const diff = (jy * 12 + (jm - 1)) - (qy * 12 + (qm - 1));
+    return diff >= 0 && diff % months === 0;
+  });
+
+  if (hits.length) {
+    L.push('🎉 ' + (hits.length === 1 ? 'مناسبتِ امروز' : faN(hits.length) + ' مناسبتِ امروز'));
+    L.push(some(hits.map(e => (txt(e.n) || 'بی‌نام') +
+      (txt(e.h) ? ' — ساعت ' + faN(txt(e.h)) : ''))));
+  }
+  return { cal: hits.length };
+}
+
+/* ---------- ردیف‌های ستاره‌دار ----------
+   ستاره در برنامهٔ روزانه از قبل یادآورِ روی صفحه و وب‌پوش را روشن
+   می‌کرد. حالا کنارش یک گزینهٔ دوم هست: «در پیام‌رسان هم بفرست». این
+   بخش همان‌هایی را می‌آورد که یادآوری‌شان برای *امروز* است — نه همهٔ
+   ستاره‌دارها، وگرنه هر روز صبح یک فهرستِ تکراری می‌آمد. */
+function starParts(state, today, L) {
+  const days = Array.isArray(state.days) ? state.days : [];
+  const hits = days.filter(d => {
+    if (!d || !d.digestSend || !d.reminderAt) return false;
+    const t = Date.parse(d.reminderAt);
+    if (!isFinite(t)) return false;
+    return jalali(t) === today;
+  });
+  if (hits.length) {
+    L.push('⭐ ' + faN(hits.length) + ' یادآوریِ ستاره‌دارِ امروز');
+    L.push(some(hits.map(d => {
+      const what = txt(d.main) || txt(d.meet) || ('روزِ ' + faN(txt(d.day)));
+      const hm = new Date(Date.parse(d.reminderAt));
+      const hh = String(hm.getHours()).padStart(2, '0');
+      const mm = String(hm.getMinutes()).padStart(2, '0');
+      return what + ' — ساعت ' + faN(hh + ':' + mm);
+    })));
+  }
+  return { star: hits.length };
+}
+
+function commonParts(state, today, L, pick) {
   const tasks = Array.isArray(state.tasks) ? state.tasks : [];
 
   const late = tasks.filter(t => {
     const d = asDate(t && t.deadline);
     return d && d < today && !isDone(t && t.status);
   });
-  if (late.length) {
+  if (late.length && pick.late) {
     L.push('⚠️ ' + faN(late.length) + ' کارِ عقب‌افتاده');
     L.push(some(late.map(t => (txt(t.task) || 'بی‌عنوان') +
       ' — مهلت ' + faN(asDate(t.deadline)))));
   }
 
   const now = tasks.filter(t => asDate(t && t.deadline) === today && !isDone(t && t.status));
-  if (now.length) {
+  if (now.length && pick.today) {
     L.push('📌 ' + faN(now.length) + ' کارِ امروز');
     L.push(some(now.map(t => txt(t.task) || 'بی‌عنوان')));
   }
@@ -127,13 +215,14 @@ function commonParts(state, today, L) {
      یادآوری است: آدم صبح یادش می‌رود دیشب برای امروز چه نوشته. */
   const days = Array.isArray(state.days) ? state.days : [];
   const mine = days.find(d => d && asDate(d.createdDate) === today);
-  if (mine && (txt(mine.main) || txt(mine.meet))) {
+  if (pick.daily && mine && (txt(mine.main) || txt(mine.meet))) {
     const bits = [];
     if (txt(mine.main)) bits.push(txt(mine.main));
     if (txt(mine.meet)) bits.push('جلسه: ' + txt(mine.meet));
     L.push('🗓 برنامهٔ امروز: ' + bits.join(' — '));
   }
-  return { late: late.length, now: now.length };
+  return { late: pick.late ? late.length : 0,
+           now: pick.today ? now.length : 0 };
 }
 
 /* ---------- کارتابل IT ---------- */
@@ -230,11 +319,18 @@ export function buildDigest(panel, state, db, today, now = Date.now()) {
   const st = state || {};
   const base = db || {};
   const L = [];
-  const c = commonParts(st, today, L);
-  const extra = panel && panel.kind === 'it' ? itParts(base, today, now, L)
-              : panel && panel.kind === 'fin' ? finParts(base, today, now, L)
+  const pick = pickOf(st);
+  const c = commonParts(st, today, L, pick);
+  /* ترتیب عمدی است و همان ترتیبی است که آدم صبح می‌خواهد بخواند:
+     اول آن‌چه عقب مانده، بعد کارِ امروز و برنامه، بعد مناسبت و
+     یادآوریِ ستاره‌دار، و آخر عددهای کارتابلِ تخصصی. */
+  const cal = pick.cal ? calParts(st, today, L) : {};
+  const star = pick.star ? starParts(st, today, L) : {};
+  const extra = (panel && panel.kind === 'it' && pick.it) ? itParts(base, today, now, L)
+              : (panel && panel.kind === 'fin' && pick.fin) ? finParts(base, today, now, L)
               : {};
-  const n = Object.values(c).concat(Object.values(extra))
+  const n = Object.values(c).concat(Object.values(cal), Object.values(star),
+                                    Object.values(extra))
     .reduce((a, x) => a + (Number(x) || 0), 0);
   if (!n) return { text: '', n: 0 };
   const name = txt(panel && (panel.name || panel.slug)) || 'کارتابل';
@@ -256,14 +352,16 @@ export function buildDigest(panel, state, db, today, now = Date.now()) {
    اولین مقصدی که وجود داشته باشد انتخاب می‌شود، نه همه‌شان: وگرنه
    کسی که گفتگوی خودش را وصل کرده، پیام را در گفتگوی ادمین هم
    می‌دید. */
-async function sendOne(env, kind, chat, text) {
+async function sendOne(env, kind, chat, text, markup = null) {
   const st = await siteBots(env);
   const bot = st.find(b => b.kind === kind) || st[0];
   if (!bot) return { ok: false, error: 'هیچ رباتی تنظیم نشده' };
   try {
     const r = await fetch(`${BOT_API[bot.kind](bot.token)}/sendMessage`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chat, text, disable_web_page_preview: true })
+      body: JSON.stringify(Object.assign(
+        { chat_id: chat, text, disable_web_page_preview: true },
+        markup ? { reply_markup: markup } : {}))
     });
     const d = await r.json().catch(() => ({}));
     if (d && d.ok) return { ok: true, error: '' };
@@ -284,9 +382,16 @@ async function sendTo(env, slug, chatOverride, text) {
          نیست و به همه‌شان می‌رود. */
       : bots.map(b => ({ kind: b.kind, chat: b.chat }));
 
+  /* دکمهٔ «قطع» فقط زیرِ پیامی می‌آید که به گفتگوی وصل‌شدهٔ خودِ
+     کاربر می‌رود. زیرِ گفتگویی که ادمین دستی گذاشته یا زیرِ گفتگوی
+     خودِ رباتِ سایت، این دکمه هیچ کاری نمی‌کرد — و دکمه‌ای که کار
+     نمی‌کند بدتر از نبودنش است. */
+  const withButton = linked.length > 0;
+  const markup = withButton ? offButton(slug) : null;
+
   let sent = 0, last = '';
   for (const t of targets) {
-    const r = await sendOne(env, t.kind, t.chat, text);
+    const r = await sendOne(env, t.kind, t.chat, text, markup);
     if (r.ok) sent++; else last = r.error;
   }
   return { ok: sent > 0, sent, error: sent ? '' : (last || 'نرفت') };

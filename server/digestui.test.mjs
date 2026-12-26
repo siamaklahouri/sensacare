@@ -151,6 +151,95 @@ async function open(chats) {
   await p.close();
 }
 
+
+/* ---------- تیک‌های «چه چیزهایی در پیام باشد» ----------
+   در خودِ state می‌نشیند نه در مرورگر: کسی که روی لپ‌تاپ انتخاب کرده
+   نباید روی گوشی دوباره انتخاب کند. و سرور همین کلید را می‌خواند،
+   پس اگر نامشان یکی نباشد، تیک زده می‌شود و هیچ اتفاقی نمی‌افتد. */
+console.log('\n— تیک‌های کاربر —');
+{
+  const page = await b.newPage({ viewport: { width: 1200, height: 900 } });
+  await signIn(page, IT, IT_API, IT_PASS);
+  await calm(page);
+  const box = await page.evaluate(() => {
+    if (window.DIGEST_PICKS_RENDER) DIGEST_PICKS_RENDER();
+    const host = document.getElementById('digestPicks');
+    return { n: host ? host.querySelectorAll('[data-dpick]').length : -1,
+             keys: host ? [...host.querySelectorAll('[data-dpick]')]
+               .map(c => c.getAttribute('data-dpick')) : [],
+             on: host ? [...host.querySelectorAll('[data-dpick]')].every(c => c.checked) : false,
+             labels: host ? host.textContent.replace(/\s+/g, ' ').trim() : '' };
+  });
+  t(box.n >= 5, 'فهرستِ تیک‌ها ساخته می‌شود', box.n);
+  t(box.on === true, 'و پیش‌فرض همه روشن است');
+  t(box.keys.indexOf('cal') >= 0 && box.keys.indexOf('star') >= 0,
+    'مناسبتِ تقویم و ستاره‌دارها هم در فهرست‌اند', box.keys.join(','));
+  t(box.keys.indexOf('fin') < 0,
+    'ولی ردیفِ مالی در کارتابلِ فنی نیست', box.keys.join(','));
+  t(/چک‌لیست|روزانه/.test(box.labels), 'و برچسب‌ها به فارسی‌اند',
+    box.labels.slice(0, 70));
+
+  /* زدنِ تیک باید در state بنشیند، با همان کلیدی که سرور می‌خواند. */
+  const after = await page.evaluate(async () => {
+    const cb = document.querySelector('[data-dpick="cal"]');
+    cb.checked = false;
+    cb.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise(r => setTimeout(r, 400));
+    return JSON.parse(JSON.stringify(state.digestPick || {}));
+  });
+  t(after.cal === false, 'خاموش‌کردن در state می‌نشیند', JSON.stringify(after));
+
+  /* و برمی‌گردانیمش، تا اجرای بعدیِ همین فایل و بقیهٔ آزمون‌ها
+     کارتابل را دست‌نخورده ببینند. */
+  await page.evaluate(async () => {
+    const cb = document.querySelector('[data-dpick="cal"]');
+    cb.checked = true;
+    cb.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise(r => setTimeout(r, 500));
+  });
+}
+
+/* ---------- ستاره، و گزینهٔ «در پیام‌رسان هم بفرست» ---------- */
+console.log('\n— ستاره —');
+{
+  const page = await b.newPage({ viewport: { width: 1200, height: 900 } });
+  await signIn(page, IT, IT_API, IT_PASS);
+  await calm(page);
+  const star = await page.evaluate(() => {
+    /* پنجرهٔ ستاره را مستقیم باز می‌کنیم: ردیفِ جدول ممکن است در
+       نمای فعلی دیده نشود و کلیکِ واقعی آن‌جا ممکن نیست. */
+    const anchor = document.body;
+    openReminderPopup(anchor, 0);
+    const cb = document.getElementById('rpDigest');
+    const lbl = cb ? cb.closest('label') : null;
+    return { has: !!cb, checked: cb ? cb.checked : null,
+             text: lbl ? lbl.textContent.replace(/\s+/g, ' ').trim() : '' };
+  });
+  t(star.has === true, 'در پنجرهٔ ستاره یک گزینهٔ پیام‌رسان هست');
+  t(/پیام‌رسان/.test(star.text), 'و می‌گوید چه کار می‌کند', star.text);
+  t(star.checked === false, 'و پیش‌فرض خاموش است — ستاره‌زدن به‌تنهایی پیام نمی‌فرستد');
+
+  const saved = await page.evaluate(async () => {
+    document.getElementById('rpDigest').checked = true;
+    document.getElementById('reminderPopupSave').click();
+    await new Promise(r => setTimeout(r, 400));
+    const d = state.days[0];
+    return { send: !!d.digestSend, important: !!d.important, at: String(d.reminderAt || '') };
+  });
+  t(saved.send === true, 'با ذخیره، روی همان ردیف می‌نشیند');
+  t(saved.important === true && !!saved.at, 'و خودِ یادآوری هم مثل قبل ثبت می‌شود', saved.at);
+
+  const cleared = await page.evaluate(async () => {
+    openReminderPopup(document.body, 0);
+    document.getElementById('reminderPopupClear').click();
+    await new Promise(r => setTimeout(r, 400));
+    return { send: !!state.days[0].digestSend, important: !!state.days[0].important };
+  });
+  t(cleared.send === false && cleared.important === false,
+    'و «پاک کردن» هر دو را با هم برمی‌دارد — وگرنه ردیفی بی‌ستاره در پیام می‌ماند');
+}
+
 await b.close();
+
 console.log('\n' + (bad ? 'BAD ' + bad : 'همه خوب') + '  —  ' + ok + ' ok, ' + bad + ' bad');
 process.exit(bad ? 1 : 0);

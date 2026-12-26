@@ -59,3 +59,10 @@
 
 /* ادمین خاموشش کرده: «وصل است» به‌تنهایی این‌جا دروغ می‌شود. */
 .dl-off{ font-size:12.5px; color:var(--amber); margin-inline-start:8px; }
+
+/* «چه چیزهایی در پیام باشد» — تیک‌هایی که خودِ کاربر می‌زند. */
+.dl-pick{ margin-top:12px; border-top:1px solid var(--line); padding-top:10px; }
+.dl-pick h4{ margin:0 0 7px; font-size:12.5px; color:var(--ink-soft); font-weight:700; }
+.dl-picks{ display:flex; flex-direction:column; gap:5px; margin-bottom:7px; }
+.dl-pk{ display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--ink); cursor:pointer; }
+.dl-pk input{ accent-color:var(--brass); width:15px; height:15px; flex:none; cursor:pointer; }

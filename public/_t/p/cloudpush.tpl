@@ -172,6 +172,56 @@ function histSum(s){
   const parts = Object.keys(s).map(k=> escapeHtml(k) + " " + toPersianDigits(s[k]));
   return parts.length ? parts.join(" · ") : "خالی";
 }
+/* ---------- «چه عوض شد؟» ----------
+   تا امروز «نسخه‌های پیشین» فقط فهرستی از تاریخ بود. برای فهمیدنِ
+   اینکه کدام ردیف عوض شده، تنها راه این بود که نسخه را برگردانی،
+   نگاه کنی و دوباره برگردانی — یعنی برای دیدن باید دادهٔ زنده را
+   دستکاری می‌کردی. عملاً هیچ‌کس این کار را نمی‌کرد.
+
+   حالا سرور همان دو عکس را کنار هم می‌گذارد و فقط فرقشان را
+   می‌فرستد. */
+function diffRowHtml(g){
+  var out = [];
+  g.changed.forEach(function(c){
+    c.fields.forEach(function(f){
+      out.push('<div class="hd-line"><b>' + escapeHtml(c.name || g.label) + '</b>' +
+        '<span class="hd-f">' + escapeHtml(f.label) + '</span>' +
+        '<span class="hd-old">' + escapeHtml(toPersianDigits(f.from) || '—') + '</span>' +
+        '<span class="hd-ar">←</span>' +
+        '<span class="hd-new">' + escapeHtml(toPersianDigits(f.to) || '—') + '</span></div>');
+    });
+  });
+  g.added.forEach(function(a){
+    out.push('<div class="hd-line hd-add">+ ' + escapeHtml(a.name || 'ردیفِ تازه') + '</div>');
+  });
+  g.removed.forEach(function(a){
+    out.push('<div class="hd-line hd-del">− ' + escapeHtml(a.name || 'ردیف') + '</div>');
+  });
+  return out.join("");
+}
+
+async function showDiff(box, id, btn){
+  const host = box.querySelector('[data-hdbox="' + id + '"]');
+  if(!host) return;
+  if(!host.hidden){ host.hidden = true; btn.textContent = "چه عوض شد؟"; return; }
+  host.hidden = false;
+  btn.textContent = "ببند";
+  host.innerHTML = '<div class="hd-wait">در حال سنجیدن…</div>';
+  const r = await apiCall("/state/diff?id=" + id);
+  if(!r.ok){ host.innerHTML = '<div class="hd-wait">نشد: ' +
+    escapeHtml((r.data&&r.data.error)||"خطا") + '</div>'; return; }
+  const gs = (r.data.groups||[]);
+  if(!gs.length){ host.innerHTML = '<div class="hd-wait">تا نسخهٔ بعدی چیزی عوض نشده بود.</div>'; return; }
+  host.innerHTML = gs.map(function(g){
+    return '<div class="hd-grp"><div class="hd-h">' + escapeHtml(g.path || g.label) +
+      ' <i>' + toPersianDigits(String(g.n)) + ' تغییر</i>' +
+      /* وقتی ستونِ شناسه نداریم، ردیف‌ها با جایشان جفت شده‌اند و
+         جواب می‌تواند شلوغ باشد. گفتنش از نگفتنش بهتر است. */
+      (g.exact ? '' : '<em class="hd-warn">ردیف‌ها با جایشان سنجیده شده‌اند</em>') +
+      '</div>' + diffRowHtml(g) + '</div>';
+  }).join("");
+}
+
 async function loadHistory(){
   const box = document.getElementById("histList");
   const st  = document.getElementById("histState");
@@ -198,8 +248,13 @@ async function loadHistory(){
                 '</option>'; }).join("") +
           '</select>'
         : "") +
+      '<button type="button" class="btn btn-ghost btn-sm" data-hdiff="' + it.id + '">چه عوض شد؟</button>' +
       '<button type="button" class="btn btn-ghost btn-sm" data-hist="' + it.id + '">برگردان</button>' +
+      '<div class="hist-diff" data-hdbox="' + it.id + '" hidden></div>' +
     '</div>').join("");
+  box.querySelectorAll("[data-hdiff]").forEach(btn=>{
+    btn.addEventListener("click", ()=> showDiff(box, Number(btn.getAttribute("data-hdiff")), btn));
+  });
   box.querySelectorAll("[data-hist]").forEach(btn=>{
     btn.addEventListener("click", async ()=>{
       const id = Number(btn.getAttribute("data-hist"));

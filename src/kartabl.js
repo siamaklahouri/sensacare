@@ -15,6 +15,7 @@
    برود، آن بخش باز نمی‌شود. */
 
 import { buildKartablWorkbook, buildSinaWorkbook, buildGeneralWorkbook } from './kartabl-xlsx.js';
+import { diffBlobs } from './kartabl-diff.js';
 import { hashPassword, checkPassword, newPassword, b64, unb64, constantEqual } from './pass.js';
 import { jobSeed, JOBS } from './kartabl-jobs.js';
 import { makeZip } from './kartabl-zip.js';
@@ -942,6 +943,27 @@ async function hmac(env, body) {
    دیگر». */
 const sidKey = panel => 'sid:' + panel.id;
 
+/* ---------- رمزِ دومِ فقط‌خواندنی ----------
+   تا امروز یک کارتابل یک رمز داشت و بس. یعنی برای نشان دادنِ جدولِ
+   دارایی‌ها به یک همکار، یا باید رمزِ خودت را می‌دادی — که یعنی
+   اجازهٔ پاک کردنِ همه‌چیز — یا هیچ.
+
+   این رمزِ دوم فقط می‌خوانَد. سه قید دارد و هر سه عمدی‌اند:
+
+   یک) در جدولِ settings زیرِ نامِ خودِ کارتابل می‌نشیند، نه در
+   cfg.keys. سه کارتابلِ داخلِ کد کلیدهای ثابتی دارند که عوض‌کردنشان
+   یعنی جابه‌جا کردنِ دادهٔ زنده؛ این یکی به آن‌ها دست نمی‌زند.
+
+   دو) نشستش «تک‌نشست» نیست. کارتابل عمداً یک نشستِ زنده بیشتر ندارد
+   (solo) تا اگر رمزت جایی رفت، بفهمی. ولی اگر خواننده هم همان صف را
+   می‌گرفت، هر بار که او باز می‌کرد صاحبِ کارتابل بیرون می‌افتاد —
+   یعنی همین امکان، کارتابل را غیرقابل‌استفاده می‌کرد.
+
+   سه) نسلِ جداگانه دارد. برداشتنِ رمزِ خواندن باید همهٔ نشست‌های
+   خواننده‌ها را ببندد، بی‌آنکه خودِ صاحبِ کارتابل بیرون بیفتد. */
+const roPassKey = panel => 'ropass:' + panel.slug;
+const roGenKey = panel => 'rogen:' + panel.slug;
+
 /* پنلِ ادمین صریحاً بیرونِ این قفل است (solo:false). خواسته «هر
    کارتابل یک جا» بود، نه پنلِ مدیریت — و کسی که کارتابل‌ها را می‌سازد
    باید بتواند هم‌زمان از گوشی نگاهی بیندازد. */
@@ -964,19 +986,23 @@ export function deviceLabel(req) {
   return [br, os].filter(Boolean).join(' روی ') || 'یک دستگاه';
 }
 
-export async function makeSession(env, panel, days = 30, req = null) {
+export async function makeSession(env, panel, days = 30, req = null, ro = false) {
   /* شمارهٔ نسل رمز داخل توکن است: با هر بار عوض شدن رمز بالا می‌رود و
      همهٔ نشست‌های قبلی — روی هر دستگاهی — از کار می‌افتند. */
-  const gen = await getSetting(env, panel.keys.gen, 1);
+  const gen = ro ? await getSetting(env, roGenKey(panel), 1)
+                 : await getSetting(env, panel.keys.gen, 1);
   let sid = '';
-  if (solo(panel)) {
+  /* خواننده صفِ تک‌نشست را نمی‌گیرد: وگرنه هر بار که او کارتابل را
+     باز می‌کرد، صاحبش بیرون می‌افتاد. */
+  if (solo(panel) && !ro) {
     sid = b64(crypto.getRandomValues(new Uint8Array(12)))
       .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     await setSetting(env, sidKey(panel), {
       sid, at: Date.now(), dev: req ? deviceLabel(req) : ''
     });
   }
-  const body = b64(enc.encode(JSON.stringify({ k: panel.id, gen, sid, exp: Date.now() + days * 864e5 })))
+  const body = b64(enc.encode(JSON.stringify({ k: panel.id, gen, sid,
+    ...(ro ? { ro: 1 } : {}), exp: Date.now() + days * 864e5 })))
     .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   return body + '.' + await hmac(env, body);
 }
@@ -998,12 +1024,19 @@ export async function readSession(env, panel, req) {
     const p = JSON.parse(new TextDecoder().decode(
       Uint8Array.from(atob(pad + '==='.slice((pad.length + 3) % 4)), c => c.charCodeAt(0))));
     if (!(p.exp > Date.now())) return null;
-    if (p.gen !== await getSetting(env, panel.keys.gen, 1)) return null;
+    /* نشستِ خواننده نسلِ خودش را دارد: برداشتنِ رمزِ خواندن نباید
+       صاحبِ کارتابل را بیرون بیندازد، و عوض‌کردنِ رمزِ اصلی هم نباید
+       بی‌سر‌و‌صدا دستِ خواننده را باز بگذارد — پس هر کدام جدا. */
+    if (p.ro) {
+      if (p.gen !== await getSetting(env, roGenKey(panel), 1)) return null;
+      /* رمزِ خواندن که برداشته شد، دیگر نشستی هم نیست */
+      if (!(await getSetting(env, roPassKey(panel), ''))) return null;
+    } else if (p.gen !== await getSetting(env, panel.keys.gen, 1)) return null;
     /* کوکیِ یک کارتابل نباید درِ آن یکی را باز کند */
     if (p.k !== panel.id) return null;
     /* نشستِ زنده یکی است. تا پیش از اولین ورودِ بعد از این تغییر چیزی
        ثبت نشده، و آن وقت هیچ‌کس بی‌دلیل بیرون انداخته نمی‌شود. */
-    if (solo(panel)) {
+    if (solo(panel) && !p.ro) {
       const live = await getSetting(env, sidKey(panel), null);
       if (live && live.sid && p.sid !== live.sid) return TAKEN;
     }
@@ -1024,6 +1057,16 @@ export const cookieHeader = (panel, value, days) =>
    می‌خواست؛ این‌طوری داده همان چیزی می‌ماند که صفحه می‌فهمد. */
 
 const REV_CONFLICT = 409;
+
+/* مسیرهای غیرِ GET که برای خواننده هم باز می‌مانند. هیچ‌کدام چیزی از
+   کارتابل را عوض نمی‌کنند:
+     • logout — بستنِ درِ خودش
+     • ai — فقط می‌خوانَد و جواب می‌دهد
+     • ping/portcheck/telnet — ابزارِ شبکه‌اند و به دادهٔ کارتابل
+       دست نمی‌زنند
+     • squeeze — فشرده‌سازِ متن، بی‌ردِ پا */
+const RO_POST_OK = new Set(['/logout', '/ai', '/ping', '/portcheck',
+                            '/telnet', '/telnet/live', '/squeeze']);
 
 export async function loadKartabl(env, panel) {
   const rows = await all(env, 'SELECT k, v, rev, updated FROM kartabl WHERE k IN (?,?)',
@@ -1356,6 +1399,55 @@ async function historyRows(env, panel) {
     }
     return { id: r.id, which, rev: r.rev, at: r.at, size: r.size, sum, months };
   });
+}
+
+/* ---------- مقایسهٔ دو عکسِ پیاپی ----------
+   عکس‌ها *پیش از* هر نوشتن گرفته می‌شوند، پس عکسِ شمارهٔ n حالِ
+   کارتابل را پیش از نوشتنِ n نگه داشته. برای اینکه بگوییم «این
+   نوشتن چه کرد»، عکس را با چیزی که *بعدش* آمده می‌سنجیم: عکسِ
+   تازه‌تر، و اگر تازه‌ترین عکس باشد، با دادهٔ زندهٔ همین حالا. */
+export async function kartablDiff(env, panel, id) {
+  const keys = [panel.keys.state, panel.keys.db];
+
+  if (!id) {
+    /* از تازه‌ترین عکس تا حالا — پرکاربردترین حالت: «از دیروز تا
+       الان چه عوض شد؟» */
+    const live = await loadKartabl(env, panel);
+    const out = { ok: true, from: 0, at: 0, to: 'حالا', groups: [], n: 0 };
+    for (const [k, cur] of [[panel.keys.state, live.state], [panel.keys.db, live.db]]) {
+      const row = await one(env,
+        'SELECT id, at, v FROM kartabl_hist WHERE k=? ORDER BY at DESC LIMIT 1', k);
+      if (!row) continue;
+      let old = null;
+      try { old = JSON.parse(row.v); } catch (e) { continue; }
+      const d = diffBlobs(old, cur);
+      if (d.n) { out.groups = out.groups.concat(d.groups); out.n += d.n; }
+      if (!out.at || row.at > out.at) { out.at = row.at; out.from = row.id; }
+    }
+    out.groups.sort((x, y) => y.n - x.n);
+    return out;
+  }
+
+  const row = await one(env, 'SELECT id, k, at, v FROM kartabl_hist WHERE id=?', id);
+  if (!row) return { ok: false, error: 'این نسخه پیدا نشد.' };
+  if (!keys.includes(row.k)) return { ok: false, error: 'این نسخه مالِ این کارتابل نیست.' };
+
+  const next = await one(env,
+    'SELECT id, at, v FROM kartabl_hist WHERE k=? AND at>? ORDER BY at ASC LIMIT 1',
+    row.k, row.at);
+  let before = null, after = null;
+  try { before = JSON.parse(row.v); } catch (e) { return { ok: false, error: 'این نسخه خوانا نیست.' }; }
+  if (next) {
+    try { after = JSON.parse(next.v); } catch (e) { return { ok: false, error: 'نسخهٔ بعدی خوانا نیست.' }; }
+  } else {
+    /* تازه‌ترین عکسِ همین کلید: طرفِ دیگرِ مقایسه دادهٔ زنده است. */
+    const live = await loadKartabl(env, panel);
+    after = row.k === panel.keys.state ? live.state : live.db;
+  }
+  const d = diffBlobs(before, after);
+  return { ok: true, from: row.id, at: row.at, which: row.k === panel.keys.state ? 'state' : 'db',
+           to: next ? next.id : 0, toAt: next ? next.at : 0,
+           groups: d.groups, n: d.n };
 }
 
 export async function restoreKartablSnapshot(env, panel, id, month) {
@@ -2181,13 +2273,34 @@ export async function handleKartabl(env, req, panel, p, m, body, helpers) {
       return json({ ok: true, demo: true, lastLogin: 0 }, 200,
         { 'Set-Cookie': cookieHeader(panel, await makeSession(env, panel, 1, req), 1) });
     }
+    const typed = String(body.password || '');
     const stored = await getSetting(env, panel.keys.pass, '');
-    const check = await checkPassword(String(body.password || ''), stored);
-    if (!check.ok) {
+    const check = await checkPassword(typed, stored);
+    /* رمزِ فقط‌خواندنی فقط وقتی امتحان می‌شود که رمزِ اصلی نخورده
+       باشد. ترتیبش مهم است: اگر برعکس بود و کسی هر دو را یکی
+       می‌گذاشت، خودِ صاحبِ کارتابل هم خواننده می‌شد. */
+    let ro = false;
+    if (!check.ok && check.status === 401) {
+      const roStored = await getSetting(env, roPassKey(panel), '');
+      if (roStored) {
+        const roCheck = await checkPassword(typed, roStored);
+        if (roCheck.ok) ro = true;
+      }
+    }
+    if (!check.ok && !ro) {
       /* ۵۰۳ و ۵۰۰ یعنی ایرادِ خودِ سرور، نه رمزِ غلط — آن‌ها را به پای
          کسی نمی‌نویسیم. */
       if (check.status === 401) await noteBadPass(env, panel.slug, clientIp(req));
       return bad(check.error, check.status);
+    }
+    if (ro) {
+      /* ورودِ خواننده در «آخرین ورود» ثبت نمی‌شود: آن عدد برای این
+         است که صاحبِ کارتابل بفهمد کسِ دیگری با رمزِ *او* وارد شده،
+         و خراب‌کردنش با ورودهای خواننده همان فایده را از بین می‌برد. */
+      const days0 = body.remember ? 30 : 1;
+      return json({ ok: true, ro: true, lastLogin: 0 }, 200,
+        { 'Set-Cookie': cookieHeader(panel,
+            await makeSession(env, panel, days0, req, true), days0) });
     }
     const days = body.remember ? 30 : 1;
     /* ورودِ قبلی را برمی‌گردانیم، نه همین یکی: فایدهٔ این عدد این است که
@@ -2351,10 +2464,23 @@ export async function handleKartabl(env, req, panel, p, m, body, helpers) {
     /* زمانِ آخرین ورود فقط برای کسی که وارد شده. بیرونِ در، این عدد
        به هر کسی که آدرس را دارد می‌گفت این کارتابل کِی استفاده شده. */
     return json(session
-      ? { in: true, lastLogin: await getSetting(env, 'login:' + panel.slug, 0),
-          badPass: await badPassOf(env, panel.slug) }
+      ? { in: true, ro: !!session.ro,
+          /* خواننده نباید ببیند کِی و چند بار رمزِ صاحبِ کارتابل
+             اشتباه زده شده؛ آن خبر مالِ خودِ اوست. */
+          lastLogin: session.ro ? 0 : await getSetting(env, 'login:' + panel.slug, 0),
+          badPass: session.ro ? null : await badPassOf(env, panel.slug) }
       : { in: false });
   if (!session) return bad('وارد نشده‌اید.', 401);
+
+  /* ---------- نگهبانِ خواننده ----------
+     خانهٔ خاکستری در مرورگر ادب است، قفل نیست: هر کسی می‌تواند
+     مستقیم به API بزند. پس حرفِ آخر این‌جاست.
+
+     قاعده برعکسِ معمول است و باید هم باشد: هرچه GET نیست بسته است،
+     مگر چند مسیری که این‌جا نام برده شده‌اند. فهرستِ «چه چیزی ممنوع
+     است» با هر مسیرِ تازه‌ای یک سوراخِ تازه پیدا می‌کرد. */
+  if (session.ro && m !== 'GET' && !RO_POST_OK.has(p))
+    return bad('این دسترسی فقط‌خواندنی است.', 403);
 
   /* ---------- آخرین استفاده ----------
      «آخرین ورود» فقط لحظهٔ زدنِ رمز است؛ کسی که با «مرا به خاطر
@@ -2843,6 +2969,17 @@ export async function handleKartabl(env, req, panel, p, m, body, helpers) {
      مسیر همان‌ها را نشان می‌دهند و برمی‌گردانند. */
   if (p === '/state/history' && m === 'GET')
     return json({ items: await listKartablHistory(env, panel) });
+
+  /* ---------- چه چیزی عوض شد؟ ----------
+     همان عکس‌ها، ردیف‌به‌ردیف. id عکسی است که می‌خواهیم بدانیم تا
+     نسخهٔ بعدی چه بر سرش آمده؛ id=0 یعنی «از تازه‌ترین عکس تا همین
+     حالا». */
+  if (p === '/state/diff' && m === 'GET') {
+    const dq = new URL(req.url).searchParams;
+    const id = parseInt(dq.get('id') || '0', 10) || 0;
+    const r = await kartablDiff(env, panel, id);
+    return r.ok ? json(r) : bad(r.error, 404);
+  }
 
   if (p === '/state/restore' && m === 'POST') {
     const id = parseInt(body.id, 10);

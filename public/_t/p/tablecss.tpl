@@ -28,6 +28,26 @@
     padding:4px 7px; cursor:pointer; max-width:160px;
   }
   .hist-row .hm:hover{ border-color:var(--brass); }
+  /* ---- «چه عوض شد؟»: فرقِ دو نسخه، ردیف به ردیف ----
+     زیرِ خودِ همان ردیف باز می‌شود، نه در پنجره‌ای جدا: سؤال همان‌جا
+     پیدا می‌شود و جواب هم باید همان‌جا باشد. */
+  .hist-diff{ flex-basis:100%; margin-top:8px; border-top:1px dashed var(--line); padding-top:8px; }
+  .hd-wait{ color:var(--ink-faint); font-size:12px; }
+  .hd-grp{ margin-bottom:10px; }
+  .hd-h{ font-weight:700; color:var(--ink-soft); font-size:12px; margin-bottom:4px; }
+  .hd-h i{ font-style:normal; color:var(--ink-faint); font-weight:400; }
+  .hd-warn{ font-style:normal; color:var(--amber-ink); font-size:11px; margin-inline-start:7px; }
+  .hd-line{
+    display:flex; align-items:baseline; gap:7px; flex-wrap:wrap;
+    font-size:12px; line-height:2; padding-inline-start:8px;
+  }
+  .hd-line b{ color:var(--ink); font-weight:600; }
+  .hd-f{ color:var(--ink-faint); }
+  .hd-old{ color:var(--red); text-decoration:line-through; }
+  .hd-ar{ color:var(--ink-faint); }
+  .hd-new{ color:var(--green); font-weight:600; }
+  .hd-add{ color:var(--green); }
+  .hd-del{ color:var(--red); }
   /* دکمهٔ ماه — سه کنترلِ پیشین (انتخاب، ساختن، تغییرِ نام) در یکی.
      نوار بالا جای دیدن است نه جای تصمیم‌گیری، پس دکمه فقط نامِ ماهِ
      جاری را می‌گوید و بقیهٔ کارها داخلِ پنجره‌اش می‌افتد. */

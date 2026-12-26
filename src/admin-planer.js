@@ -685,6 +685,7 @@ export async function handleAdminPlaner(env, req, p, m, body, helpers) {
            خودِ سایت) و خاموش‌بودنش. */
         digest: { chat: String((c.digest || {}).chat || ''), off: !!(c.digest || {}).off },
         hasPassword: !!(await getSetting(env, (c.keys || {}).pass || '', '')),
+        hasReadOnly: !!(await getSetting(env, 'ropass:' + r.slug, '')),
         lastLogin: await getSetting(env, 'login:' + r.slug, 0),
         /* آخرین باری که این کارتابل واقعاً کار کرده — نه لحظهٔ زدنِ
            رمز. کسی که وارد مانده، «ورود»ش قدیمی است ولی این تازه. */
@@ -711,6 +712,7 @@ export async function handleAdminPlaner(env, req, p, m, body, helpers) {
                      phone: '', bale: '',
                      digest: { chat: '', off: false },
                      hasPassword: !!(await getSetting(env, b.keys.pass, '')),
+                     hasReadOnly: !!(await getSetting(env, 'ropass:' + b.slug, '')),
                      lastLogin: await getSetting(env, 'login:' + b.slug, 0),
                      lastSeen: await getSetting(env, 'seen:' + b.slug, 0),
                      badPass: await badPassOf(env, b.slug),
@@ -1070,6 +1072,33 @@ async function handleArticles(env, p, m, body) {
       await setSetting(env, panel.keys.gen, (await getSetting(env, panel.keys.gen, 1)) + 1);
       await log(env, 'password', slug, '');
       return json({ ok: true, password: pass });
+    }
+
+    /* --- رمزِ دومِ فقط‌خواندنی ---
+       برای وقتی که باید جدولی را دستِ کسی داد بی‌آنکه بتواند چیزی
+       را عوض کند. POST می‌گذارد یا عوض می‌کند، DELETE برش می‌دارد؛
+       هر دو فقط نشست‌های خواننده‌ها را می‌بندند و به نشستِ خودِ
+       صاحبِ کارتابل دست نمی‌زنند. */
+    if (sub === '/ropassword') {
+      const roKey = 'ropass:' + slug, roGen = 'rogen:' + slug;
+      if (m === 'POST') {
+        const pass = String(body.password || '').trim() || newPassword();
+        if (pass.length < 8) return bad('رمز کوتاه است — دست‌کم ۸ حرف.');
+        /* یکی بودنِ این دو یعنی صاحبِ کارتابل هم خواننده می‌شود. */
+        const main = await getSetting(env, panel.keys.pass, '');
+        if (main && (await checkPassword(pass, main)).ok)
+          return bad('این همان رمزِ اصلی است؛ رمزِ خواندن باید جدا باشد.');
+        await setSetting(env, roKey, await hashPassword(pass));
+        await setSetting(env, roGen, (await getSetting(env, roGen, 1)) + 1);
+        await log(env, 'ropassword', slug, '');
+        return json({ ok: true, password: pass });
+      }
+      if (m === 'DELETE') {
+        await run(env, 'DELETE FROM settings WHERE k=?', roKey);
+        await setSetting(env, roGen, (await getSetting(env, roGen, 1)) + 1);
+        await log(env, 'ropassword-off', slug, '');
+        return json({ ok: true });
+      }
     }
 
     /* --- فرستادنِ مشخصاتِ ورود با بله ---

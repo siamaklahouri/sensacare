@@ -197,10 +197,63 @@
     });
   }
 
+  /* ---------- چه چیزهایی در پیام باشد ----------
+     در خودِ state می‌نشیند، نه در مرورگر: کسی که روی لپ‌تاپ انتخاب
+     کرده نباید روی گوشی دوباره انتخاب کند. و سرور هم همین را
+     می‌خواند (pickOf در src/kartabl-digest.js)، پس دو طرف یک چیز
+     را می‌بینند و «چرا این در پیام نیامد؟» جوابِ روشن دارد. */
+  var PICKS = [
+    ["late",  "کارهای عقب‌افتاده"],
+    ["today", "کارهای امروزِ چک‌لیست"],
+    ["daily", "برنامهٔ روزانه و جلسهٔ امروز"],
+    ["cal",   "مناسبتِ تقویم"],
+    ["star",  "یادآوری‌های ستاره‌دار"],
+    ["fin",   "فاکتور، بدهی و چکِ سررسیدگذشته"],
+    ["it",    "سرورها: ری‌استور و بکاپِ عقب‌افتاده"]
+  ];
+
+  function picks() {
+    var s = st();
+    if (!s) return {};
+    if (!s.digestPick || typeof s.digestPick !== "object") s.digestPick = {};
+    return s.digestPick;
+  }
+
+  /* نشان دادنِ «سرورها» در کارتابلِ مالی فقط گیج‌کننده است.
+     نوعِ کارتابل در صفحه متغیرِ خودش را ندارد، پس هر صفحه خودش
+     می‌گویدش (DIGEST_KIND) — همان الگوی PARTY_SOURCES. */
+  function mine(key) {
+    if (key !== "fin" && key !== "it") return true;
+    var k = String(window.DIGEST_KIND || "");
+    /* صفحه‌ای که نگفته چه نوعی است، هر دو را نشان می‌دهد: کمتر
+       نشان‌دادن یعنی کاربر گزینه‌ای را که دارد پیدا نکند. */
+    return !k || k === key;
+  }
+
+  function renderPicks() {
+    var host = document.getElementById("digestPicks");
+    if (!host) return;
+    var p = picks();
+    host.innerHTML = PICKS.filter(function (x) { return mine(x[0]); }).map(function (x) {
+      return '<label class="dl-pk"><input type="checkbox" data-dpick="' + x[0] + '"' +
+        (p[x[0]] !== false ? " checked" : "") + '><span>' + esc(x[1]) + '</span></label>';
+    }).join("");
+    host.querySelectorAll("[data-dpick]").forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        picks()[cb.getAttribute("data-dpick")] = cb.checked;
+        try { scheduleSave(); } catch (e) { }
+        try { if (window.Cloud && Cloud.pushNow) Cloud.pushNow(); } catch (e) { }
+      });
+    });
+  }
+
+  window.DIGEST_PICKS_RENDER = renderPicks;
   window.DIGEST_LINK_OPEN = open_;
-  window.DIGEST_LINK_RENDER = render;
+  window.DIGEST_LINK_RENDER = function () { render(); renderPicks(); };
 
   if (document.readyState === "loading")
     document.addEventListener("DOMContentLoaded", function () { setTimeout(maybeAsk, 2500); });
   else setTimeout(maybeAsk, 2500);
+  /* تیک‌ها از state می‌آیند و state کمی بعد از بارگذاری می‌رسد. */
+  setTimeout(renderPicks, 2600);
 })();
