@@ -3225,7 +3225,16 @@ function ensureReminderPopup(){
     renderDaily();
     renderRemindersBanner();
     scheduleSave();
+    pushReminderQueue();
   });
+  /* صفِ یادآور هر پنج دقیقه یک بار بالا می‌رود. برای ردیفی که همین
+     حالا ساعتش را گذاشته‌ای این خیلی دیر است: یادآورِ سه دقیقهٔ بعد
+     پیش از رسیدنِ صف به سرور، وقتش گذشته بود و هیچ‌وقت نمی‌آمد. پس
+     ذخیره و پاک‌کردن، صف را همان لحظه می‌فرستند. */
+  function pushReminderQueue(){
+    try{ if(window.REMIND && REMIND.sync) REMIND.sync(true); }catch(e){}
+  }
+
   document.getElementById("reminderPopupClear").addEventListener("click", ()=>{
     const idx = parseInt(reminderPopupEl.getAttribute("data-target-idx"));
     state.days[idx].important = false;
@@ -3236,6 +3245,7 @@ function ensureReminderPopup(){
     renderDaily();
     renderRemindersBanner();
     scheduleSave();
+    pushReminderQueue();
   });
   document.getElementById("reminderPopupClose").addEventListener("click", closeReminderPopup);
 

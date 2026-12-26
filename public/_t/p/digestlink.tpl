@@ -185,7 +185,7 @@
             ' وصل است<button type="button" class="dl-x" data-c="' + esc(c.chat) +
             '" title="قطعِ ' + esc(label) + '">✕</button></span>';
         }
-        return '<button type="button" class="btn btn-sm dl-go" data-k="' + kind +
+        return '<button type="button" class="btn btn-brass dl-go" data-k="' + kind +
           '" data-l="' + esc(label) + '">وصل‌کردن به ' + esc(label) + '</button>';
       });
 
@@ -293,6 +293,12 @@
   if (document.readyState === "loading")
     document.addEventListener("DOMContentLoaded", function () { setTimeout(maybeAsk, 2500); });
   else setTimeout(maybeAsk, 2500);
-  /* تیک‌ها از state می‌آیند و state کمی بعد از بارگذاری می‌رسد. */
-  setTimeout(renderPicks, 2600);
+  /* تیک‌ها از state می‌آیند و state کمی بعد از بارگذاری می‌رسد.
+
+     ردیفِ دکمه‌ها هم همین‌جا ساخته می‌شود، و این یک اشکالِ واقعی بود:
+     DIGEST_LINK_RENDER تعریف شده بود ولی هیچ‌جا صدا زده نمی‌شد، پس
+     #digestRow در تنظیمات برای همیشه خالی می‌ماند — نه دکمه‌ای، نه
+     پیامی، فقط یک شکافِ سفید. تیک‌ها می‌آمدند (تایمرِ خودشان را
+     داشتند) و همین گمراه‌کننده بود. */
+  setTimeout(function () { render(); renderPicks(); }, 2600);
 })();

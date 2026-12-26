@@ -322,6 +322,33 @@ console.log('\n— خوانا بودنِ تیکِ ستاره —');
   await page.close();
 }
 
+
+console.log('\n— ردیف بی‌آنکه کسی صدایش بزند —');
+{
+  /* این آزمون عمداً DIGEST_LINK_RENDER را صدا نمی‌زند.
+
+     اشکال همین بود: آن تابع تعریف شده بود ولی هیچ‌جای صفحه صدایش
+     نمی‌زد، پس #digestRow در تنظیمات برای همیشه خالی می‌ماند. تیک‌ها
+     می‌آمدند چون تایمرِ خودشان را داشتند، و همین گمراه‌کننده بود:
+     بخش پر به‌نظر می‌رسید و فقط جای دکمه سفید بود.
+
+     آزمونِ قبلی‌ام این را نگرفت چون خودش تابع را صدا می‌زد — یعنی
+     تابع را می‌سنجید، نه اینکه کسی صدایش می‌زند یا نه. پس این یکی
+     فقط صبر می‌کند. */
+  const page = await b.newPage({ viewport: { width: 1200, height: 900 } });
+  await signIn(page, IT, IT_API, IT_PASS);
+  await calm(page);
+  await page.waitForTimeout(3400);
+  const row = await page.evaluate(() => {
+    const h = document.getElementById('digestRow');
+    return { exists: !!h, txt: h ? h.textContent.trim() : '', kids: h ? h.children.length : 0 };
+  });
+  t(row.exists, 'ردیفِ خلاصه در تنظیمات هست');
+  t(row.kids > 0, 'و خودش پر می‌شود — بی آنکه آزمون صدایش بزند', row.kids);
+  t(row.txt.length > 0, 'و چیزی برای خواندن دارد، نه شکافِ سفید', row.txt.slice(0, 40));
+  await page.close();
+}
+
 await b.close();
 
 console.log('\n' + (bad ? 'BAD ' + bad : 'همه خوب') + '  —  ' + ok + ' ok, ' + bad + ' bad');
