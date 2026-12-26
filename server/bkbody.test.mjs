@@ -49,7 +49,10 @@ for (const mb of [0.001, 2, 6]) {
      می‌گذاریم: اگر یک بایت کم یا زیاد شود، مقایسه می‌فهمد. */
   for (let i = 0; i < zip.length; i++) zip[i] = (i * 31) & 0xff;
 
-  const m = multipart({ chat_id: '97532067', caption: 'سلام <b>تست</b>', parse_mode: 'HTML' },
+  /* شناسهٔ ساختگی، مثلِ بقیهٔ این فایل: این آزمون به سرورِ محلیِ
+     خودش پست می‌کند و هیچ‌وقت به تلگرام نمی‌رسد، پس شناسهٔ واقعی
+     این‌جا فقط یک شناسهٔ واقعی است که بی‌دلیل در مخزن مانده. */
+  const m = multipart({ chat_id: '123', caption: 'سلام <b>تست</b>', parse_mode: 'HTML' },
     { field: 'document', name: 'sltech-backup.zip', type: 'application/zip', data: zip });
   const r = await fetch(url, { method: 'POST', body: m.body, headers: m.headers });
   const d = await r.json();
