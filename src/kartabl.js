@@ -288,6 +288,9 @@ export function panelFromRow(row) {
        شناخته‌شده رد می‌شود تا یک مقدارِ عجیب چیزی را باز نکند. */
     off: effectiveOff(c, kind),
     job: c.job || '',
+    /* خلاصهٔ صبحگاهی: {chat, off}. نبودنش یعنی روشن و بی‌شناسهٔ
+       جداگانه — یعنی به همان ربات‌های سایت می‌رود. */
+    digest: (c.digest && typeof c.digest === 'object') ? c.digest : null,
     vault: Array.isArray(c.vault) ? c.vault : null,
     folder: c.folder,
     /* کارتابل‌هایی که از پنل ساخته می‌شوند «filehtml» ندارند و تا
@@ -2364,6 +2367,47 @@ export async function handleKartabl(env, req, panel, p, m, body, helpers) {
          با آن‌ها این عدد یعنی «تب باز بود»، نه «استفاده شد».
        • بیش از هر پنج دقیقه یک‌بار نوشته نمی‌شود: نوشتنِ هر درخواست
          هم دیتابیس را می‌ساید و هم چیزی به کسی نمی‌گوید. */
+  /* ---------- وصل‌کردنِ خلاصهٔ صبحگاهی به پیام‌رسان ----------
+     پشتِ ورود است و باید هم باشد: این مسیر اجازه می‌دهد خبرهای این
+     کارتابل به یک گفتگو وصل شود، پس فقط صاحبِ خودش. */
+  /* توابعِ وصل‌کردن از بیرون می‌آیند، نه با import: وگرنه
+     kartabl → digest-link → sltech-bot → kartabl یک حلقه می‌شد و
+     باندلر می‌تواند ترتیبش را جوری بچیند که یکی از این سه موقعِ
+     ارزیابی هنوز خالی باشد. همان درگاهی که rateLimit از آن می‌آید. */
+  if (p === '/digest/link') {
+    const dl = helpers.digest;
+    if (!dl) return bad('این نسخه وصل‌کردنِ خبرها را ندارد.', 501);
+    const { pairLinks, pairReady, pairedChats, unpair } = dl;
+    /* GET فقط می‌خواند: کد وقتی ساخته می‌شود که کاربر واقعاً دکمه را
+       بزند، نه هر بار که صفحه باز می‌شود. */
+    if (m === 'GET') {
+      const [chats, ready] = await Promise.all([
+        pairedChats(env, panel.slug),
+        pairReady(env)
+      ]);
+      /* اگر ادمین خلاصه را برای این کارتابل خاموش کرده باشد، صفحه
+         باید بگوید — وگرنه کاربر «وصل است» می‌بیند و هر روز صبح
+         منتظرِ پیامی می‌ماند که هیچ‌وقت نمی‌آید. */
+      return json({ ok: true, chats: chats.map(c => ({ kind: c.kind || '', chat: c.chat })),
+                    bots: ready.bots || {}, off: !!((panel.digest || {}).off),
+                    error: ready.error || '' });
+    }
+    if (m === 'POST') {
+      /* کدِ تازه هر بار ساخته می‌شود، ولی نه بی‌حساب: هر کد ده دقیقه
+         زنده است و ساختنِ پیاپی‌شان یعنی ردیف‌های بی‌مصرف در تنظیمات. */
+      const rl = await rateLimit(env, `${panel.id}-dlink:` + clientIp(req), 12, 600);
+      if (!rl.ok) return bad(waitMsg(rl.retry), 429);
+      const r = await pairLinks(env, panel);
+      if (!r.ok) return bad(r.error || 'فعلاً نشد.', 503);
+      return json({ ok: true, links: r.links, ttl: r.ttl });
+    }
+    if (m === 'DELETE') {
+      const url = new URL(req.url);
+      const left = await unpair(env, panel.slug, url.searchParams.get('chat') || '');
+      return json({ ok: true, left });
+    }
+  }
+
   if (!/^\/(shared|chat)-news$/.test(p)) {
     const seenKey = 'seen:' + panel.slug;
     const now = Date.now();

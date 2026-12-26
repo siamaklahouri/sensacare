@@ -182,7 +182,11 @@ export async function toUser(env, pf, chat, text) {
 }
 
 /* ---------- وب‌هوک ---------- */
-export async function handleSlUpdate(env, kind, update) {
+/* «onPair» از بیرون تزریق می‌شود، نه با import: اگر این فایل
+   digest-link را وارد می‌کرد، حلقهٔ digest-link → sltech-bot →
+   digest-link بسته می‌شد. همان کاری که مسیرِ کارتابل هم با helpers
+   می‌کند. */
+export async function handleSlUpdate(env, kind, update, onPair = null) {
   const msg = update && (update.message || update.edited_message);
   if (!msg) return;
   const chat = String(msg.chat && msg.chat.id || '');
@@ -202,6 +206,18 @@ export async function handleSlUpdate(env, kind, update) {
     return;
   }
   if (!text) return;
+
+  /* --- کدِ اتصالِ خبرهای کارتابل: «/start kd…» ---
+     پیش از کدِ ورود بررسی می‌شود چون پیشوندشان فرق دارد و هر کدام
+     فقط مالِ خودش را قبول می‌کند. */
+  if (onPair) {
+    const dcode = text.startsWith('/start ') ? text.slice(7).trim()
+                : (/^kd[a-z0-9]{8,24}$/i.test(text) ? text : '');
+    if (dcode) {
+      const say = await onPair(env, dcode, kind, chat);
+      if (say) { await slSend(env, kind, { chat_id: chat, text: say }); return; }
+    }
+  }
 
   /* --- کدِ اتصال از سایت: «/start sl…» یا خودِ کد --- */
   const code = text.startsWith('/start ') ? text.slice(7).trim()

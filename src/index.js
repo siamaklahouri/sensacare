@@ -111,6 +111,10 @@ import { siteManifest, CSS_BLOBS, JS_BLOBS, liftAssets, scriptCsp,
   handleKartabl, nightlyKartablBackup, allPanels, panelBySlug, panelByApi,
          renderPanelPage, withParts, assetReq, useBundledTemplates,
          appManifest, isDemo, readSession, makeSession, cookieHeader } from './kartabl.js';
+import { kartablDigest } from './kartabl-digest.js';
+import { pairLinks, pairReady, pairedChats, unpair, takePairCode, prunePairCodes } from './digest-link.js';
+/* دستهٔ توابعِ وصل‌کردنِ خبرها، همان‌جا که rateLimit هم رد می‌شود. */
+const DIGEST_HELPERS = { pairLinks, pairReady, pairedChats, unpair };
 /* ==========================================================
    سِنسا — نسخهٔ Cloudflare Workers + D1
    ========================================================== */
@@ -1795,6 +1799,22 @@ const worker = {
        «امروز» باشد وگرنه نوبت‌های بعدی رد می‌شوند. نوبت خودِ ساعتِ
        گرینویچِ همین اجراست — چهار عددِ متفاوت، چهار قفلِ متفاوت. */
     const slot = String(new Date(event.scheduledTime || Date.now()).getUTCHours()).padStart(2, '0');
+    /* کارِ روزانه‌ای که اگر نشد باید دوباره امتحان شود. «once» نوبت را
+       پس نمی‌دهد — برای کارهایی که شکستشان هم یک‌بار در روز بس است —
+       ولی کاری که پیام برای آدم می‌فرستد نباید به‌خاطرِ یک قطعیِ
+       لحظه‌ای تا فردا بیفتد. */
+    const retryable = (name, fn) => ctx.waitUntil((async () => {
+      const key = `${name}:${day}`;
+      if (!(await claimOnce(env, key))) return;
+      let r;
+      try { r = await fn(env); }
+      catch (e) { await releaseOnce(env, key); throw e; }
+      if (r && r.ok === false) {
+        await releaseOnce(env, key);
+        console.log(name, 'failed:', r.error || '');
+      }
+    })().catch(e => console.log(name, e.message)));
+
     const twice = (name, fn) => ctx.waitUntil((async () => {
       const key = `${name}:${day}:${slot}`;
       if (!(await claimOnce(env, key))) return;
@@ -1824,6 +1844,18 @@ const worker = {
        نشده رفتار عوض نشود. */
     if (env.KARTABL_JOBS !== 'off')
       twice('kartablBackup', nightlyKartablBackup);
+
+    /* ---- خلاصهٔ صبحگاهیِ کارتابل‌ها ----
+       روزی یک بار و صبح: نوبتِ ۰۳ گرینویچ یعنی ۰۶:۳۰ تهران و نوبتِ
+       ۰۴ یعنی ۰۷:۳۰. از ۰۳ به بعد امتحان می‌شود تا اگر آن یکی نرسید،
+       نوبتِ بعدی جایش را بگیرد — ولی قفلش روزانه است، پس در روز فقط
+       یک بار می‌رود.
+
+       مثلِ پشتیبان، شکستش نوبت را پس می‌دهد: اگر ساعتِ هفت تلگرام
+       نگرفت، ساعتِ هشت دوباره امتحان می‌شود. بی این، یک قطعیِ پنج
+       دقیقه‌ای یعنی خلاصهٔ آن روز اصلاً نرفتن. */
+    if (env.KARTABL_JOBS !== 'off' && slot >= '03')
+      retryable('kartablDigest', kartablDigest);
 
     /* و کارهای روزانه، که یکی‌شان برای آدم پیام می‌فرستد.
        کرون حالا ساعتی است، پس اولین نوبتِ روز ۰۰:۳۰ گرینویچ است —
@@ -1859,6 +1891,10 @@ const worker = {
                                       ['admin_log', 'at', 365]])
       ctx.waitUntil(run(env, 'DELETE FROM ' + table + ' WHERE ' + col + ' < ?',
                         Date.now() - days * DAY).catch(() => {}));
+    /* کدهای وصل‌کردنِ خبرها ده دقیقه عمر دارند؛ آن‌هایی که کسی
+       مصرفشان نکرده در تنظیمات می‌مانند و جمع می‌شوند. */
+    ctx.waitUntil(prunePairCodes(env).catch(() => {}));
+
     /* سنگ‌قبرهای کهنه. عمداً با تأخیر: سی روز فرصتِ پشیمانی، و بعدش
        هم دادهٔ کارتابلِ حذف‌شده در پشتیبان‌های دیتابیس هست. */
     ctx.waitUntil((async () => {
@@ -2518,7 +2554,8 @@ const worker = {
               return bad('این کارتابل به دامنهٔ دیگری منتقل شده.', 404);
             if (panel.disabled)
               return bad('این کارتابل موقتاً غیرفعال است. با مدیر سیستم تماس بگیرید.', 403);
-            return handleKartabl(env, req, panel, seg.slice(cut), m, body, { rateLimit, clientIp });
+            return handleKartabl(env, req, panel, seg.slice(cut), m, body,
+              { rateLimit, clientIp, digest: DIGEST_HELPERS });
           }
         }
       }
@@ -3111,7 +3148,8 @@ const worker = {
         const secret = await getSetting(env, 'slBotSecret', '');
         if (secret && url.searchParams.get('s') !== secret) return bad('forbidden', 403);
         if (m !== 'POST') return json({ ok: true });
-        ctx.waitUntil(handleSlUpdate(env, kind, body).catch(e => console.log('slbot', e.message)));
+        ctx.waitUntil(handleSlUpdate(env, kind, body, takePairCode)
+          .catch(e => console.log('slbot', e.message)));
         return json({ ok: true });
       }
 

@@ -67,6 +67,8 @@ src/templates.js: error TS2307: Cannot find module '../public/_t/p/delbtncss.tpl
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/dellock.tpl' or its corresponding type declarations.
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/demo.tpl' or its corresponding type declarations.
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/democss.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/digestlink.tpl' or its corresponding type declarations.
+src/templates.js: error TS2307: Cannot find module '../public/_t/p/digestlinkcss.tpl' or its corresponding type declarations.
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/fadigits.tpl' or its corresponding type declarations.
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/fasearch.tpl' or its corresponding type declarations.
 src/templates.js: error TS2307: Cannot find module '../public/_t/p/find.tpl' or its corresponding type declarations.

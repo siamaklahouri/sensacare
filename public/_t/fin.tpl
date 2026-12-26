@@ -572,6 +572,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 {{PART:navcss}}
 {{PART:navgrpcss}}
 {{PART:bellcss}}
+{{PART:digestlinkcss}}
 {{PART:colorcss}}
   .theme-btn:hover{ border-color:var(--brass); background:var(--brass-bg); }
   .theme-btn:active{ transform:scale(.94); }
@@ -4571,6 +4572,7 @@ window.SEARCH_MAP = [
 {{PART:scrollhint}}
 {{PART:pwa}}
 {{PART:bell}}
+{{PART:digestlink}}
 {{PART:rowdrag}}
 {{PART:tsort}}
 {{PART:bulkadd}}

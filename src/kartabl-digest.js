@@ -1,0 +1,348 @@
+/* ---------- خلاصهٔ صبحگاهیِ کارتابل ----------
+
+   تا امروز کارتابل فقط «کشیدنی» بود: چکی که فردا سررسید دارد، تستِ
+   ری‌استوری که سه ماه است انجام نشده و کارِ عقب‌افتادهٔ چک‌لیست همه
+   در خودِ صفحه دیده می‌شدند و بیرون نمی‌آمدند. زنگولهٔ کنارِ ساعت هم
+   همین‌طور: تا کسی کارتابل را باز نکند، هیچ خبری به او نمی‌رسد.
+
+   این فایل همان خبرها را صبح‌ها می‌فرستد.
+
+   سه قاعده، و هر سه عمدی‌اند:
+
+   یک) قاعده‌ها همان قاعده‌های زنگوله‌اند (public/_t/p/bell.tpl): کارِ
+   عقب‌افتاده یعنی «مهلتش گذشته و انجام نشده»، نه چیز دیگر. اگر این دو
+   جا با هم فرق می‌کردند، کاربر یک عدد در پیام می‌دید و عددِ دیگری در
+   صفحه — و آن‌وقت به هیچ‌کدام اعتماد نمی‌کرد.
+
+   دو) «دیتای شخصی» اصلاً این‌جا نمی‌آید. سرور آن را رمزگشایی نمی‌کند و
+   نمی‌تواند هم بکند؛ حتی تعدادِ موردهایش هم از این‌جا درنمی‌آید. همان
+   قولی که سرِ ساختنش داده شد.
+
+   سه) اگر چیزی برای گفتن نباشد، هیچ پیامی نمی‌رود. صبحِ ساکت یعنی
+   چیزی سرِ جایش نیست‌ نمانده. برای اینکه «ساکت» با «خراب» اشتباه
+   نشود، هر اجرا در تنظیمات ثبت می‌شود و پنل ادمین نشانش می‌دهد.
+
+   خودِ ساختنِ متن یک تابعِ خالص است (buildDigest): نه دیتابیس می‌خواهد
+   نه شبکه، پس می‌شود مستقیم آزمودش. */
+
+import { getSetting, setSetting, allPanels, loadKartabl, siteBots,
+         BOT_API } from './kartabl.js';
+import { pairedChats } from './digest-link.js';
+
+/* ---------- تاریخ ----------
+   همان شکلی که getTodayJalaliStr در صفحه می‌سازد: رقمِ انگلیسی،
+   «۱۴۰۵/۱۰/۰۵». با رقمِ انگلیسی و صفرِ ابتدایی، مقایسهٔ رشته‌ای همان
+   مقایسهٔ تاریخی است و به تبدیلِ تقویم نیاز نیست.
+
+   منطقهٔ زمانی صریح است و تهران: سرور با گرینویچ کار می‌کند و شب‌ها
+   تاریخِ گرینویچ یک روز از تهران عقب است. بی این، خلاصهٔ ساعتِ چهارِ
+   صبح دربارهٔ «دیروز» حرف می‌زد. */
+export function jalali(ms) {
+  try {
+    const g = {};
+    new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',
+      { timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit' })
+      .formatToParts(new Date(ms))
+      .forEach(x => { g[x.type] = x.value; });
+    if (!g.year) return '';
+    return `${String(g.year).padStart(4, '0')}/${g.month}/${g.day}`;
+  } catch { return ''; }
+}
+
+/* «n روزِ دیگر» بدون تبدیلِ تقویم: همان لحظه را n روز جلو می‌بریم و
+   دوباره شمسی‌اش می‌کنیم. این‌طور مرزِ ماه و سال و سالِ کبیسه خودبه‌خود
+   درست درمی‌آید. */
+export const jalaliPlus = (ms, days) => jalali(ms + days * 86400000);
+
+const DATE_RE = /^\d{4}\/\d{2}\/\d{2}$/;
+const FA_DIGIT = '۰۱۲۳۴۵۶۷۸۹';
+
+/* رقم‌های فارسی و عربی را لاتین می‌کند — عینِ latin() در زنگوله. دادهٔ
+   قدیمیِ کارتابل هر دو شکل را دارد و بی این، نصفِ تاریخ‌ها از قلم
+   می‌افتادند. */
+export function latin(v) {
+  return String(v == null ? '' : v)
+    .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+    .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .trim();
+}
+
+/* تاریخِ قابلِ مقایسه، یا رشتهٔ خالی. هر چیزِ دیگری — «نامشخص»، «—»،
+   تاریخِ نصفه — خالی حساب می‌شود و در هیچ شمارشی نمی‌آید. سکوت بهتر از
+   عددِ غلط است. */
+export const asDate = v => { const d = latin(v); return DATE_RE.test(d) ? d : ''; };
+
+const faN = v => String(v).replace(/\d/g, d => FA_DIGIT[+d]);
+const money = v => {
+  const x = Number(v);
+  return faN((Number.isFinite(x) ? Math.round(x) : 0).toLocaleString('en-US'))
+    .replace(/,/g, '٬');
+};
+const txt = v => String(v ?? '').replace(/\s+/g, ' ').trim();
+const n0 = v => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
+const isDone = v => txt(v) === 'انجام شد';
+
+/* چند نمونه از هر فهرست در پیام می‌آید، نه همه‌اش: پیامِ صبح باید در یک
+   نگاه خوانده شود. بقیه با «و n موردِ دیگر» شمرده می‌شوند. */
+const SHOW = 4;
+/* واحدِ پول فقط یک بار، روی سرخطِ هر دسته می‌آید — همان‌جا که جمعِ
+   دسته نوشته می‌شود. گذاشتنش روی تکِ ردیف‌ها هم، خطی را که اسم و مبلغ
+   و تاریخ دارد سه‌برابر شلوغ می‌کرد. خودِ کارتابل هم «تومان» می‌نویسد
+   (public/_t/fin.tpl)، پس واحدی اختراع نشده. */
+const some = list => {
+  const head = list.slice(0, SHOW).map(s => ' • ' + s);
+  if (list.length > SHOW) head.push(' • و ' + faN(list.length - SHOW) + ' موردِ دیگر');
+  return head.join('\n');
+};
+
+/* چند روزِ آینده «نزدیک» است. یک هفته: کمتر از آن برای جورکردنِ پولِ یک
+   چک دیر است و بیشتر از آن هر روز همان فهرست را تکرار می‌کند. */
+export const SOON_DAYS = 7;
+/* ری‌استورِ تست‌نشده و بکاپِ کامل. عددها از روی همان چیزی است که در
+   «تست ری‌استور» و «سرورها» معمول است، نه از روی سلیقه. */
+export const RESTORE_DAYS = 90;
+export const FULLBACKUP_DAYS = 7;
+
+/* ---------- چک‌لیست و برنامهٔ روزانه: مشترکِ هر سه نوع کارتابل ---------- */
+function commonParts(state, today, L) {
+  const tasks = Array.isArray(state.tasks) ? state.tasks : [];
+
+  const late = tasks.filter(t => {
+    const d = asDate(t && t.deadline);
+    return d && d < today && !isDone(t && t.status);
+  });
+  if (late.length) {
+    L.push('⚠️ ' + faN(late.length) + ' کارِ عقب‌افتاده');
+    L.push(some(late.map(t => (txt(t.task) || 'بی‌عنوان') +
+      ' — مهلت ' + faN(asDate(t.deadline)))));
+  }
+
+  const now = tasks.filter(t => asDate(t && t.deadline) === today && !isDone(t && t.status));
+  if (now.length) {
+    L.push('📌 ' + faN(now.length) + ' کارِ امروز');
+    L.push(some(now.map(t => txt(t.task) || 'بی‌عنوان')));
+  }
+
+  /* ردیفِ امروزِ برنامهٔ روزانه، اگر نوشته شده باشد. این خبر نیست،
+     یادآوری است: آدم صبح یادش می‌رود دیشب برای امروز چه نوشته. */
+  const days = Array.isArray(state.days) ? state.days : [];
+  const mine = days.find(d => d && asDate(d.createdDate) === today);
+  if (mine && (txt(mine.main) || txt(mine.meet))) {
+    const bits = [];
+    if (txt(mine.main)) bits.push(txt(mine.main));
+    if (txt(mine.meet)) bits.push('جلسه: ' + txt(mine.meet));
+    L.push('🗓 برنامهٔ امروز: ' + bits.join(' — '));
+  }
+  return { late: late.length, now: now.length };
+}
+
+/* ---------- کارتابل IT ---------- */
+function itParts(db, today, now, L) {
+  const vm = Array.isArray(db.vm) ? db.vm : [];
+  const restoreCut = jalaliPlus(now, -RESTORE_DAYS);
+  const backupCut = jalaliPlus(now, -FULLBACKUP_DAYS);
+
+  /* سروری که تاریخِ ری‌استورش خالی است هم این‌جا می‌آید: «هیچ‌وقت» از
+     «خیلی وقت پیش» بدتر است، نه بهتر. ولی ردیفی که اصلاً نامِ سرور
+     ندارد ردیفِ خالیِ جدول است و شمرده نمی‌شود. */
+  const named = vm.filter(m => txt(m && m.server));
+  const noRestore = named.filter(m => {
+    const d = asDate(m.lastRestore);
+    return !d || d < restoreCut;
+  });
+  if (noRestore.length) {
+    L.push('🧪 ' + faN(noRestore.length) + ' سرور که ' + faN(RESTORE_DAYS) +
+           ' روز است ری‌استورش تست نشده');
+    L.push(some(noRestore.map(m => txt(m.server) +
+      (asDate(m.lastRestore) ? ' — آخرین تست ' + faN(asDate(m.lastRestore)) : ' — هیچ‌وقت'))));
+  }
+
+  const oldBackup = named.filter(m => {
+    const d = asDate(m.lastFullBackup);
+    return d && d < backupCut;
+  });
+  if (oldBackup.length) {
+    L.push('💾 ' + faN(oldBackup.length) + ' سرور که بکاپِ کاملش از ' +
+           faN(FULLBACKUP_DAYS) + ' روز گذشته عقب‌تر است');
+    L.push(some(oldBackup.map(m => txt(m.server) + ' — ' + faN(asDate(m.lastFullBackup)))));
+  }
+  return { restore: noRestore.length, backup: oldBackup.length };
+}
+
+/* ---------- کارتابل مالی ---------- */
+function finParts(db, today, now, L) {
+  const soon = jalaliPlus(now, SOON_DAYS);
+  const sum = rows => rows.reduce((a, x) => a + n0(x.amount), 0);
+
+  /* فاکتورِ وصول‌نشده: همان قاعدهٔ دستیار — سررسید گذشته و هنوز کاملاً
+     پرداخت نشده. */
+  const inv = (Array.isArray(db.invoices) ? db.invoices : [])
+    .filter(x => { const d = asDate(x && x.dueDate); return d && d < today && n0(x.paid) < n0(x.amount); });
+  if (inv.length) {
+    L.push('🧾 ' + faN(inv.length) + ' فاکتورِ سررسیدگذشته و وصول‌نشده — ' +
+           money(inv.reduce((a, x) => a + (n0(x.amount) - n0(x.paid)), 0)) + ' تومان');
+    L.push(some(inv.map(x => (txt(x.customer) || 'بی‌نام') + ' — ' +
+      money(n0(x.amount) - n0(x.paid)) + ' — سررسید ' + faN(asDate(x.dueDate)))));
+  }
+
+  const pay = (Array.isArray(db.payables) ? db.payables : [])
+    .filter(x => { const d = asDate(x && x.dueDate); return d && d < today; });
+  if (pay.length) {
+    L.push('💸 ' + faN(pay.length) + ' بدهیِ سررسیدگذشته — ' + money(sum(pay)) + ' تومان');
+    L.push(some(pay.map(x => (txt(x.beneficiary) || 'بی‌نام') + ' — ' + money(x.amount) +
+      ' — سررسید ' + faN(asDate(x.dueDate)))));
+  }
+
+  /* چک‌ها: پرداختنی و دریافتنی جدا می‌مانند. یکی پول می‌خواهد و آن یکی
+     پول می‌آورد؛ در یک عدد جمع‌کردنشان پیام را بی‌معنی می‌کند. */
+  const notes = (rows, label, icon, who) => {
+    const list = Array.isArray(rows) ? rows : [];
+    const late = list.filter(x => { const d = asDate(x && x.dueDate); return d && d < today; });
+    const near = list.filter(x => { const d = asDate(x && x.dueDate); return d && d >= today && d <= soon; });
+    if (late.length) {
+      L.push(icon + ' ' + faN(late.length) + ' ' + label + 'ِ سررسیدگذشته — ' +
+             money(sum(late)) + ' تومان');
+      L.push(some(late.map(x => (txt(x[who]) || 'بی‌نام') + ' — ' + money(x.amount) +
+        ' — سررسید ' + faN(asDate(x.dueDate)))));
+    }
+    if (near.length) {
+      L.push(icon + ' ' + faN(near.length) + ' ' + label + ' تا ' + faN(SOON_DAYS) +
+             ' روزِ آینده — ' + money(sum(near)) + ' تومان');
+      L.push(some(near.map(x => (txt(x[who]) || 'بی‌نام') + ' — ' + money(x.amount) +
+        ' — ' + faN(asDate(x.dueDate)))));
+    }
+    return late.length + near.length;
+  };
+  const pn = notes(db.payableNotes, 'چکِ پرداختنی', '📤', 'beneficiary');
+  const rn = notes(db.receivableNotes, 'چکِ دریافتنی', '📥', 'buyer');
+  return { inv: inv.length, pay: pay.length, notes: pn + rn };
+}
+
+/* ---------- متنِ خلاصه ----------
+   خروجی {text, n}: اگر n صفر باشد هیچ پیامی نباید برود.
+
+   «now» پارامتر است و از ساعتِ سیستم خوانده نمی‌شود. بارِ اول
+   Date.now() را مستقیم صدا می‌زد و همین یک خط تابع را ناخالص کرده
+   بود: «تا هفت روزِ آینده» نسبت به ساعتِ واقعی حساب می‌شد و نسبت به
+   today که به تابع داده شده بود نه — یعنی آزمون با تاریخِ ساختگی
+   جوابِ دیگری می‌گرفت تا اجرای واقعی. */
+export function buildDigest(panel, state, db, today, now = Date.now()) {
+  const st = state || {};
+  const base = db || {};
+  const L = [];
+  const c = commonParts(st, today, L);
+  const extra = panel && panel.kind === 'it' ? itParts(base, today, now, L)
+              : panel && panel.kind === 'fin' ? finParts(base, today, now, L)
+              : {};
+  const n = Object.values(c).concat(Object.values(extra))
+    .reduce((a, x) => a + (Number(x) || 0), 0);
+  if (!n) return { text: '', n: 0 };
+  const name = txt(panel && (panel.name || panel.slug)) || 'کارتابل';
+  const head = '🌅 خلاصهٔ امروزِ کارتابل ' + name + ' — ' + faN(today);
+  return { text: head + '\n\n' + L.join('\n'), n };
+}
+
+/* ---------- فرستادن ----------
+   سه مقصد، به همین ترتیب:
+
+   ۱) گفتگوهایی که خودِ صاحبِ کارتابل وصل کرده (دکمهٔ «وصل‌کردن» در
+      تنظیمات). این بهترین حالت است: پیام به خودِ آدم می‌رسد، نه به
+      ادمین، و هیچ‌کس هم لازم نبوده شناسهٔ عددی پیدا کند.
+   ۲) شناسه‌ای که ادمین در پنل دستی گذاشته — راهِ کمکی، برای وقتی
+      کاربر به ربات دسترسی ندارد.
+   ۳) ربات‌های خودِ سایت، یعنی همان گفتگویی که پشتیبانِ شبانه هم به
+      آن می‌رود. این‌طور روزِ اول بی‌هیچ تنظیمی کار می‌کند.
+
+   اولین مقصدی که وجود داشته باشد انتخاب می‌شود، نه همه‌شان: وگرنه
+   کسی که گفتگوی خودش را وصل کرده، پیام را در گفتگوی ادمین هم
+   می‌دید. */
+async function sendOne(env, kind, chat, text) {
+  const st = await siteBots(env);
+  const bot = st.find(b => b.kind === kind) || st[0];
+  if (!bot) return { ok: false, error: 'هیچ رباتی تنظیم نشده' };
+  try {
+    const r = await fetch(`${BOT_API[bot.kind](bot.token)}/sendMessage`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chat, text, disable_web_page_preview: true })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (d && d.ok) return { ok: true, error: '' };
+    return { ok: false, error: (d && d.description) || ('HTTP ' + r.status) };
+  } catch (e) { return { ok: false, error: e && e.message ? e.message : 'خطای ناشناخته' }; }
+}
+
+async function sendTo(env, slug, chatOverride, text) {
+  const bots = await siteBots(env);
+  if (!bots.length) return { ok: false, sent: 0, error: 'هیچ رباتی تنظیم نشده' };
+
+  const linked = await pairedChats(env, slug).catch(() => []);
+  const targets = linked.length
+    ? linked.map(c => ({ kind: c.kind || 'telegram', chat: String(c.chat) }))
+    : chatOverride
+      ? [{ kind: 'telegram', chat: chatOverride }]
+      /* بی‌مقصدِ مشخص، هر رباتِ سایت گفتگوی خودش را دارد، پس تکراری
+         نیست و به همه‌شان می‌رود. */
+      : bots.map(b => ({ kind: b.kind, chat: b.chat }));
+
+  let sent = 0, last = '';
+  for (const t of targets) {
+    const r = await sendOne(env, t.kind, t.chat, text);
+    if (r.ok) sent++; else last = r.error;
+  }
+  return { ok: sent > 0, sent, error: sent ? '' : (last || 'نرفت') };
+}
+
+export const DIGEST_LOG = 'kartablDigestLog';
+
+/* یک کارتابل، همین حالا. دکمهٔ «ارسالِ آزمایشی» در پنل هم از همین
+   می‌آید: چیزی که فقط ساعتِ هفتِ صبح امتحان شود، امتحان نمی‌شود. */
+export async function digestFor(env, panel, now = Date.now()) {
+  /* همیشه یک شکل برمی‌گردد. اولین نسخه برای هر حالت یک شیءِ متفاوت
+     می‌داد و هر کسی که خواندش باید حدس می‌زد کدام کلید هست و کدام
+     نیست. */
+  const out = { slug: panel.slug, ok: false, n: 0, sent: 0,
+                quiet: false, skipped: '', error: '' };
+  const today = jalali(now);
+  if (!today) { out.error = 'تاریخِ امروز ساخته نشد'; return out; }
+  const cfg = (panel.digest && typeof panel.digest === 'object') ? panel.digest : {};
+  if (cfg.off) { out.ok = true; out.skipped = 'خاموش'; return out; }
+  const d = await loadKartabl(env, panel);
+  const built = buildDigest(panel, d.state, d.db, today, now);
+  if (!built.n) { out.ok = true; out.quiet = true; return out; }
+  const r = await sendTo(env, panel.slug, txt(cfg.chat), built.text);
+  out.n = built.n; out.ok = r.ok; out.sent = r.sent; out.error = r.error;
+  return out;
+}
+
+/* کارِ روزانه. خطای یک کارتابل جلوی بقیه را نمی‌گیرد. */
+export async function kartablDigest(env, now = Date.now()) {
+  const panels = await allPanels(env).catch(() => []);
+  const out = [];
+  for (const panel of panels) {
+    /* کارتابلِ بسته خلاصه نمی‌گیرد — مثلِ پشتیبانش. کسی که مهلتش تمام
+       شده یا ادمین بسته‌اش، نباید هر صبح خبرِ کارهایش را بگیرد. */
+    if (panel.disabled) {
+      out.push({ slug: panel.slug, ok: true, n: 0, sent: 0,
+                 quiet: false, skipped: 'بسته', error: '' });
+      continue;
+    }
+    try { out.push(await digestFor(env, panel, now)); }
+    catch (e) {
+      out.push({ slug: panel.slug, ok: false, n: 0, sent: 0, quiet: false,
+                 skipped: '', error: e && e.message ? e.message : 'خطا' });
+    }
+  }
+  /* ثبتِ اجرا، تا «صبحِ ساکت» با «کارِ خراب» اشتباه نشود. فقط آخرین
+     اجرا نگه داشته می‌شود؛ تاریخچه‌اش به درد نمی‌خورد. */
+  await setSetting(env, DIGEST_LOG, {
+    at: now, day: jalali(now),
+    rows: out.map(r => ({ slug: r.slug, ok: !!r.ok, n: r.n || 0,
+                          quiet: !!r.quiet, skipped: r.skipped || '', error: r.error || '' }))
+  }).catch(() => {});
+  /* اگر هیچ‌کدام نرفت و دست‌کم یکی چیزی برای گفتن داشت، شکست است:
+     نوبتِ امروز پس داده می‌شود تا اجرای بعدی دوباره تلاش کند. */
+  const wanted = out.filter(r => r.n);
+  if (wanted.length && !wanted.some(r => r.ok))
+    return { ok: false, error: wanted[0].error || 'هیچ خلاصه‌ای نرفت' };
+  return { ok: true, sent: out.filter(r => r.ok && r.n).length };
+}

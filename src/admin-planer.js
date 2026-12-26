@@ -21,6 +21,7 @@ import {
   loadKartabl
 } from './kartabl.js';
 import { JOBS } from './kartabl-jobs.js';
+import { digestFor, DIGEST_LOG } from './kartabl-digest.js';
 import { SL_SLUG } from './slnews.js';
 import { setSlWebhook, recentMessages, toUser, SL_PF, slContact } from './sltech-bot.js';
 import { listOrders, setOrder, listCoupons, saveCoupon, dropCoupon,
@@ -680,6 +681,9 @@ export async function handleAdminPlaner(env, req, p, m, body, helpers) {
         /* مقصدِ بله که بارِ قبل کار کرد — تا دکمهٔ «ارسال مشخصات»
            دوباره نپرسد. رمز این‌جا نیست؛ آن هیچ‌جا ذخیره نمی‌شود. */
         phone: String(c.phone || ''), bale: String(c.bale || ''),
+        /* خلاصهٔ صبحگاهی: شناسهٔ گفتگوی جداگانه (خالی یعنی به ربات‌های
+           خودِ سایت) و خاموش‌بودنش. */
+        digest: { chat: String((c.digest || {}).chat || ''), off: !!(c.digest || {}).off },
         hasPassword: !!(await getSetting(env, (c.keys || {}).pass || '', '')),
         lastLogin: await getSetting(env, 'login:' + r.slug, 0),
         /* آخرین باری که این کارتابل واقعاً کار کرده — نه لحظهٔ زدنِ
@@ -705,6 +709,7 @@ export async function handleAdminPlaner(env, req, p, m, body, helpers) {
                      views: (VIEWS[b.kind] || []).map(v => v.id),
                      url: b.page, created: 0, builtin: true, api: b.api || b.slug,
                      phone: '', bale: '',
+                     digest: { chat: '', off: false },
                      hasPassword: !!(await getSetting(env, b.keys.pass, '')),
                      lastLogin: await getSetting(env, 'login:' + b.slug, 0),
                      lastSeen: await getSetting(env, 'seen:' + b.slug, 0),
@@ -713,6 +718,10 @@ export async function handleAdminPlaner(env, req, p, m, body, helpers) {
                      hasEscrow: !!(await getSetting(env, 'escrow:' + b.slug, null)) });
     return json({
       items,
+      /* آخرین اجرای خلاصهٔ صبحگاهی. بی این، «هیچ پیامی نیامد» دو معنی
+         دارد — «چیزی نبود» و «کار خراب است» — و از بیرون یکی به نظر
+         می‌رسند. */
+      digestLog: await getSetting(env, DIGEST_LOG, null),
       kinds: [
         { id: 'gen', label: 'عمومی', icon: 'folder',
           note: 'داشبورد، چک‌لیست ماهانه، برنامهٔ روزانه، دیتای شخصی، دستیار — برای هر شغلی' },
@@ -938,6 +947,16 @@ async function handleArticles(env, p, m, body) {
           return bad('دست‌کم یک بخشِ کارتابل باید باز بماند.');
         cfg.views = [...new Set(body.views)];
       }
+      if (body.digest !== undefined) {
+        const d = body.digest && typeof body.digest === 'object' ? body.digest : {};
+        /* شناسهٔ گفتگوی تلگرام عدد است و می‌تواند منفی باشد (گروه‌ها)؛
+           «@name» هم قبول است برای کانالِ عمومی. هر چیزِ دیگری رد
+           می‌شود، وگرنه خلاصه هر روز بی‌صدا به جایی نمی‌رسد. */
+        const chat = String(d.chat == null ? '' : d.chat).trim();
+        if (chat && !/^(-?\d{5,20}|@[A-Za-z][A-Za-z0-9_]{4,31})$/.test(chat))
+          return bad('شناسهٔ گفتگو باید عدد باشد یا «@نام‌کانال».');
+        cfg.digest = { chat, off: !!d.off };
+      }
       if (body.vault !== undefined) {
         const v = cleanVault(body.vault);
         if (!v.length) return bad('دست‌کم یک بخش باید باز بماند.');
@@ -1023,6 +1042,23 @@ async function handleArticles(env, p, m, body) {
       if (off) await setSetting(env, panel.keys.gen, (await getSetting(env, panel.keys.gen, 1)) + 1);
       await log(env, off ? 'disable' : 'enable', slug, '');
       return json({ ok: true, disabled: off });
+    }
+
+    /* --- خلاصهٔ صبحگاهی، همین حالا ---
+       بی این دکمه، چیزی که فقط ساعتِ هفتِ صبح اجرا می‌شود عملاً
+       امتحان نمی‌شود: ادمین باید بتواند همین‌جا ببیند پیام می‌رود یا
+       نه، و اگر نرفت چرا. */
+    if (sub === '/digest' && m === 'POST') {
+      const r = await digestFor(env, panel).catch(e => ({
+        slug, ok: false, n: 0, sent: 0, quiet: false, skipped: '',
+        error: e && e.message ? e.message : 'خطای ناشناخته' }));
+      await log(env, 'digest', slug, r && r.ok ? 'ok' : (r && r.error) || '');
+      if (r && r.quiet)
+        return json({ ok: true, quiet: true,
+          note: 'چیزی برای گفتن نبود، پس پیامی نرفت — نه کاری عقب است نه سررسیدی نزدیک.' });
+      if (r && r.skipped) return json({ ok: true, note: 'این کارتابل خلاصه نمی‌گیرد (' + r.skipped + ').' });
+      if (!r || !r.ok) return bad('خلاصه نرفت: ' + ((r && r.error) || 'دلیلش معلوم نشد'), 502);
+      return json({ ok: true, n: r.n, note: 'خلاصه فرستاده شد.' });
     }
 
     /* --- رمزِ ورود به کارتابل --- */

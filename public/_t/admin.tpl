@@ -2577,7 +2577,10 @@ function renderPlannersNow(){
           ['ورود با رمز', esc(faDateTime(p.lastLogin)), p.lastLogin ? '' : 'f-dim'],
           ['رمز شخصی نزد شما', p.hasEscrow ? 'بله' : '—', p.hasEscrow ? 'f-yes' : 'f-dim'],
           ['مهلت', untilText(p),
-            p.until && daysLeft(p.until) <= 7 ? 'f-warn' : 'f-dim']
+            p.until && daysLeft(p.until) <= 7 ? 'f-warn' : 'f-dim'],
+          /* «هیچ پیامی نیامد» دو معنی دارد؛ این ردیف می‌گوید کدام. */
+          ['خلاصهٔ صبحگاهی', digestText(p), digestTone(p),
+            DATA.digestLog ? faDateTime(DATA.digestLog.at) : '']
         ].map(r => `<div class="f ${r[2] || ''}"` +
             (r[3] ? ` title="${esc(r[3])}"` : '') +
             `><i>${r[0]}</i><b>${r[1]}</b></div>`).join('')}
@@ -2624,6 +2627,33 @@ function renderPlannersNow(){
   wrap.querySelectorAll("[data-vee]").forEach(b=> b.onclick = ()=> openVeeamKey(b.dataset.vee));
   wrap.querySelectorAll("[data-off]").forEach(b=> b.onclick = ()=> toggleState(b.dataset.off));
   wrap.querySelectorAll("[data-del]").forEach(b=> b.onclick = ()=> openDelete(b.dataset.del));
+}
+
+/* ---------- خلاصهٔ صبحگاهی در کارت ----------
+   سه حالت باید از هم جدا بماند: خاموش، «رفت»، و «چیزی نبود». حالتِ
+   چهارم — «کار اصلاً اجرا نشده» — همان نبودنِ گزارش است و «—» نشان
+   داده می‌شود، نه «مرتب». */
+function digestRow(p){
+  const lg = DATA.digestLog;
+  if(!lg || !Array.isArray(lg.rows)) return null;
+  return lg.rows.find(r=> r.slug === p.slug) || null;
+}
+function digestText(p){
+  if((p.digest||{}).off) return "خاموش";
+  const r = digestRow(p);
+  if(!r) return "—";
+  if(r.skipped) return esc(r.skipped);
+  if(r.error) return "نرفت";
+  if(r.quiet || !r.n) return "چیزی نبود";
+  return fa(r.n) + " مورد";
+}
+function digestTone(p){
+  if((p.digest||{}).off) return "f-dim";
+  const r = digestRow(p);
+  if(!r) return "f-dim";
+  if(r.error) return "f-warn";
+  if(r.quiet || !r.n) return "f-dim";
+  return "f-yes";
 }
 
 const find = slug => DATA.items.find(p=>p.slug===slug);
@@ -2703,7 +2733,21 @@ function openEdit(slug){
       <div class="fld"><label>شغل (چک‌لیست آماده)</label><select id="eJob">${
         jobs.map(j=>`<option value="${esc(j.id)}" ${p.job===j.id?"selected":""}>${esc(j.label)}</option>`).join("")
       }</select></div>
+      <div class="fld"><label>گفتگوی خلاصهٔ صبحگاهی (خالی = ربات‌های سایت)</label>
+        <input type="text" id="eDigest" dir="ltr" autocomplete="off" spellcheck="false"
+          value="${esc((p.digest||{}).chat || "")}" placeholder="شناسهٔ عددیِ گفتگو" data-ascii></div>
     </div>
+    <label class="feat${(p.digest||{}).off ? ' closed' : ''}" style="margin-top:4px;">
+      <input type="checkbox" id="eDigestOn" ${(p.digest||{}).off ? "" : "checked"}>
+      <span><span class="ft">خلاصهٔ صبحگاهی برایش برود</span><br>
+        <span class="fn">هر روز صبح، کارهای عقب‌افتاده و سررسیدهای نزدیکِ همین کارتابل.
+          اگر چیزی نباشد پیامی نمی‌رود. «دیتای شخصی» هیچ‌وقت در این پیام نمی‌آید.</span></span>
+    </label>
+    <p class="hint" style="margin-top:6px;">چیزی که فقط ساعتِ هفتِ صبح اجرا می‌شود،
+      عملاً امتحان نمی‌شود. با این دکمه همین حالا یک خلاصه می‌رود — با همان
+      تنظیماتِ <b>ذخیره‌شده</b>، نه آنچه در کادرِ بالا تایپ شده.
+      <button type="button" class="btn" id="eDigestNow"
+        style="margin-inline-start:8px;">ارسالِ آزمایشی</button></p>
     <p class="hint">${p.until
       ? "این کارتابل " + (daysLeft(p.until) > 0
           ? "تا " + esc(faDateTime(p.until)) + " باز است و بعدش خودش بسته می‌شود."
@@ -2741,6 +2785,19 @@ function openEdit(slug){
       <button class="btn" id="eCancel">بستن</button>
     </div>
     <div class="gate-err" id="eErr"></div>`);
+
+  /* عمداً از تنظیماتِ ذخیره‌شده می‌رود، نه از کادرِ همین پنجره: اگر
+     شناسه‌ای که هنوز ذخیره نشده را امتحان کنیم، «رفت» چیزی را ثابت
+     نمی‌کند — فردا صبح همان شناسهٔ قدیمی به کار می‌رود. */
+  document.getElementById("eDigestNow").onclick = async (e)=>{
+    const b = e.currentTarget;
+    b.disabled = true; b.textContent = "می‌فرستد…";
+    const r = await api("/planners/" + slug + "/digest", { method:"POST", body:"{}" });
+    b.disabled = false; b.textContent = "ارسالِ آزمایشی";
+    if(!r.ok){ document.getElementById("eErr").textContent = r.data.error || "نشد."; return; }
+    document.getElementById("eErr").textContent = "";
+    say(r.data.note || "فرستاده شد.");
+  };
 
   const wire = ()=>{
     document.querySelectorAll("#eSecs .x").forEach(x=>
@@ -2821,7 +2878,9 @@ function openEdit(slug){
       name: document.getElementById("eName").value.trim(),
       user: document.getElementById("eUser").value.trim().toLowerCase(),
       job: document.getElementById("eJob").value,
-      off, views, vault: secs, until
+      off, views, vault: secs, until,
+      digest: { chat: document.getElementById("eDigest").value.trim(),
+                off: !document.getElementById("eDigestOn").checked }
     })});
     save.disabled = false;
     if(!r.ok){ document.getElementById("eErr").textContent = r.data.error || "نشد."; return; }

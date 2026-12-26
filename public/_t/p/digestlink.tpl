@@ -1,0 +1,206 @@
+/* ==================== وصل‌کردنِ خبرها به پیام‌رسان ====================
+
+   کارتابل تا امروز هرچه می‌دانست در خودش نگه می‌داشت: زنگولهٔ کنارِ
+   ساعت کارِ عقب‌افتاده و جلسهٔ امروز را می‌دید، ولی تا کسی صفحه را باز
+   نکند هیچ‌کدام به او نمی‌رسید.
+
+   این پنجره آن را وصل می‌کند. سه تصمیم:
+
+   یک) شناسهٔ گفتگو از کاربر پرسیده نمی‌شود. کسی که بداند آن عدد کجاست
+   اصلاً به این پنجره نیاز ندارد. دکمه ربات را با یک کدِ یک‌بارمصرف باز
+   می‌کند و خودِ ربات می‌گوید این گفتگو مالِ کیست.
+
+   دو) پیش از باز شدنِ ربات، صریح نوشته می‌شود که با زدنِ دکمه یک پیام
+   به ربات می‌رود. کاربری که ناگهان خودش را در تلگرام ببیند، برمی‌گردد.
+
+   سه) فقط یک بار می‌آید و از همان اول «بعداً» دارد. «دیده شد» در خودِ
+   state می‌نشیند، پس از دستگاهِ دوم دوباره شروع نمی‌شود. دکمه‌اش در
+   تنظیمات هم هست — کسی که ردش کرده و بعد پشیمان شده نباید دنبالِ پاک
+   کردنِ کوکی بگردد. */
+(function () {
+  "use strict";
+
+  var box = null, poll = 0, pollEnd = 0;
+
+  function esc(s) {
+    try { return escapeHtml(String(s == null ? "" : s)); }
+    catch (e) { return String(s == null ? "" : s).replace(/[&<>"]/g, ""); }
+  }
+  function st() { try { return state; } catch (e) { return null; } }
+  /* نسخهٔ پشتیبانِ آفلاین یک فایلِ HTML روی دیسک است و سروری ندارد؛
+     همین درخواست آن‌جا به «file:///api/…» می‌رفت و یک خطای بی‌دلیل
+     در کنسول می‌گذاشت. همان کاری که پورت‌چکر هم می‌کند. */
+  function api(path, opts) {
+    if (location.protocol === "file:") return Promise.resolve({ ok: false, d: {} });
+    return fetch(KARTABL_API + path,
+      Object.assign({ credentials: "same-origin" }, opts || {}))
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d || {} }; }); })
+      .catch(function () { return { ok: false, d: {} }; });
+  }
+  function markSeen() {
+    var s = st();
+    if (!s) return;
+    try {
+      s.digestAsked = true;
+      scheduleSave();
+      if (window.Cloud && Cloud.pushNow) Cloud.pushNow();
+    } catch (e) { }
+  }
+
+  /* ---------- پنجره ---------- */
+  function close() {
+    if (poll) { clearInterval(poll); poll = 0; }
+    if (box) { box.hidden = true; }
+  }
+
+  function build() {
+    box = document.createElement("div");
+    box.className = "dlbox";
+    box.hidden = true;
+    box.innerHTML =
+      '<div class="dl-scrim"></div>' +
+      '<div class="dl-pop" role="dialog" aria-modal="true" aria-labelledby="dlTitle">' +
+        '<svg class="st-ic ic-bell dl-top" aria-hidden="true"><use href="#i-bell"></use></svg>' +
+        '<h4 id="dlTitle">خبرِ کارها را در پیام‌رسان بگیرید</h4>' +
+        '<p class="dl-body">هر روز صبح، کارهای همان روز، جلسه‌ها و کارهای عقب‌افتاده ' +
+          'برایتان فرستاده می‌شود — بی‌آنکه لازم باشد کارتابل را باز کنید.</p>' +
+        '<p class="dl-note">با زدنِ دکمه، <b>پیام‌رسان باز می‌شود و یک پیام به ربات ' +
+          'می‌فرستید</b>؛ از روی همان پیام است که ربات می‌فهمد این گفتگو مالِ شماست. ' +
+          'همین و بس — نه شماره‌ای لازم است نه کدی.</p>' +
+        '<div class="dl-btns"></div>' +
+        '<p class="dl-state" hidden></p>' +
+        '<div class="dl-f">' +
+          '<button type="button" class="dl-skip">بعداً</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(box);
+    box.querySelector(".dl-scrim").onclick = function () { markSeen(); close(); };
+    box.querySelector(".dl-skip").onclick = function () { markSeen(); close(); };
+  }
+
+  function say(text, kind) {
+    if (!box) return;
+    var el = box.querySelector(".dl-state");
+    el.hidden = !text;
+    el.textContent = text || "";
+    el.className = "dl-state" + (kind ? " dl-" + kind : "");
+  }
+
+  /* ---------- باز کردنِ ربات ----------
+     لینک در زبانهٔ تازه باز می‌شود، نه با location: اگر کاربر در ربات
+     منصرف شود باید کارتابلش همان‌جا سرِ جایش باشد. */
+  async function connect(kind, label) {
+    say("یک لحظه…", "wait");
+    var r = await api("/digest/link", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    if (!r.ok || !r.d.links || !r.d.links[kind]) {
+      say(r.d.error || "فعلاً نشد. کمی بعد دوباره بزنید.", "bad");
+      return;
+    }
+    window.open(r.d.links[kind], "_blank", "noopener");
+    say("در " + label + " دکمهٔ «شروع» را بزنید. همین‌جا منتظر می‌مانم…", "wait");
+    markSeen();
+    watch();
+  }
+
+  /* صفحه نمی‌داند کِی کاربر در ربات دکمه را زد، پس می‌پرسد — ولی نه
+     برای همیشه: دو دقیقه، هر سه ثانیه. کسی که منصرف شده نباید تا شب
+     هر سه ثانیه یک درخواست بفرستد. */
+  function watch() {
+    if (poll) clearInterval(poll);
+    pollEnd = Date.now() + 120000;
+    poll = setInterval(async function () {
+      if (Date.now() > pollEnd) {
+        clearInterval(poll); poll = 0;
+        say("هنوز خبری نشد. هر وقت در ربات «شروع» را زدید وصل می‌شود.", "");
+        return;
+      }
+      var r = await api("/digest/link");
+      if (r.ok && r.d.chats && r.d.chats.length) {
+        clearInterval(poll); poll = 0;
+        say("وصل شد ✅ از فردا صبح خلاصه برایتان می‌آید.", "good");
+        render();
+        setTimeout(close, 2200);
+      }
+    }, 3000);
+  }
+
+  /* ---------- دکمه‌های پیام‌رسان ---------- */
+  async function fillButtons() {
+    var wrap = box.querySelector(".dl-btns");
+    wrap.innerHTML = '<span class="dl-wait">…</span>';
+    var r = await api("/digest/link");
+    var bots = (r.d && r.d.bots) || {};
+    var names = { telegram: "تلگرام", bale: "بله" };
+    var html = "";
+    ["telegram", "bale"].forEach(function (k) {
+      if (!bots[k]) return;
+      html += '<button type="button" class="dl-go" data-k="' + k + '">' +
+        esc(names[k]) + '</button>';
+    });
+    wrap.innerHTML = html || '<span class="dl-wait">' +
+      esc((r.d && r.d.error) || "هنوز رباتی تنظیم نشده.") + '</span>';
+    wrap.querySelectorAll(".dl-go").forEach(function (b) {
+      b.onclick = function () { connect(b.dataset.k, names[b.dataset.k]); };
+    });
+  }
+
+  /* ---------- وضعیت در تنظیمات ---------- */
+  function render() {
+    var host = document.getElementById("digestRow");
+    if (!host) return;
+    host.innerHTML = '<span class="dl-wait">…</span>';
+    api("/digest/link").then(function (r) {
+      var chats = (r.d && r.d.chats) || [];
+      if (!chats.length) {
+        host.innerHTML = '<button type="button" class="btn" id="dlOpen">وصل‌کردن به تلگرام یا بله</button>';
+        var b = document.getElementById("dlOpen");
+        if (b) b.onclick = open_;
+        return;
+      }
+      host.innerHTML = chats.map(function (c) {
+        return '<span class="dl-chip">' + esc(c.kind === "bale" ? "بله" : "تلگرام") +
+          ' وصل است<button type="button" class="dl-x" data-c="' + esc(c.chat) +
+          '" title="قطع">✕</button></span>';
+      }).join("") + ((r.d && r.d.off)
+        ? '<span class="dl-off">ولی مدیر خلاصهٔ این کارتابل را خاموش کرده، ' +
+          'پس فعلاً پیامی نمی‌آید.</span>' : "");
+      host.querySelectorAll(".dl-x").forEach(function (x) {
+        x.onclick = async function () {
+          x.disabled = true;
+          await api("/digest/link?chat=" + encodeURIComponent(x.dataset.c), { method: "DELETE" });
+          render();
+        };
+      });
+    });
+  }
+
+  function open_() {
+    if (!box) build();
+    box.hidden = false;
+    say("", "");
+    fillButtons();
+  }
+
+  /* ---------- اولین ورود ----------
+     شرطش «تازه‌بودنِ کارتابل» نیست، «نپرسیده‌بودن» است: کسی که ماه‌هاست
+     کار می‌کند هم یک بار باید این را ببیند. */
+  function maybeAsk() {
+    var s = st();
+    if (!s || s.digestAsked) return;
+    if (location.protocol === "file:") return;
+    api("/digest/link").then(function (r) {
+      var d = (r.d) || {};
+      if (!r.ok) return;
+      if ((d.chats || []).length) { markSeen(); return; }   /* از قبل وصل است */
+      if (!d.bots || !Object.keys(d.bots).length) return;   /* رباتی نیست که وصل شود */
+      open_();
+    });
+  }
+
+  window.DIGEST_LINK_OPEN = open_;
+  window.DIGEST_LINK_RENDER = render;
+
+  if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(maybeAsk, 2500); });
+  else setTimeout(maybeAsk, 2500);
+})();

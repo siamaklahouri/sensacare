@@ -829,6 +829,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 {{PART:navcss}}
 {{PART:navgrpcss}}
 {{PART:bellcss}}
+{{PART:digestlinkcss}}
 {{PART:colorcss}}
 {{PART:veeamcss}}
   .theme-btn:hover{ border-color:var(--brass); background:var(--brass-bg); }
@@ -5227,6 +5228,7 @@ window.SEARCH_MAP = [
 {{PART:firstrun}}
 {{PART:pwa}}
 {{PART:bell}}
+{{PART:digestlink}}
 {{PART:rowdrag}}
 {{PART:tsort}}
 {{PART:bulkadd}}

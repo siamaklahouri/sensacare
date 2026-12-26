@@ -127,6 +127,8 @@ import p_news from '../public/_t/p/news.tpl';
 import p_a11y from '../public/_t/p/a11y.tpl';
 import p_demo from '../public/_t/p/demo.tpl';
 import p_democss from '../public/_t/p/democss.tpl';
+import p_digestlink from '../public/_t/p/digestlink.tpl';
+import p_digestlinkcss from '../public/_t/p/digestlinkcss.tpl';
 import p_tour from '../public/_t/p/tour.tpl';
 import p_tourcss from '../public/_t/p/tourcss.tpl';
 import p_notes from '../public/_t/p/notes.tpl';
@@ -280,6 +282,8 @@ export const PARTS = new Map([
   ['mobilecss', p_mobilecss],
   ['navmobile', p_navmobile],
   ['dayjump', p_dayjump],
+  ['digestlink', p_digestlink],
+  ['digestlinkcss', p_digestlinkcss],
   ['bell', p_bell],
   ['bellcss', p_bellcss],
   ['monthpop', p_monthpop],
