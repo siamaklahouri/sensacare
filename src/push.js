@@ -55,6 +55,12 @@ export async function ensurePush(env) {
     )`),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS reminders_due ON reminders(sent, at)')
   ]);
+  /* ستونِ «در پیام‌رسان هم بفرست» بعداً آمد؛ جدولِ موجود باید
+     همین‌جا به‌روز شود، وگرنه در کارتابل‌های قدیمی هر نوشتن با
+     «no such column» می‌افتد. خطا نادیده گرفته می‌شود چون بارِ دوم
+     یعنی ستون از قبل هست. */
+  try { await run(env, 'ALTER TABLE reminders ADD COLUMN bot INTEGER NOT NULL DEFAULT 0'); }
+  catch (e) { /* از قبل هست */ }
   ready = true;
 }
 
@@ -132,9 +138,10 @@ export async function setQueue(env, planner, items) {
     const at = Number(it.at) || 0;
     if (!at || at > Date.now() + 400 * 86400000) continue;
     await run(env,
-      'INSERT OR REPLACE INTO reminders(id,planner,at,title,body,tag,sent,shown) VALUES(?,?,?,?,?,?,0,0)',
+      'INSERT OR REPLACE INTO reminders(id,planner,at,title,body,tag,bot,sent,shown) VALUES(?,?,?,?,?,?,?,0,0)',
       id, planner, at, String(it.title || '').slice(0, 120),
-      String(it.body || '').slice(0, 300), String(it.tag || '').slice(0, 60));
+      String(it.body || '').slice(0, 300), String(it.tag || '').slice(0, 60),
+      it.bot ? 1 : 0);
     n++;
   }
   return { ok: true, n };
@@ -175,25 +182,109 @@ async function wake(env, planner) {
   return ok;
 }
 
+/* ---------- یادآور در تلگرام یا بله ----------
+   ستارهٔ برنامهٔ روزانه گزینه‌ای دارد که همین یادآوری را در پیام‌رسان
+   هم بفرستد. این‌جا سرِ *همان دقیقه* می‌رود، نه در خلاصهٔ صبح: نسخهٔ
+   اول فقط سوارِ خلاصهٔ صبحگاهی بود و یعنی یادآورِ ساعتِ یازده، فردا
+   صبح می‌رسید — که دیگر یادآور نیست.
+
+   گفتگوها همان‌هایی‌اند که کاربر خودش با ربات وصل کرده (dchat:<slug>
+   در digest-link.js). این فایل آن را وارد نمی‌کند تا حلقهٔ ایمپورت
+   نسازد؛ تنظیمات را مستقیم می‌خواند. */
+async function chatsOf(env, planner) {
+  const row = await env.DB.prepare('SELECT v FROM settings WHERE k=?')
+    .bind('dchat:' + planner).first().catch(() => null);
+  if (!row) return [];
+  let list = null;
+  try { list = JSON.parse(String(row.v)); } catch (e) { return []; }
+  return Array.isArray(list) ? list.filter(x => x && x.chat) : [];
+}
+
+async function siteBotsOf(env) {
+  const row = await env.DB.prepare('SELECT v FROM settings WHERE k=?')
+    .bind('sltechSite').first().catch(() => null);
+  if (!row) return {};
+  try { return JSON.parse(String(row.v)) || {}; } catch (e) { return {}; }
+}
+
+/* همان پایه‌ای که kartabl.js دارد، با همان درِ پشتیِ آزمون
+   (__TGBASE/__BALEBASE): اگر این‌جا نشانی را سفت می‌نوشتیم،
+   آزمون‌ها نمی‌توانستند جلویش را بگیرند و هر اجرا واقعاً به تلگرام
+   می‌زد. این فایل kartabl.js را وارد نمی‌کند تا حلقهٔ ایمپورت نسازد. */
+const BOT_BASE = {
+  telegram: t => (globalThis.__TGBASE || 'https://api.telegram.org') + '/bot' + t,
+  bale: t => (globalThis.__BALEBASE || 'https://tapi.bale.ai') + '/bot' + t
+};
+
+async function sendToChats(env, rem) {
+  const chats = await chatsOf(env, rem.planner);
+  if (!chats.length) return false;
+  const st = await siteBotsOf(env);
+  const token = { telegram: String(st.tgToken || ''), bale: String(st.baleToken || '') };
+
+  /* ساعت باید ساعتِ *تهران* باشد، نه ساعتِ سرور. سرور UTC است، پس
+     getHours() سه ساعت و نیم عقب می‌داد — یعنی پیامِ یادآورِ یازده
+     می‌گفت «ساعت ۰۷:۳۰». همان کاری که kartabl-digest.js برای تاریخ
+     می‌کند: منطقه صریح نوشته می‌شود. رقم‌ها هم فارسی‌اند تا با بقیهٔ
+     پیام‌ها یکی باشد. */
+  const when = new Date(Number(rem.at) || Date.now());
+  const hm = new Intl.DateTimeFormat('fa-IR', {
+    timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit', hour12: false
+  }).format(when);
+  const text = '⏰ یادآوری — ساعت ' + hm + '\n\n' +
+    (String(rem.title || '').trim() || 'یادآوری') +
+    (String(rem.body || '').trim() ? '\n' + String(rem.body).trim() : '');
+
+  let ok = 0;
+  for (const c of chats) {
+    const kind = c.kind === 'bale' ? 'bale' : 'telegram';
+    if (!token[kind]) continue;
+    try {
+      const r = await fetch(BOT_BASE[kind](token[kind]) + '/sendMessage', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: String(c.chat), text,
+                               disable_web_page_preview: true })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (d && d.ok) ok++;
+    } catch (e) { /* همان گفتگو نرفت؛ بقیه را امتحان می‌کنیم */ }
+  }
+  return ok > 0;
+}
+
 /* هر دقیقه: هرچه سررسیده، «فرستاده» علامت می‌خورد و مرورگر بیدار
    می‌شود. علامت پیش از فرستادن می‌خورد، نه بعدش — وگرنه یک خطای شبکه
    یعنی همان یادآور دقیقهٔ بعد دوباره فرستاده می‌شود. */
 export async function tick(env) {
   await ensurePush(env);
+  const now = Date.now();
+  /* یادآوری‌هایی که باید به پیام‌رسان هم بروند، *پیش از* علامت‌خوردن
+     خوانده می‌شوند — بعدش دیگر پیدایشان نمی‌کنیم. */
+  const bots = await all(env,
+    'SELECT id,planner,title,body,at FROM reminders WHERE sent=0 AND bot=1 AND at<=?', now);
   const due = await all(env,
-    'SELECT DISTINCT planner FROM reminders WHERE sent=0 AND at<=?', Date.now());
-  if (!due.length) return { planners: 0 };
+    'SELECT DISTINCT planner FROM reminders WHERE sent=0 AND at<=?', now);
+  if (!due.length) return { planners: 0, bots: 0 };
   for (const d of due) {
     await run(env, 'UPDATE reminders SET sent=1 WHERE planner=? AND sent=0 AND at<=?',
-      d.planner, Date.now());
+      d.planner, now);
     await wake(env, d.planner);
+  }
+  /* و حالا پیام‌رسان. بعد از علامت‌خوردن است، پس یک خطای شبکه یعنی
+     آن یادآور در پیام‌رسان از دست می‌رود — ولی وب‌پوشش رفته و در
+     خودِ کارتابل هم هست. برعکسش بدتر بود: یک خطا یعنی هر دقیقه
+     دوباره همان پیام. */
+  let sent = 0;
+  for (const r of bots) {
+    try { if (await sendToChats(env, r)) sent++; }
+    catch (e) { /* یکی که نرفت نباید بقیه را بخواباند */ }
   }
   /* کهنه‌ها پاک می‌شوند: جدول نباید برای همیشه رشد کند. شرط روی
      «at» است و نه روی «نشان داده شد» — یادآوری که فرستاده شد و کاربر
      هیچ‌وقت برنامه را باز نکرد هم بالاخره باید برود. سه ماه هم برای
      یادِ «این را قبلاً فرستاده‌ام» بیش از کافی است. */
-  await run(env, 'DELETE FROM reminders WHERE at < ?', Date.now() - 90 * 86400000);
-  return { planners: due.length };
+  await run(env, 'DELETE FROM reminders WHERE at < ?', now - 90 * 86400000);
+  return { planners: due.length, bots: sent };
 }
 
 /* یک خبر برای همهٔ کسانی که اعلانِ گوشی را روشن کرده‌اند. ردیف در

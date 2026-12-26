@@ -124,15 +124,21 @@
     }, 3000);
   }
 
+  /* یک جا برای نامِ پیام‌رسان‌ها: هم پنجرهٔ بارِ اول و هم ردیفِ
+     تنظیمات از همین می‌خوانند. */
+  var KINDS = [["telegram", "تلگرام"], ["bale", "بله"]];
+  var NAMES = { telegram: "تلگرام", bale: "بله" };
+
   /* ---------- دکمه‌های پیام‌رسان ---------- */
   async function fillButtons() {
     var wrap = box.querySelector(".dl-btns");
     wrap.innerHTML = '<span class="dl-wait">…</span>';
     var r = await api("/digest/link");
     var bots = (r.d && r.d.bots) || {};
-    var names = { telegram: "تلگرام", bale: "بله" };
+    var names = NAMES;
     var html = "";
-    ["telegram", "bale"].forEach(function (k) {
+    KINDS.forEach(function (kk) {
+      var k = kk[0];
       if (!bots[k]) return;
       html += '<button type="button" class="dl-go" data-k="' + k + '">' +
         esc(names[k]) + '</button>';
@@ -148,28 +154,61 @@
   function render() {
     var host = document.getElementById("digestRow");
     if (!host) return;
+    /* نسخهٔ HTMLِ آفلاین سروری ندارد، پس api() همیشه ناموفق برمی‌گردد
+       و ردیف می‌گفت «هنوز رباتی تنظیم نشده» — که حرفِ غلطی است و
+       آدم را به اشتباه می‌اندازد. همان قاعدهٔ همیشگیِ این مخزن. */
+    if (location.protocol === "file:") {
+      host.innerHTML = '<span class="dl-off">این یک نسخهٔ آفلاین است؛ ' +
+        'وصل‌کردن از خودِ کارتابل انجام می‌شود.</span>';
+      return;
+    }
     host.innerHTML = '<span class="dl-wait">…</span>';
     api("/digest/link").then(function (r) {
       var chats = (r.d && r.d.chats) || [];
-      if (!chats.length) {
-        host.innerHTML = '<button type="button" class="btn" id="dlOpen">وصل‌کردن به تلگرام یا بله</button>';
-        var b = document.getElementById("dlOpen");
-        if (b) b.onclick = open_;
+      var bots = (r.d && r.d.bots) || {};
+      var has = function (k) {
+        return chats.some(function (c) { return (c.kind || "telegram") === k; });
+      };
+
+      /* نسخهٔ اول فقط وقتی دکمهٔ وصل‌کردن را نشان می‌داد که *هیچ*
+         گفتگویی وصل نباشد. یعنی کسی که تلگرام را وصل کرده بود و
+         بعد بله را هم می‌خواست، هیچ راهی نداشت: چیپِ «تلگرام وصل
+         است» می‌آمد و دکمه‌ای در کار نبود.
+
+         حالا هر پیام‌رسان ردیفِ خودش را دارد — وصل‌شده با دکمهٔ قطع،
+         وصل‌نشده با دکمهٔ وصل‌کردن. */
+      var rows = KINDS.filter(function (k) { return bots[k[0]]; }).map(function (k) {
+        var kind = k[0], label = k[1];
+        if (has(kind)) {
+          var c = chats.filter(function (x) { return (x.kind || "telegram") === kind; })[0];
+          return '<span class="dl-chip">' + esc(label) +
+            ' وصل است<button type="button" class="dl-x" data-c="' + esc(c.chat) +
+            '" title="قطعِ ' + esc(label) + '">✕</button></span>';
+        }
+        return '<button type="button" class="btn btn-sm dl-go" data-k="' + kind +
+          '" data-l="' + esc(label) + '">وصل‌کردن به ' + esc(label) + '</button>';
+      });
+
+      if (!rows.length) {
+        host.innerHTML = '<span class="dl-off">هنوز رباتی برای سایت تنظیم نشده.</span>';
         return;
       }
-      host.innerHTML = chats.map(function (c) {
-        return '<span class="dl-chip">' + esc(c.kind === "bale" ? "بله" : "تلگرام") +
-          ' وصل است<button type="button" class="dl-x" data-c="' + esc(c.chat) +
-          '" title="قطع">✕</button></span>';
-      }).join("") + ((r.d && r.d.off)
+
+      host.innerHTML = rows.join("") + ((r.d && r.d.off)
         ? '<span class="dl-off">ولی مدیر خلاصهٔ این کارتابل را خاموش کرده، ' +
           'پس فعلاً پیامی نمی‌آید.</span>' : "");
+
       host.querySelectorAll(".dl-x").forEach(function (x) {
         x.onclick = async function () {
           x.disabled = true;
           await api("/digest/link?chat=" + encodeURIComponent(x.dataset.c), { method: "DELETE" });
           render();
         };
+      });
+      /* همان راهِ پنجرهٔ بارِ اول، بی‌آنکه پنجره باز شود: کسی که
+         عمداً آمده سراغِ تنظیمات، توضیحِ دوباره نمی‌خواهد. */
+      host.querySelectorAll(".dl-go").forEach(function (g) {
+        g.onclick = function () { connect(g.dataset.k, g.dataset.l); };
       });
     });
   }

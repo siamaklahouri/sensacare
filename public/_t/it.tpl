@@ -422,11 +422,24 @@ window.KARTABL_IDB      = "{{IDB}}";
     text-align:center; cursor:pointer; transition:border-color .15s;
   }
   .reminder-popup select:focus{ outline:none; border-color:var(--brass); }
+  /* این یک <label> است و «.reminder-popup label» بالاتر نوارِ عنوانِ
+     پاپ‌آپ را می‌سازد — گرادیانِ سرمه‌ای با نوشتهٔ سفید. نسخهٔ اول
+     فقط رنگِ نوشته را تیره کرد و پس‌زمینه را دست‌نخورده گذاشت، یعنی
+     تیره روی تیره و عملاً ناخوانا. پس این‌جا همهٔ آن قاعده پس زده
+     می‌شود، نه تکه‌اش. */
   .reminder-popup .rp-send{
-    display:flex; align-items:center; gap:7px; padding:2px 14px 10px;
-    font-size:12px; color:var(--ink); cursor:pointer;
+    display:flex; align-items:center; gap:8px;
+    background:var(--brass-bg); background-image:none;
+    color:var(--brass-ink); font-weight:600; font-size:11.5px;
+    padding:9px 14px; margin:0 0 10px; border-top:1px solid var(--card-border);
+    cursor:pointer;
   }
-  .reminder-popup .rp-send input{ accent-color:var(--brass); width:15px; height:15px; cursor:pointer; }
+  .reminder-popup .rp-send:hover{ filter:brightness(.97); }
+  .reminder-popup .rp-send span{ flex:1; }
+  .reminder-popup .rp-send input{
+    accent-color:var(--brass); width:15px; height:15px; margin:0;
+    flex:none; cursor:pointer;
+  }
   .reminder-popup .rp-row{ display:flex; gap:6px; padding:0 14px 14px; }
   .reminder-popup .rp-row button{
     flex:1; border-radius:8px; padding:8px 6px; font-size:11.5px; cursor:pointer; font-family:var(--font-body);

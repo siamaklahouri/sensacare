@@ -239,6 +239,89 @@ console.log('\n— ستاره —');
     'و «پاک کردن» هر دو را با هم برمی‌دارد — وگرنه ردیفی بی‌ستاره در پیام می‌ماند');
 }
 
+
+console.log('\n— دکمهٔ وصل‌کردن در تنظیمات —');
+{
+  const page = await b.newPage({ viewport: { width: 1200, height: 900 } });
+  await signIn(page, IT, IT_API, IT_PASS);
+  await calm(page);
+
+  /* نسخهٔ اول دکمهٔ وصل‌کردن را فقط وقتی نشان می‌داد که *هیچ*
+     گفتگویی وصل نباشد. یعنی کسی که تلگرام را وصل کرده بود و بعد بله
+     را هم می‌خواست، هیچ راهی نداشت — کاربر هم دقیقاً همین را گفت.
+     این‌جا جواب را جعل می‌کنیم تا حالتِ «یکی وصل، یکی نه» را ببینیم،
+     چون وصل‌کردنِ واقعی به ربات نیاز دارد. */
+  const seen = await page.evaluate(async () => {
+    const real = window.KAPI || null;
+    const host = document.getElementById('digestRow');
+    if (!host) return { err: 'ردیف نیست' };
+    const orig = window.fetch;
+    window.fetch = async function (u, o) {
+      if (String(u).indexOf('/digest/link') >= 0 && (!o || !o.method || o.method === 'GET'))
+        return new Response(JSON.stringify({ ok: true,
+          chats: [{ kind: 'telegram', chat: '11' }],
+          bots: { telegram: true, bale: true }, off: false }),
+          { headers: { 'Content-Type': 'application/json' } });
+      return orig.apply(this, arguments);
+    };
+    try {
+      await window.DIGEST_LINK_RENDER();
+      await new Promise(r => setTimeout(r, 300));
+      return {
+        html: host.innerHTML,
+        chips: host.querySelectorAll('.dl-chip').length,
+        gos: [].map.call(host.querySelectorAll('.dl-go'),
+                         function (g) { return g.dataset.k; })
+      };
+    } finally { window.fetch = orig; }
+  });
+
+  t(seen.chips === 1, 'پیام‌رسانِ وصل‌شده چیپِ خودش را دارد', seen.chips);
+  t(seen.gos.length === 1 && seen.gos[0] === 'bale',
+    'و برای آنکه وصل نیست دکمهٔ وصل‌کردن هست', (seen.gos || []).join(','));
+  t(/وصل‌کردن به بله/.test(seen.html || ''), 'و نامش روی دکمه نوشته شده');
+  t(/تلگرام وصل است/.test(seen.html || ''), 'و آن یکی همچنان «وصل است» را می‌گوید');
+  t(!/وصل‌کردن به تلگرام/.test(seen.html || ''),
+    'ولی دکمهٔ دوباره‌وصل‌کردنِ چیزی که وصل است نمی‌آید');
+  await page.close();
+}
+
+console.log('\n— خوانا بودنِ تیکِ ستاره —');
+{
+  const page = await b.newPage({ viewport: { width: 1200, height: 900 } });
+  await signIn(page, IT, IT_API, IT_PASS);
+  await calm(page);
+
+  /* این یک <label> است و «.reminder-popup label» نوارِ عنوانِ پاپ‌آپ
+     را می‌سازد: گرادیانِ سرمه‌ای با نوشتهٔ سفید. نسخهٔ اول فقط رنگِ
+     نوشته را تیره کرد و پس‌زمینه را دست‌نخورده گذاشت — تیره روی
+     تیره. کاربر گفت «بد دیده میشه». این‌جا فاصلهٔ روشناییِ دو رنگ
+     سنجیده می‌شود، نه اینکه «قاعده‌ای هست». */
+  const look = await page.evaluate(() => {
+    openReminderPopup(document.body, 0);
+    const el = document.querySelector('.reminder-popup .rp-send');
+    if (!el) return null;
+    const cs = getComputedStyle(el);
+    const num = s => (String(s).match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+    const lum = c => {
+      const f = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+      return .2126 * f[0] + .7152 * f[1] + .0722 * f[2];
+    };
+    const a = lum(num(cs.color)), b2 = lum(num(cs.backgroundColor));
+    return {
+      ratio: (Math.max(a, b2) + .05) / (Math.min(a, b2) + .05),
+      img: cs.backgroundImage,
+      bg: cs.backgroundColor
+    };
+  });
+
+  t(!!look, 'ردیفِ تیک در پاپ‌آپ هست');
+  t(look.img === 'none', 'گرادیانِ نوارِ عنوان رویش نمانده', look.img);
+  t(look.ratio >= 4.5, 'و نوشته‌اش با پس‌زمینه کنتراست کافی دارد',
+    Math.round(look.ratio * 10) / 10);
+  await page.close();
+}
+
 await b.close();
 
 console.log('\n' + (bad ? 'BAD ' + bad : 'همه خوب') + '  —  ' + ok + ' ok, ' + bad + ' bad');
