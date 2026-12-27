@@ -49,24 +49,33 @@
 .gate-card h2{ font-family:var(--font-display); font-size:17.5px; margin:0 0 7px; color:var(--ink); }
 .gate-card p{ margin:0 0 18px; font-size:12.5px; color:var(--ink-soft); line-height:2.05; }
 .gate-card .lock-ic{ display:none; }
-.gate-card input[type="password"]{
+/* خانهٔ کدِ دو مرحله‌ای هم همین‌جاست، نه با ظاهری از خودش:
+   انتخابگرها به *نوعِ* عنصر بسته بودند، پس یک input معمولی که
+   بعداً اضافه شد کاملاً بی‌استایل می‌ماند — که ماند و در عکس دیده
+   شد. دو ظاهرِ جدا هم یعنی دو جا که باید هم‌قدم بمانند. */
+.gate-card input[type="password"],
+.gate-card #gateCode{
   font-family:var(--font-body); font-size:13.5px; width:100%; text-align:center;
   padding:12px 13px; border:1px solid var(--line); border-radius:13px;
   background:var(--paper); color:var(--ink); letter-spacing:.5px;
   transition:border-color .15s, box-shadow .15s;
 }
-.gate-card input[type="password"]:focus{ outline:none; border-color:var(--brass);
+.gate-card input[type="password"]:focus,
+.gate-card #gateCode:focus{ outline:none; border-color:var(--brass);
   background:var(--white); box-shadow:0 0 0 3px rgba(26,79,163,.18); }
-.gate-card button[type="submit"]{
+.gate-card button[type="submit"],
+.gate-card #gateCodeBtn{
   font-family:var(--font-body); font-size:14px; font-weight:700; cursor:pointer;
   width:100%; margin-top:12px; padding:12px; border:0; border-radius:13px;
   background:linear-gradient(145deg,#1A4FA3,#123E80); color:#fff;
   box-shadow:0 4px 12px rgba(18,62,128,.28);
   transition:transform .12s, box-shadow .15s;
 }
-.gate-card button[type="submit"]:hover:not(:disabled){ transform:translateY(-1px);
+.gate-card button[type="submit"]:hover:not(:disabled),
+.gate-card #gateCodeBtn:hover:not(:disabled){ transform:translateY(-1px);
   box-shadow:0 6px 18px rgba(18,62,128,.34); }
-.gate-card button[type="submit"]:disabled{ opacity:.6; cursor:default; transform:none; }
+.gate-card button[type="submit"]:disabled,
+.gate-card #gateCodeBtn:disabled{ opacity:.6; cursor:default; transform:none; }
 .gate-remember{
   display:flex; align-items:center; justify-content:center; gap:7px;
   margin-top:12px; font-size:12px; color:var(--ink-soft); cursor:pointer;
@@ -81,3 +90,7 @@
 .gate-forgot:hover{ color:var(--brass); }
 .gate-forgot:disabled{ cursor:default; opacity:.6; text-decoration:none; }
 </style>
+/* جملهٔ «کد کجاست» کمی از بقیه جدا بایستد */
+.gate-card #gateCodeSay{ margin:4px 0 14px; font-weight:600; color:var(--ink); }
+/* رقم‌ها درشت‌تر و با فاصله، چون آدم آن‌ها را از روی گوشی می‌خواند */
+.gate-card #gateCode{ letter-spacing:6px; font-size:19px; font-weight:700; }

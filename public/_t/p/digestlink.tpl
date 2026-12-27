@@ -286,9 +286,58 @@
     });
   }
 
+  /* ---------- تأیید دو مرحله‌ای ----------
+     این‌جا و نه جای دیگر، چون همان گفتگویی که خلاصه را می‌گیرد کدِ
+     ورود را هم می‌گیرد؛ گذاشتنشان دور از هم یعنی آدم یکی را روشن
+     می‌کند و نمی‌فهمد چرا آن یکی کار نمی‌کند. */
+  function renderTfa() {
+    var host = document.getElementById("tfaRow");
+    if (!host) return;
+    if (location.protocol === "file:") {
+      host.innerHTML = '<span class="dl-off">در نسخهٔ آفلاین تنظیم نمی‌شود.</span>';
+      return;
+    }
+    host.innerHTML = '<span class="dl-wait">…</span>';
+    return api("/tfa").then(function (r) {
+      var d = (r.d) || {};
+      if (!r.ok) { host.innerHTML = '<span class="dl-off">فعلاً در دسترس نیست.</span>'; return; }
+      if (!d.on && !d.can) {
+        host.innerHTML = '<span class="dl-off">اول بله را وصل کنید؛ کدِ ورود از ' +
+          'همان‌جا می‌آید. (تلگرام برای این یکی به‌کار نمی‌رود: قطع و وصل ' +
+          'می‌شود و کدِ ورودی که نرسد یعنی پشتِ در ماندن.)</span>';
+        return;
+      }
+      host.innerHTML =
+        '<label class="dl-pk"><input type="checkbox" id="tfaOn"' + (d.on ? ' checked' : '') +
+        '><span>بعد از رمز، یک کدِ شش‌رقمی در بله بفرست</span></label>' +
+        '<span class="dl-off" id="tfaSay"></span>';
+      var box = document.getElementById("tfaOn");
+      var say = document.getElementById("tfaSay");
+      box.onchange = async function () {
+        var want = box.checked;
+        box.disabled = true;
+        say.textContent = want ? "یک پیامِ آزمایشی می‌فرستم…" : "…";
+        var r2 = await api("/tfa", { method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ on: want }) });
+        box.disabled = false;
+        if (!r2.ok) {
+          box.checked = !want;
+          say.textContent = (r2.d && r2.d.error) || "نشد.";
+          return;
+        }
+        box.checked = !!r2.d.on;
+        say.textContent = r2.d.on
+          ? "روشن شد — پیامِ آزمایشی رسید."
+          : "خاموش شد؛ از این به بعد فقط رمز.";
+      };
+    });
+  }
+
+  window.DIGEST_TFA_RENDER = renderTfa;
   window.DIGEST_PICKS_RENDER = renderPicks;
   window.DIGEST_LINK_OPEN = open_;
-  window.DIGEST_LINK_RENDER = function () { render(); renderPicks(); };
+  window.DIGEST_LINK_RENDER = function () { render(); renderPicks(); renderTfa(); };
 
   if (document.readyState === "loading")
     document.addEventListener("DOMContentLoaded", function () { setTimeout(maybeAsk, 2500); });
@@ -300,5 +349,5 @@
      #digestRow در تنظیمات برای همیشه خالی می‌ماند — نه دکمه‌ای، نه
      پیامی، فقط یک شکافِ سفید. تیک‌ها می‌آمدند (تایمرِ خودشان را
      داشتند) و همین گمراه‌کننده بود. */
-  setTimeout(function () { render(); renderPicks(); }, 2600);
+  setTimeout(function () { render(); renderPicks(); renderTfa(); }, 2600);
 })();

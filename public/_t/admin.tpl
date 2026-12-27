@@ -2612,6 +2612,8 @@ function renderPlannersNow(){
         <button class="btn${p.hasReadOnly ? ' btn-on' : ''}" data-ropw="${esc(p.slug)}"
           title="رمزی که فقط می‌بیند و چیزی را عوض نمی‌کند">${
             p.hasReadOnly ? "رمز خواندن ✓" : "رمز خواندن"}</button>
+        ${p.tfa ? `<button class="btn btn-on" data-tfaoff="${esc(p.slug)}"
+          title="تأیید دو مرحله‌ای روشن است — اگر پشتِ در مانده، از همین‌جا خاموشش کنید">دو مرحله‌ای ✓</button>` : ``}
         ${((DATA.views||{})[p.kind]||[]).some(v=> v.id === "veeam")
           ? `<button class="btn" data-vee="${esc(p.slug)}" title="کلیدِ اسکریپتِ گزارشِ Veeam">کلید Veeam</button>` : ``}
         ${p.builtin ? `` : `<button class="btn ${p.closed?'btn-on':'btn-off'}" data-off="${esc(p.slug)}">${
@@ -2628,6 +2630,7 @@ function renderPlannersNow(){
   wrap.querySelectorAll("[data-creds]").forEach(b=> b.onclick = ()=> openSendCreds(b.dataset.creds));
   wrap.querySelectorAll("[data-vpw]").forEach(b=> b.onclick = ()=> openVaultReset(b.dataset.vpw));
   wrap.querySelectorAll("[data-ropw]").forEach(b=> b.onclick = ()=> readOnlyPassword(b.dataset.ropw));
+  wrap.querySelectorAll("[data-tfaoff]").forEach(b=> b.onclick = ()=> twoStepOff(b.dataset.tfaoff));
   wrap.querySelectorAll("[data-vee]").forEach(b=> b.onclick = ()=> openVeeamKey(b.dataset.vee));
   wrap.querySelectorAll("[data-off]").forEach(b=> b.onclick = ()=> toggleState(b.dataset.off));
   wrap.querySelectorAll("[data-del]").forEach(b=> b.onclick = ()=> openDelete(b.dataset.del));
@@ -2916,6 +2919,21 @@ async function resetLoginPassword(slug){
 /* ---------- رمزِ فقط‌خواندنی ----------
    برای وقتی که باید جدولی را دستِ کسی داد بی‌آنکه بتواند عوضش کند.
    دو حالت دارد: اگر رمزی هست، می‌شود برش داشت؛ وگرنه گذاشته می‌شود. */
+/* تنها کاری که مدیر با تأیید دو مرحله‌ای می‌کند: خاموش‌کردن.
+   روشن‌کردنش دستِ خودِ صاحبِ کارتابل است، چون آن‌جا یک پیامِ آزمایشی
+   می‌رود و تا نرسد روشن نمی‌شود. این‌جا فقط راهِ برگشت است: کسی که
+   بله‌اش از کار افتاده پشتِ در می‌ماند. */
+async function twoStepOff(slug){
+  const p = find(slug);
+  if(!p) return;
+  if(!confirm("تأیید دو مرحله‌ای «" + p.name + "» خاموش شود؟\n\n" +
+    "بعدش فقط با رمز وارد می‌شود. خودش می‌تواند دوباره روشنش کند.")) return;
+  const r = await api("/planners/" + encodeURIComponent(slug) + "/tfa", { method:"DELETE" });
+  if(!r.ok){ toast(r.data.error || "نشد.", false); return; }
+  toast("خاموش شد.");
+  await load();
+}
+
 async function readOnlyPassword(slug){
   const p = find(slug);
   if(!p) return;

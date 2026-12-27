@@ -686,6 +686,7 @@ export async function handleAdminPlaner(env, req, p, m, body, helpers) {
         digest: { chat: String((c.digest || {}).chat || ''), off: !!(c.digest || {}).off },
         hasPassword: !!(await getSetting(env, (c.keys || {}).pass || '', '')),
         hasReadOnly: !!(await getSetting(env, 'ropass:' + r.slug, '')),
+        tfa: !!(await getSetting(env, 'tfa:' + r.slug, 0)),
         lastLogin: await getSetting(env, 'login:' + r.slug, 0),
         /* آخرین باری که این کارتابل واقعاً کار کرده — نه لحظهٔ زدنِ
            رمز. کسی که وارد مانده، «ورود»ش قدیمی است ولی این تازه. */
@@ -713,6 +714,7 @@ export async function handleAdminPlaner(env, req, p, m, body, helpers) {
                      digest: { chat: '', off: false },
                      hasPassword: !!(await getSetting(env, b.keys.pass, '')),
                      hasReadOnly: !!(await getSetting(env, 'ropass:' + b.slug, '')),
+                     tfa: !!(await getSetting(env, 'tfa:' + b.slug, 0)),
                      lastLogin: await getSetting(env, 'login:' + b.slug, 0),
                      lastSeen: await getSetting(env, 'seen:' + b.slug, 0),
                      badPass: await badPassOf(env, b.slug),
@@ -1101,7 +1103,21 @@ async function handleArticles(env, p, m, body) {
       }
     }
 
-    /* --- فرستادنِ مشخصاتِ ورود با بله ---
+    /* --- تأیید دو مرحله‌ای: فقط خاموش‌کردن ---
+       مدیر روشنش نمی‌کند، چون روشن‌کردن یعنی قفل‌کردنِ درِ کسِ دیگر
+       بی‌آنکه معلوم باشد پیام به او می‌رسد یا نه. خودِ صاحبِ کارتابل
+       روشنش می‌کند و همان‌جا یک پیامِ آزمایشی می‌رود.
+
+       ولی خاموش‌کردن از این‌جا لازم است: اگر بله برای کسی از کار
+       بیفتد یا گفتگویش را پاک کند، پشتِ در می‌ماند و این تنها راهِ
+       برگشت است. */
+    if (sub === '/tfa' && m === 'DELETE') {
+      await run(env, 'DELETE FROM settings WHERE k=?', 'tfa:' + slug);
+      await log(env, 'tfa-off', slug, '');
+      return json({ ok: true });
+    }
+
+    /* --- فرستادنِ مشخصاتِ ورود با بله ---    /* --- فرستادنِ مشخصاتِ ورود با بله ---
        دو حالت دارد و هر دو صادق‌اند:
          • «همین رمز را بفرست» — رمزی که ادمین تایپ کرده با درهمِ
            ذخیره‌شده سنجیده می‌شود. اگر یکی نبود، پیام نمی‌رود. یعنی

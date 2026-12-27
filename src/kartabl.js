@@ -961,6 +961,92 @@ const sidKey = panel => 'sid:' + panel.id;
 
    سه) نسلِ جداگانه دارد. برداشتنِ رمزِ خواندن باید همهٔ نشست‌های
    خواننده‌ها را ببندد، بی‌آنکه خودِ صاحبِ کارتابل بیرون بیفتد. */
+/* ---------- تأیید دو مرحله‌ای ----------
+   رمز که درست بود، یک کدِ شش‌رقمی به همان گفتگویی می‌رود که کاربر
+   خودش با ربات جفت کرده (dchat:<slug>، همان که خلاصهٔ صبحگاهی از آن
+   می‌رود). تا کد وارد نشود، نشستی ساخته نمی‌شود.
+
+   سه تصمیم که عمدی‌اند:
+
+   • روشن‌کردنش فقط وقتی ممکن است که یک پیامِ آزمایشی *واقعاً* رسیده
+     باشد. همان قاعدهٔ «فراموشی رمز» چند خط پایین‌تر: اول پیام، بعد
+     تغییر. وگرنه کسی که ربات را درست وصل نکرده، در را روی خودش قفل
+     می‌کرد — و بله و تلگرام تضمینی نیستند.
+
+   • اگر روزی ۲FA روشن باشد ولی هیچ گفتگویی جفت نمانده باشد، خودش
+     خاموش می‌شود و ورود عادی انجام می‌شود. این سوراخ نیست: جدا کردنِ
+     گفتگو فقط از داخلِ کارتابل ممکن است، یعنی کسی که فقط رمز را دارد
+     نمی‌تواند آن را بردارد. ولی اگر این نبود، یک پاک‌شدنِ تصادفی یعنی
+     قفلِ همیشگی.
+
+   • کد فقط از **بله** می‌رود، نه تلگرام. تلگرام در ایران قطع و وصل
+     می‌شود و خلاصهٔ صبحگاهی که دیر برسد چیزی را خراب نمی‌کند، ولی کدِ
+     ورودی که نرسد یعنی پشتِ در ماندن. پس تلگرام برای خلاصه می‌ماند و
+     درِ ورود به کانالِ پایدارتر بسته می‌شود.
+
+   • رمزِ فقط‌خواندنی کد نمی‌خواهد. آن رمز برای همکاری است که قرار است
+     فقط ببیند، و تلگرامِ صاحبِ کارتابل دستش نیست؛ اگر کد می‌خواست،
+     هر بار باید صاحبِ کارتابل گوشی‌اش را درمی‌آورد و عملاً آن امکان
+     بی‌استفاده می‌شد. همان استدلالِ صفِ تک‌نشست. */
+const tfaKey = panel => 'tfa:' + panel.slug;
+const txKey = id => 'tfatx:' + id;
+const TFA_CHAN = 'bale';         /* کدِ ورود فقط از بله */
+const TFA_TTL = 5 * 60 * 1000;   /* کد پنج دقیقه زنده است */
+const TFA_TRIES = 5;             /* شش رقم با پنج تلاش، یعنی حدس بی‌معنی است */
+
+const sixDigits = () => {
+  const a = new Uint32Array(1);
+  crypto.getRandomValues(a);
+  return String(a[0] % 1000000).padStart(6, '0');
+};
+
+/* کد خودش در جدول نمی‌نشیند. شش رقم را با PBKDF2 درهم کردن بی‌معنی
+   است (فضای حدس کوچک است و مکث هم چیزی را نجات نمی‌دهد)، ولی نشستنِ
+   کدِ برهنه در settings هم لازم نیست: اگر کسی روزی به آن جدول برسد،
+   کدِ آمادهٔ ورود پیدا نکند. نمکش شناسهٔ همان تراکنش است. */
+async function tfaHash(id, code) {
+  const buf = new TextEncoder().encode(id + ':' + code);
+  const d = await crypto.subtle.digest('SHA-256', buf);
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+/* گفتگوهایی که خودِ کاربر جفت کرده. digest-link.js همین کلید را
+   می‌نویسد؛ این فایل آن را وارد نمی‌کند تا حلقهٔ ایمپورت نسازد. */
+async function pairedChats(env, slug) {
+  const list = await getSetting(env, 'dchat:' + slug, []);
+  return Array.isArray(list) ? list.filter(x => x && x.chat) : [];
+}
+
+/* پیام به همان گفتگوها. خروجی نامِ جاهایی است که رسید، تا صفحه
+   بتواند بگوید «به بله رفت» و حدس نزند. */
+async function pairedMessage(env, slug, text, only = '') {
+  let chats = await pairedChats(env, slug);
+  if (only) chats = chats.filter(c => (c.kind === 'bale' ? 'bale' : 'telegram') === only);
+  if (!chats.length)
+    return { ok: false, to: [], error: only === 'bale'
+      ? 'بله به این کارتابل وصل نیست.' : 'هیچ گفتگویی به ربات وصل نیست.' };
+  const bots = await siteBots(env);
+  const to = [];
+  let last = '';
+  for (const c of chats) {
+    const kind = c.kind === 'bale' ? 'bale' : 'telegram';
+    const bot = bots.find(b => b.kind === kind);
+    if (!bot) { last = 'رباتِ ' + (kind === 'bale' ? 'بله' : 'تلگرام') + ' تنظیم نشده.'; continue; }
+    try {
+      const r = await fetch(`${BOT_API[kind](bot.token)}/sendMessage`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: String(c.chat), text,
+                               disable_web_page_preview: true })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (d && d.ok) to.push(bot.label || kind);
+      else last = (d && d.description) || ('HTTP ' + r.status);
+    } catch (e) { last = (e && e.message) || 'خطای ناشناخته'; }
+  }
+  return to.length ? { ok: true, to, error: '' }
+                   : { ok: false, to: [], error: last || 'به ربات نرسید.' };
+}
+
 const roPassKey = panel => 'ropass:' + panel.slug;
 const roGenKey = panel => 'rogen:' + panel.slug;
 
@@ -2303,6 +2389,60 @@ export async function handleKartabl(env, req, panel, p, m, body, helpers) {
             await makeSession(env, panel, days0, req, true), days0) });
     }
     const days = body.remember ? 30 : 1;
+
+    /* ---------- گامِ دوم ----------
+       رمز درست بود؛ اگر تأیید دو مرحله‌ای روشن است، هنوز نشستی ساخته
+       نمی‌شود. */
+    if (await getSetting(env, tfaKey(panel), 0)) {
+      const chats = (await pairedChats(env, panel.slug))
+        .filter(c => (c.kind === 'bale' ? 'bale' : 'telegram') === TFA_CHAN);
+      if (!chats.length) {
+        /* روشن بوده ولی دیگر جایی برای فرستادن نیست. در را قفل
+           نمی‌کنیم: خودش خاموش می‌شود و ورود عادی انجام می‌شود. */
+        await setSetting(env, tfaKey(panel), 0);
+      } else {
+        /* سقف روی *فرستادن*، نه روی ورود: کسی که رمز را دارد نباید
+           بتواند با زدنِ پیاپیِ دکمه گوشیِ صاحبِ کارتابل را پر کند. */
+        const rl2 = await rateLimit(env, `${panel.id}-tfasend:` + clientIp(req), 6, 900);
+        if (!rl2.ok) return bad(waitMsg(rl2.retry), 429);
+
+        const code = sixDigits();
+        const id = crypto.randomUUID();
+        const sent = await pairedMessage(env, panel.slug,
+          'کدِ ورود به ' + panel.title + '\n\n' + code +
+          '\n\nپنج دقیقه اعتبار دارد. اگر خودتان وارد نمی‌شوید، یعنی کسی ' +
+          'رمزتان را دارد: همین حالا از «تنظیمات ← رمز ورود» عوضش کنید.',
+          TFA_CHAN);
+
+        /* یک نسخه هم برای مدیر. دلیلش کارِ روزمره است: پیام‌رسان‌ها
+           قطع می‌شوند و کاربر زنگ می‌زند «کد نیامد» — مدیر باید
+           بتواند همان لحظه بخواندش، نه اینکه کاربر پشتِ در بماند.
+
+           اختیارِ تازه‌ای به مدیر نمی‌دهد: مدیر از پنلِ خودش رمزِ هر
+           کارتابلی را می‌تواند عوض کند، پس از قبل هم می‌توانست وارد
+           شود. ولی در خودِ پیام نوشته می‌شود که برای چه کارتابلی است
+           و چه ساعتی، تا در تاریخچهٔ گفتگو ردش بماند. */
+        const toAdmin = await botMessage(env,
+          `🔐 <b>کدِ ورودِ ${panel.title}</b>\n\n<code>${code}</code>\n\n` +
+          `کسی با رمزِ درست وارد این کارتابل می‌شود و کد به بله‌اش ` +
+          `${sent.ok ? 'رفت' : '<b>نرفت</b>'}. اگر تماس گرفت و گفت کد نیامده، ` +
+          `همین را بخوانید. پنج دقیقه اعتبار دارد.`);
+
+        /* اول پیام، بعد تراکنش: اگر هیچ‌کدام نرفت، چیزی در جدول
+           نمی‌ماند و کاربر پیامِ روشن می‌گیرد، نه صفحه‌ای که منتظرِ
+           کدی است که هیچ‌وقت نمی‌آید. ولی اگر دستِ‌کم به مدیر رسید،
+           ورود ادامه پیدا می‌کند — راهش هست، فقط یک تماس می‌خواهد. */
+        if (!sent.ok && !toAdmin.ok)
+          return bad('کدِ ورود فرستاده نشد: ' + sent.error, 502);
+        await setSetting(env, txKey(id), {
+          slug: panel.slug, h: await tfaHash(id, code),
+          exp: Date.now() + TFA_TTL, tries: 0, days
+        });
+        return json({ ok: true, need2fa: true, tx: id,
+                      to: sent.to, viaAdmin: !sent.ok });
+      }
+    }
+
     /* ورودِ قبلی را برمی‌گردانیم، نه همین یکی: فایدهٔ این عدد این است که
        صاحبِ کارتابل ببیند آخرین بار کِی وارد شده و اگر یادش نمی‌آید،
        بفهمد کسِ دیگری وارد شده. */
@@ -2311,6 +2451,44 @@ export async function handleKartabl(env, req, panel, p, m, body, helpers) {
     await setSetting(env, loginKey, Date.now());
     return json({ ok: true, lastLogin: prev || 0 }, 200,
       { 'Set-Cookie': cookieHeader(panel, await makeSession(env, panel, days, req), days) });
+  }
+
+  /* ---------- گامِ دوم: خودِ کد ----------
+     شناسهٔ تراکنش به‌تنهایی هیچ‌کاری نمی‌کند — بی کد نشستی ساخته
+     نمی‌شود — ولی باز هم بررسی می‌شود که مالِ همین کارتابل باشد،
+     وگرنه شناسهٔ کارتابلِ دیگری این‌جا پذیرفته می‌شد. */
+  if (p === '/login/2fa' && m === 'POST') {
+    const rl = await rateLimit(env, `${panel.id}-tfa:` + clientIp(req), 12, 300);
+    if (!rl.ok) return bad(waitMsg(rl.retry), 429);
+
+    const id = String(body.tx || '');
+    const code = String(body.code || '').replace(/[^0-9]/g, '');
+    if (!id || code.length !== 6) return bad('کد شش رقم است.', 400);
+
+    const tx = await getSetting(env, txKey(id), null);
+    if (!tx || tx.slug !== panel.slug || !tx.exp || tx.exp < Date.now()) {
+      if (tx) await setSetting(env, txKey(id), null);
+      return bad('این کد منقضی شده. دوباره رمز را وارد کنید تا کدِ تازه بیاید.', 410);
+    }
+
+    if ((await tfaHash(id, code)) !== tx.h) {
+      const tries = (tx.tries || 0) + 1;
+      if (tries >= TFA_TRIES) {
+        await setSetting(env, txKey(id), null);
+        return bad('کد چند بار غلط وارد شد. دوباره رمز را وارد کنید.', 429);
+      }
+      await setSetting(env, txKey(id), Object.assign({}, tx, { tries }));
+      return bad('کد درست نیست. ' + faDigits(TFA_TRIES - tries) + ' تلاش مانده.', 401);
+    }
+
+    /* یک‌بارمصرف: پیش از ساختنِ نشست پاک می‌شود، نه بعدش. */
+    await setSetting(env, txKey(id), null);
+    const days2 = tx.days || 1;
+    const loginKey2 = 'login:' + panel.slug;
+    const prev2 = await getSetting(env, loginKey2, 0);
+    await setSetting(env, loginKey2, Date.now());
+    return json({ ok: true, lastLogin: prev2 || 0 }, 200,
+      { 'Set-Cookie': cookieHeader(panel, await makeSession(env, panel, days2, req), days2) });
   }
 
   if (p === '/logout' && m === 'POST')
@@ -2974,6 +3152,42 @@ export async function handleKartabl(env, req, panel, p, m, body, helpers) {
      همان عکس‌ها، ردیف‌به‌ردیف. id عکسی است که می‌خواهیم بدانیم تا
      نسخهٔ بعدی چه بر سرش آمده؛ id=0 یعنی «از تازه‌ترین عکس تا همین
      حالا». */
+  /* ---------- روشن و خاموش کردنِ تأیید دو مرحله‌ای ----------
+     روشن‌کردن یک پیامِ آزمایشی می‌فرستد و فقط اگر *رسید* روشن می‌شود.
+     همان قاعدهٔ «فراموشی رمز»: اول پیام، بعد تغییر. بی این، کسی که
+     ربات را درست وصل نکرده در را روی خودش قفل می‌کرد. */
+  if (p === '/tfa' && m === 'GET') {
+    const chats = (await pairedChats(env, panel.slug))
+      .filter(c => (c.kind === 'bale' ? 'bale' : 'telegram') === TFA_CHAN);
+    return json({ ok: true,
+      on: !!(await getSetting(env, tfaKey(panel), 0)),
+      can: chats.length > 0,
+      chan: TFA_CHAN });
+  }
+
+  if (p === '/tfa' && m === 'POST') {
+    const want = !!body.on;
+    if (!want) {
+      await setSetting(env, tfaKey(panel), 0);
+      return json({ ok: true, on: false });
+    }
+    if (await getSetting(env, tfaKey(panel), 0)) return json({ ok: true, on: true });
+
+    const rl = await rateLimit(env, `${panel.id}-tfaset:` + clientIp(req), 8, 900);
+    if (!rl.ok) return bad(waitMsg(rl.retry), 429);
+
+    const sent = await pairedMessage(env, panel.slug,
+      'تأیید دو مرحله‌ای برای ' + panel.title + ' روشن شد.\n\n' +
+      'از این به بعد بعد از رمز، یک کدِ شش‌رقمی همین‌جا می‌آید.\n' +
+      'این پیامِ آزمایشی است تا مطمئن شویم پیام‌ها می‌رسند؛ اگر نمی‌رسید، ' +
+      'روشن نمی‌شد.', TFA_CHAN);
+    if (!sent.ok)
+      return bad('پیامِ آزمایشی نرسید، پس روشن هم نشد: ' + sent.error, 502);
+
+    await setSetting(env, tfaKey(panel), 1);
+    return json({ ok: true, on: true, to: sent.to });
+  }
+
   if (p === '/state/diff' && m === 'GET') {
     const dq = new URL(req.url).searchParams;
     const id = parseInt(dq.get('id') || '0', 10) || 0;

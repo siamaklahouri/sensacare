@@ -236,6 +236,76 @@ let signedIn = false;   /* نتیجه‌اش: وارد شده‌ایم یا نه
     });
   }
 
+  /* ---------- گامِ دوم ----------
+     همان فرم می‌ماند و فقط چهره عوض می‌کند: خانهٔ رمز و «مرا به خاطر
+     بسپار» و «رمز را فراموش کرده‌ام» پنهان می‌شوند و یک خانهٔ شش‌رقمی
+     سرِ جایشان می‌نشیند.
+
+     کارتِ ورود خودش input و button را استایل می‌دهد، پس عنصرِ خام
+     می‌گذاریم و کلاسِ تازه‌ای اختراع نمی‌کنیم — کلاسی که در CSS نباشد
+     دکمه‌ای می‌سازد که با بقیهٔ صفحه هم‌خانواده نیست. و خانه‌های خطا و
+     یادداشت همین‌جا داخلِ فرم‌اند، پس دوباره ساخته نمی‌شوند. */
+  function askCode(tx, to, viaAdmin){
+    const where = to.length ? to.join(" و ") : "بله";
+    /* جملهٔ «رمز عبور را وارد کنید» هم می‌رود: آن مرحله گذشته و
+       ماندنش آدم را به فکرِ اشتباه می‌اندازد. */
+    const hide = [input, remember && remember.closest(".gate-remember"),
+                  btn, document.getElementById("gateForgot"),
+                  form.querySelector("p")];
+    hide.forEach(el => { if(el) el.style.display = "none"; });
+
+    const say = document.createElement("p");
+    say.id = "gateCodeSay";
+    say.textContent = viaAdmin
+      ? "کد به بلهٔ شما نرسید، ولی برای مدیر فرستاده شد. با او تماس بگیرید."
+      : "یک کدِ شش‌رقمی در " + where + " برایتان آمد.";
+
+    const ci = document.createElement("input");
+    ci.id = "gateCode"; ci.type = "text"; ci.inputMode = "numeric";
+    ci.autocomplete = "one-time-code"; ci.maxLength = 6;
+    ci.placeholder = "کد شش رقمی";
+    ci.setAttribute("aria-label", "کدِ ورود");
+
+    const cb = document.createElement("button");
+    cb.id = "gateCodeBtn"; cb.type = "button"; cb.textContent = "تأیید";
+
+    const back = document.createElement("button");
+    back.id = "gateCodeBack"; back.type = "button";
+    back.className = "gate-forgot"; back.textContent = "از اول";
+
+    errEl.parentNode.insertBefore(say, errEl);
+    errEl.parentNode.insertBefore(ci, errEl);
+    errEl.parentNode.insertBefore(cb, errEl);
+    form.appendChild(back);
+    ci.focus();
+
+    const go = async ()=>{
+      /* رقمِ فارسی هم پذیرفته می‌شود: صفحه‌کلیدِ فارسی همان را
+         می‌دهد و «کد شش رقم است» دیدن در آن حال آدم را دیوانه می‌کند. */
+      const code = (ci.value || "")
+        .replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+        .replace(/[^0-9]/g, "");
+      if(code.length !== 6){ errEl.textContent = "کد شش رقم است."; return; }
+      cb.disabled = true; cb.textContent = "در حال بررسی…"; errEl.textContent = "";
+      try{
+        const r2 = await apiCall("/login/2fa", { method: "POST",
+          body: JSON.stringify({ tx: tx, code: code }) });
+        if(r2.ok){ location.reload(); return; }
+        errEl.textContent = r2.data.error || "کد درست نیست.";
+        ci.select();
+      }catch(err){ errEl.textContent = "به سرور نرسیدم. اینترنت را بررسی کنید."; }
+      cb.disabled = false; cb.textContent = "تأیید";
+    };
+    cb.onclick = go;
+    ci.addEventListener("keydown", e2 => { if(e2.key === "Enter"){ e2.preventDefault(); go(); } });
+    back.onclick = ()=>{
+      [say, ci, cb, back].forEach(el => el.remove());
+      hide.forEach(el => { if(el) el.style.display = ""; });
+      errEl.textContent = "";
+      btn.disabled = false; btn.textContent = "ورود"; input.focus();
+    };
+  }
+
   form.addEventListener("submit", async (e)=>{
     e.preventDefault();
     const pass = input.value;
@@ -244,6 +314,12 @@ let signedIn = false;   /* نتیجه‌اش: وارد شده‌ایم یا نه
     try{
       const r = await apiCall("/login", { method: "POST",
         body: JSON.stringify({ password: pass, remember: remember.checked }) });
+      /* رمز درست بود ولی هنوز وارد نشده‌ایم: کد در بله است. */
+      if(r.ok && r.data && r.data.need2fa){
+        input.value = "";
+        askCode(r.data.tx, r.data.to || [], !!r.data.viaAdmin);
+        return;
+      }
       if(r.ok){
         input.value = "";
         /* «آخرین ورود» را همین‌جا نشان می‌دهیم، بعد از ورودِ موفق — نه
