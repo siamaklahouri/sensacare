@@ -89,8 +89,8 @@
 }
 .gate-forgot:hover{ color:var(--brass); }
 .gate-forgot:disabled{ cursor:default; opacity:.6; text-decoration:none; }
-</style>
 /* جملهٔ «کد کجاست» کمی از بقیه جدا بایستد */
 .gate-card #gateCodeSay{ margin:4px 0 14px; font-weight:600; color:var(--ink); }
 /* رقم‌ها درشت‌تر و با فاصله، چون آدم آن‌ها را از روی گوشی می‌خواند */
 .gate-card #gateCode{ letter-spacing:6px; font-size:19px; font-weight:700; }
+</style>
