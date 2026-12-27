@@ -334,14 +334,111 @@
     });
   }
 
+  /* ---------- یک بار یادآوری ----------
+     همان قاعدهٔ پنجرهٔ بالا، برای ورود دو مرحله‌ای: کسی که تنظیمات را
+     باز نکند هیچ‌وقت نمی‌فهمد چنین چیزی هست.
+
+     سه شرط دارد و هر سه لازم‌اند:
+
+     • بله باید از قبل وصل باشد. پیشنهادِ چیزی که همان لحظه نمی‌شود
+       انجامش داد، فقط یک پنجرهٔ اضافه است.
+     • پنجرهٔ وصل‌کردن نباید باز باشد. دو پنجره روی هم، آدم را از هر
+       دو فراری می‌دهد — و آن یکی مقدمهٔ این یکی است.
+     • یک بار. «دیده شد» در خودِ state می‌نشیند، نه در کوکی، پس از
+       دستگاهِ دوم دوباره شروع نمی‌شود.
+
+     و دکمه‌اش مستقیم روشن می‌کند، نه «برو به تنظیمات»: فرستادنِ آدم
+     به جای دیگر یعنی نصفشان نمی‌روند. اگر پیامِ آزمایشی نرسد، همان‌جا
+     می‌گوید و روشن هم نمی‌شود. */
+  var tbox = null;
+
+  function tfaSeen() {
+    var s = st();
+    if (!s) return;
+    try {
+      s.tfaAsked = true;
+      scheduleSave();
+      if (window.Cloud && Cloud.pushNow) Cloud.pushNow();
+    } catch (e) { }
+  }
+
+  function tfaBuild() {
+    tbox = document.createElement("div");
+    tbox.className = "dlbox";
+    tbox.hidden = true;
+    tbox.innerHTML =
+      '<div class="dl-scrim"></div>' +
+      '<div class="dl-pop" role="dialog" aria-modal="true" aria-labelledby="tfTitle">' +
+        '<svg class="st-ic ic-lock dl-top" aria-hidden="true"><use href="#i-lock"></use></svg>' +
+        '<h4 id="tfTitle">می‌خواهید ورود را دو مرحله‌ای کنید؟</h4>' +
+        '<p class="dl-body">حالا که بله وصل است، می‌توانید کاری کنید که ' +
+          'رمزِ درست به‌تنهایی برای ورود کافی نباشد: بعد از رمز، یک کدِ ' +
+          'شش‌رقمی در بله می‌آید که پنج دقیقه اعتبار دارد.</p>' +
+        '<p class="dl-note">یعنی کسی که رمزتان را بداند ولی بلهٔ شما را ' +
+          'نداشته باشد، وارد نمی‌شود. <b>اول یک پیامِ آزمایشی می‌فرستم</b>؛ ' +
+          'اگر نرسد روشن نمی‌شود، پس پشتِ در نمی‌مانید. هر وقت خواستید از ' +
+          'تنظیمات خاموشش کنید.</p>' +
+        '<div class="dl-btns">' +
+          '<button type="button" class="dl-go" id="tfGo">روشن کن</button>' +
+        '</div>' +
+        '<p class="dl-state" hidden id="tfSay"></p>' +
+        '<div class="dl-f">' +
+          '<button type="button" class="dl-skip">بعداً</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(tbox);
+    var shut = function () { tfaSeen(); tbox.hidden = true; };
+    tbox.querySelector(".dl-scrim").onclick = shut;
+    tbox.querySelector(".dl-skip").onclick = shut;
+    document.getElementById("tfGo").onclick = async function () {
+      var b = document.getElementById("tfGo");
+      var sy = document.getElementById("tfSay");
+      b.disabled = true;
+      sy.hidden = false;
+      sy.textContent = "یک پیامِ آزمایشی می‌فرستم…";
+      var r = await api("/tfa", { method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ on: true }) });
+      if (!r.ok || !r.d.on) {
+        b.disabled = false;
+        sy.textContent = (r.d && r.d.error) || "نشد. بعداً از تنظیمات امتحان کنید.";
+        return;
+      }
+      sy.textContent = "روشن شد — پیامِ آزمایشی رسید.";
+      tfaSeen();
+      try { renderTfa(); } catch (e) { }
+      setTimeout(function () { tbox.hidden = true; }, 1800);
+    };
+  }
+
+  function maybeAskTfa() {
+    var s = st();
+    if (!s || s.tfaAsked) return;
+    if (location.protocol === "file:") return;
+    if (box && !box.hidden) return;        /* پنجرهٔ وصل‌کردن باز است */
+    api("/tfa").then(function (r) {
+      var d = (r.d) || {};
+      if (!r.ok || d.on || !d.can) return; /* روشن است، یا بله وصل نیست */
+      if (box && !box.hidden) return;      /* در همین فاصله باز شد */
+      if (!tbox) tfaBuild();
+      tbox.hidden = false;
+    });
+  }
+
+  window.DIGEST_TFA_ASK = maybeAskTfa;
   window.DIGEST_TFA_RENDER = renderTfa;
   window.DIGEST_PICKS_RENDER = renderPicks;
   window.DIGEST_LINK_OPEN = open_;
   window.DIGEST_LINK_RENDER = function () { render(); renderPicks(); renderTfa(); };
 
   if (document.readyState === "loading")
-    document.addEventListener("DOMContentLoaded", function () { setTimeout(maybeAsk, 2500); });
+    document.addEventListener("DOMContentLoaded", function () {
+      setTimeout(maybeAsk, 2500); setTimeout(maybeAskTfa, 4200);
+    });
   else setTimeout(maybeAsk, 2500);
+  /* بعد از آن یکی، نه هم‌زمان: اگر بله همین حالا وصل شده باشد،
+     این پنجره در همان نشست می‌آید و لازم نیست تا دفعهٔ بعد صبر کند. */
+  setTimeout(maybeAskTfa, 4200);
   /* تیک‌ها از state می‌آیند و state کمی بعد از بارگذاری می‌رسد.
 
      ردیفِ دکمه‌ها هم همین‌جا ساخته می‌شود، و این یک اشکالِ واقعی بود:

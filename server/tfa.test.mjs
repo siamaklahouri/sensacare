@@ -234,6 +234,79 @@ console.log('\n===== گزینه در تنظیمات، بی آنکه کسی صد�
   await br.close();
 }
 
+console.log('\n===== پنجرهٔ یادآوری =====');
+/* کسی که تنظیمات را باز نکند هیچ‌وقت نمی‌فهمد چنین چیزی هست، پس یک
+   بار پرسیده می‌شود. سه شرط دارد و هر سه این‌جا سنجیده می‌شوند —
+   مخصوصاً «نباید بیاید»ها، چون پنجرهٔ بی‌جا بدتر از نبودنش است. */
+{
+  const { launch, calm } = await import('./pw.mjs');
+  const { signIn } = await import('./where.mjs');
+
+  /* این بلوک سه بار با مرورگر وارد می‌شود و آزمون تا این‌جا هم چند
+     بار وارد شده — یعنی سقفِ شش‌بار-در-سی‌ثانیه. signIn بی‌صدا
+     شکست می‌خورد و صفحه پشتِ درِ ورود می‌ماند، و بعد «پنجره نیامد»
+     می‌بینیم که ربطی به پنجره ندارد. پس پنجره را رد می‌کنیم.
+     سقف را پایین نمی‌آوریم: خودش یک محافظ است. */
+  await new Promise(z => setTimeout(z, 32000));
+
+  db.prepare("DELETE FROM settings WHERE k=?").run('tfa:' + SLUG);
+  put('dchat:' + SLUG, [{ kind: 'bale', chat: '7777' }]);
+
+  const br = await launch();
+
+  const look = async (pg) => pg.evaluate(() => {
+    const all = [].filter.call(document.querySelectorAll('.dlbox'), e => !e.hidden);
+    const t = all.find(e => /دو مرحله‌ای/.test(e.textContent || ''));
+    return { tfa: !!t, open: all.length };
+  });
+
+  /* ۱) بله وصل است و ۲FA خاموش: باید بیاید، خودش. */
+  const p1 = await br.newPage({ viewport: { width: 900, height: 900 } });
+  await signIn(p1, IT, IT_API, IT_PASS);
+  await p1.waitForTimeout(6000);
+  let v = await look(p1);
+  t(v.tfa, 'با بلهٔ وصل و دو مرحله‌ایِ خاموش، خودش می‌آید — بی آنکه آزمون صدایش بزند');
+  t(v.open === 1, 'و تنها پنجرهٔ باز است؛ دو تا روی هم نمی‌آید', v.open);
+
+  /* «بعداً» باید در state بنشیند، نه در کوکی. */
+  await p1.evaluate(() => {
+    const t2 = [].find.call(document.querySelectorAll('.dlbox'),
+      e => !e.hidden && /دو مرحله‌ای/.test(e.textContent || ''));
+    t2.querySelector('.dl-skip').click();
+  });
+  await p1.waitForTimeout(500);
+  const flag = await p1.evaluate(() => !!state.tfaAsked);
+  t(flag, '«بعداً» در خودِ state می‌نشیند، نه در کوکی — از دستگاهِ دوم دوباره شروع نمی‌شود');
+  await p1.close();
+
+  /* ۲) از قبل روشن است: نباید بیاید. */
+  await new Promise(z => setTimeout(z, 32000));
+  put('tfa:' + SLUG, 1);
+  const p2 = await br.newPage({ viewport: { width: 900, height: 900 } });
+  await signIn(p2, IT, IT_API, IT_PASS);
+  await p2.evaluate(() => { try { state.tfaAsked = false; } catch (e) {} });
+  await p2.waitForTimeout(6000);
+  v = await look(p2);
+  t(!v.tfa, 'وقتی از قبل روشن است نمی‌آید');
+  await p2.close();
+
+  /* ۳) بله وصل نیست: نباید بیاید — پیشنهادِ کاری که همان لحظه
+     نمی‌شود انجامش داد، فقط یک پنجرهٔ اضافه است. */
+  await new Promise(z => setTimeout(z, 32000));
+  db.prepare("DELETE FROM settings WHERE k=?").run('tfa:' + SLUG);
+  put('dchat:' + SLUG, []);
+  const p3 = await br.newPage({ viewport: { width: 900, height: 900 } });
+  await signIn(p3, IT, IT_API, IT_PASS);
+  await p3.evaluate(() => { try { state.tfaAsked = false; } catch (e) {} });
+  await p3.waitForTimeout(6000);
+  v = await look(p3);
+  t(!v.tfa, 'و وقتی بله وصل نیست هم نمی‌آید');
+  await p3.close();
+
+  await br.close();
+  put('dchat:' + SLUG, [{ kind: 'bale', chat: '7777' }]);
+}
+
 db.prepare("DELETE FROM settings WHERE k=?").run('tfa:' + SLUG);
 db.prepare("DELETE FROM settings WHERE k=?").run('dchat:' + SLUG);
 db.close();
