@@ -42,6 +42,8 @@
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.5 21V3.8M5.5 4.5h11l-2 3.6 2 3.6h-11"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="M15.6 15.6 21 21"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.7 8.7 0 1 0 10.7 10.7Z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.4 16.4V11a5.6 5.6 0 1 1 11.2 0v5.4l1.4 2.1H5Z"/><path d="M10 21.2h4"/></symbol>
   <symbol id="i-clip" viewBox="0 0 24 24"><path d="M19 11.3 12 18.3a4.6 4.6 0 0 1-6.5-6.5l7.6-7.6a3.1 3.1 0 1 1 4.4 4.4l-7.6 7.6a1.6 1.6 0 0 1-2.2-2.2l7-7"/></symbol>

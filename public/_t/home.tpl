@@ -841,6 +841,8 @@ html.anim details[open] summary::after{
   html.anim details[open] > *:not(summary),
   html.anim details[open] summary::after{ animation:none; }
 }
+{{PART:zoomcss}}
+{{PART:menucss}}
 </style>
 </head>
 <body>
@@ -863,8 +865,8 @@ html.anim details[open] summary::after{
          دکمه و لینکِ خودشان را دارند، و ده لینک در یک نوار یعنی
          هیچ‌کدام. -->
     <a href="#why">چرا؟</a>
-    <a href="#kinds">انواع</a>
-    <a href="#look">نمایش</a>
+    <a href="#kinds">سه نوع</a>
+    <a href="#look">تصویرها</a>
     <a href="#jobs">شغل‌ها</a>
     <a href="#buy" class="buyLink" hidden>پلن‌ها</a>
     <a href="#app">روی گوشی</a>
@@ -872,6 +874,8 @@ html.anim details[open] summary::after{
     <a href="/maghale/">مقاله‌ها</a>
   </nav>
   <div class="sp"></div>
+  <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-expanded="false"
+          aria-controls="topnav" title="بخش‌های صفحه" aria-label="بخش‌های صفحه"><svg class="st-ic" aria-hidden="true"><use href="#i-menu"></use></svg></button>
   <button class="icon-btn" id="themeBtn" title="تم روز و شب" aria-label="تم روز و شب"><svg class="st-ic ic-moon" aria-hidden="true"><use href="#i-moon"></use></svg></button>
   <a class="btn btn-main" href="/login">ورود به کارتابل</a>
 </div><div class="prog" id="prog" aria-hidden="true"></div></div>
@@ -912,8 +916,10 @@ html.anim details[open] summary::after{
       </p>
     </div>
     <figure class="hero-shot">
-      <img src="/shot-kartabl.2.webp" width="1280" height="853" decoding="async"
-           alt="داشبوردِ کارتابل ماهانه: کارت‌های خلاصهٔ ماه، نمودارها و فهرستِ مهلت‌های نزدیک">
+      <span data-zoom="/shot-kartabl.2.webp">
+        <img src="/shot-kartabl.2.webp" width="1280" height="853" decoding="async"
+             alt="داشبوردِ کارتابل ماهانه: کارت‌های خلاصهٔ ماه، نمودارها و فهرستِ مهلت‌های نزدیک">
+      </span>
     </figure>
   </header>
 
@@ -1025,15 +1031,15 @@ html.anim details[open] summary::after{
          روی هرکدام بزنید تا بزرگ شود.</p>
     </div>
     <div class="shots">
-      <figure><a href="/shots/checklist.jpg" target="_blank" rel="noopener">
+      <figure><a data-zoom="/shots/checklist.jpg" href="/shots/checklist.jpg" target="_blank" rel="noopener">
         <img src="/shots/checklist.jpg" width="1680" height="880" loading="lazy"
              alt="چک‌لیست ماهانه: دسته، وظیفه، مسئول، مهلت و وضعیت هر کار"></a>
         <figcaption>چک‌لیست ماهانه — کارهای ماه با مسئول و مهلت</figcaption></figure>
-      <figure><a href="/shots/daily.jpg" target="_blank" rel="noopener">
+      <figure><a data-zoom="/shots/daily.jpg" href="/shots/daily.jpg" target="_blank" rel="noopener">
         <img src="/shots/daily.jpg" width="1680" height="880" loading="lazy"
              alt="برنامهٔ روزانه: کار هر روز، شرکت، وضعیت و تاریخ انجام"></a>
         <figcaption>برنامهٔ روزانه — روزبه‌روزِ ماه</figcaption></figure>
-      <figure><a href="/shots/dashboard.jpg" target="_blank" rel="noopener">
+      <figure><a data-zoom="/shots/dashboard.jpg" href="/shots/dashboard.jpg" target="_blank" rel="noopener">
         <img src="/shots/dashboard.jpg" width="1680" height="880" loading="lazy"
              alt="داشبورد: نمودار پیشرفت ماه و شمار کارهای انجام‌شده"></a>
         <figcaption>داشبورد — ماه چطور پیش می‌رود</figcaption></figure>
@@ -2124,6 +2130,8 @@ document.querySelectorAll('a[href^="#"]').forEach(a=>{
     }catch(e){ /* شمردن که نشد، عدد سرِ جایش است */ }
   };
 })();
+{{PART:zoomjs}}
+{{PART:menujs}}
 </script>
 
 </body>

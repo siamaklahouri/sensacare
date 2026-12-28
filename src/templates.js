@@ -153,6 +153,10 @@ import p_gridtoolscss from '../public/_t/p/gridtoolscss.tpl';
 import p_savehintcss from '../public/_t/p/savehintcss.tpl';
 import p_statcardcss from '../public/_t/p/statcardcss.tpl';
 import p_topbarcss from '../public/_t/p/topbarcss.tpl';
+import p_menucss from '../public/_t/p/menucss.tpl';
+import p_menujs from '../public/_t/p/menujs.tpl';
+import p_zoomcss from '../public/_t/p/zoomcss.tpl';
+import p_zoomjs from '../public/_t/p/zoomjs.tpl';
 import p_tablecss from '../public/_t/p/tablecss.tpl';
 import p_theme from '../public/_t/p/theme.tpl';
 import p_vault from '../public/_t/p/vault.tpl';
@@ -340,6 +344,10 @@ export const PARTS = new Map([
   ['savehintcss', p_savehintcss],
   ['statcardcss', p_statcardcss],
   ['topbarcss', p_topbarcss],
+  ['menucss', p_menucss],
+  ['menujs', p_menujs],
+  ['zoomcss', p_zoomcss],
+  ['zoomjs', p_zoomjs],
   ['tablecss', p_tablecss],
   ['theme', p_theme],
   ['vault', p_vault],
