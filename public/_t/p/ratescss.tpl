@@ -29,8 +29,8 @@
     content:""; position:absolute; top:0; bottom:0; inset-inline-start:0; width:3px;
     background:var(--ink-faint); opacity:.35;
   }
-  .rt-row.up::before{ background:#1E7A4A; opacity:1; }
-  .rt-row.down::before{ background:#A6222B; opacity:1; }
+  .rt-row.up::before{ background:var(--green-ink); opacity:1; }
+  .rt-row.down::before{ background:var(--red-ink); opacity:1; }
 
   .rt-nm{ font-size:12.5px; font-weight:600; min-width:0; }
   .rt-pr{ font-family:var(--font-display); font-size:15px; font-weight:700;
@@ -39,8 +39,8 @@
 
   .rt-dl{ display:flex; flex-direction:column; align-items:flex-end; gap:1px; white-space:nowrap; }
   .rt-chg, .rt-pct{ font-size:11px; font-weight:600; font-variant-numeric:tabular-nums; }
-  .rt-row.up .rt-chg, .rt-row.up .rt-pct{ color:#1E7A4A; }
-  .rt-row.down .rt-chg, .rt-row.down .rt-pct{ color:#A6222B; }
+  .rt-row.up .rt-chg, .rt-row.up .rt-pct{ color:var(--green-ink); }
+  .rt-row.down .rt-chg, .rt-row.down .rt-pct{ color:var(--red-ink); }
   .rt-pct{ opacity:.8; }
   .rt-flat{ font-size:11px; color:var(--ink-faint); }
 

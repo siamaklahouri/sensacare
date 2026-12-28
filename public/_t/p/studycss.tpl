@@ -75,6 +75,7 @@
   .st-tick:hover{ border-color:var(--brass); color:var(--brass); }
   .st-tick:focus-visible{ outline:2px solid var(--brass); outline-offset:1px; }
   .st-tick.is-on{ background:#1E7A4A; border-color:#1E7A4A; color:#fff; font-weight:700; }
+  [data-theme="dark"] .st-tick.is-on{ background:#2B8C59; border-color:#56B97E; }
   td.is-done{ background:#E3EFE7; }
   [data-theme="dark"] td.is-done{ background:rgba(30,122,74,.18); }
 
@@ -146,6 +147,10 @@
     border:1.5px solid var(--card-border); background:var(--white);
   }
   .st-legend i.is-full{ border-color:#1E7A4A; background:#E3EFE7; }
+  /* راهنما باید همان چیزی باشد که توضیحش می‌دهد: خانهٔ پُر در شب
+     قاعدهٔ خودش را داشت (بالاتر) ولی نشانِ راهنما نه، پس در تمِ
+     تیره راهنما سبزِ روشن می‌ماند و با جدول نمی‌خواند. */
+  [data-theme="dark"] .st-legend i.is-full{ background:rgba(30,122,74,.22); border-color:#56B97E; }
   .st-legend i.is-part{ border-color:var(--brass); }
   .st-legend i.is-miss{ border-color:rgba(180,56,31,.45); }
   .st-legend i.is-off{ background:var(--paper); }

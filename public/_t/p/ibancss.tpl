@@ -8,7 +8,7 @@
   .ib-in:focus-visible{ outline:2px solid var(--brass); outline-offset:1px; }
 
   .ib-out{ margin-top:11px; min-height:20px; }
-  .ib-ok{ font-size:12.5px; font-weight:800; color:#1f7a4d; }
+  .ib-ok{ font-size:12.5px; font-weight:800; color:var(--green-ink); }
   .ib-bad{ font-size:12.5px; font-weight:700; color:var(--danger, #b4381f); line-height:1.8; }
   .ib-num{
     font-size:16px; font-weight:800; letter-spacing:1.2px; color:var(--ink);
@@ -45,7 +45,7 @@
   .ib-count{ font-size:11.5px; color:var(--ink-faint); }
   #ibBulkTab{ margin-top:10px; }
   #ibBulkTab .ib-cell-num{ font-size:12px; letter-spacing:.4px; white-space:nowrap; }
-  .ib-yes{ color:#1f7a4d; font-weight:700; }
+  .ib-yes{ color:var(--green-ink); font-weight:700; }
   .ib-no{ color:var(--danger, #b4381f); font-weight:700; }
   .ib-row-bad td{ background:rgba(180,56,31,.05); }
 

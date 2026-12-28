@@ -49,16 +49,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 <title>{{TITLE}}</title>
 {{PART:gatecss}}
 <style>
-@font-face{font-family:Vazirmatn;font-style:normal;font-weight:400;font-display:swap;
-  src:url(/f/Vazirmatn-Regular.2.woff2) format("woff2")}
-@font-face{font-family:Vazirmatn;font-style:normal;font-weight:500;font-display:swap;
-  src:url(/f/Vazirmatn-Medium.2.woff2) format("woff2")}
-@font-face{font-family:Vazirmatn;font-style:normal;font-weight:600;font-display:swap;
-  src:url(/f/Vazirmatn-SemiBold.2.woff2) format("woff2")}
-@font-face{font-family:Vazirmatn;font-style:normal;font-weight:700;font-display:swap;
-  src:url(/f/Vazirmatn-Bold.2.woff2) format("woff2")}
-@font-face{font-family:Vazirmatn;font-style:normal;font-weight:800;font-display:swap;
-  src:url(/f/Vazirmatn-ExtraBold.2.woff2) format("woff2")}
+{{PART:fontfacecss}}
 </style>
 <link rel="preload" as="font" type="font/woff2" href="/f/Vazirmatn-Regular.2.woff2" crossorigin>
 <style>
@@ -134,16 +125,7 @@ window.KARTABL_IDB      = "{{IDB}}";
     position:sticky; top:0; z-index:40;
     border-bottom:1px solid var(--card-border);
   }
-  @supports not (backdrop-filter: blur(1px)){ .topbar{ background:var(--white); } }
-  .brand{ display:flex; align-items:center; gap:12px; }
-  /* روی کاغذِ روشن، نشان گِرد بریده می‌شود تا مثل یک مستطیلِ چسبانده‌شده
-     به نظر نرسد — همان کاری که پنل مدیر و صفحهٔ ورود می‌کنند. */
-  .brand .mark{
-    height:42px; width:42px; flex:none; display:block;
-    border-radius:50%; object-fit:cover;
-    box-shadow:0 3px 10px rgba(18,46,110,.22);
-  }
-  .brand .titles{ line-height:1.15; }
+  @supports not (backdrop-filter: blur(1px)){ {{PART:topbarcss}}
   .brand h1{ font-family:var(--font-display); font-size:18px; margin:0; font-weight:700; color:var(--ink); }
   /* این سه برچسبِ ریز روی زمینهٔ روشن نشسته‌اند؛ با --ink-faint کنتراستشان
      ۳:۱ می‌شد که برای متنِ ۱۱ پیکسلی کم است. یک پله تیره‌تر. */
@@ -258,11 +240,7 @@ window.KARTABL_IDB      = "{{IDB}}";
     border-top:1px solid var(--line); font-size:11px; color:var(--ink-faint); line-height:1.7;
     display:flex; flex-direction:column; gap:7px;
   }
-  .sidebar-foot .save-hint{ min-height:15px; }
-  .foot-actions{ display:flex; gap:6px; }
-  .sidebar-foot .btn{ padding:7px 6px; font-size:11px; }
-  .foot-actions .btn{ flex:1; }
-  .foot-lock{ width:100%; }
+  {{PART:savehintcss}}
 
   .content{ flex:1; min-width:0; padding:26px 32px; }
   .view{ display:none; }
@@ -337,17 +315,7 @@ window.KARTABL_IDB      = "{{IDB}}";
     display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
     box-shadow:var(--shadow); position:relative; overflow:hidden;
   }
-  /* کارتابلِ مالی نوارِ پیشرفت ندارد، پس کارت فقط یک خوش‌آمد و یک
-     تاریخ دارد. با بلندیِ قبلی یک کادرِ بزرگِ تقریباً خالی می‌شد. */
-  .dash-hero:not(:has(.dh-pace)){ padding:12px 20px; }
-  .dash-hero:not(:has(.dh-pace)) .dh-sub{ margin-top:2px; }
-  .dash-hero:not(:has(.dh-pace)) .dh-date{ padding:6px 16px; }
-  .dash-hero::after{
-    content:""; position:absolute; inset-block:0; inset-inline-start:0;
-    width:3px; background:var(--brass); pointer-events:none;
-  }
-  .dash-hero .dh-greet{ font-family:var(--font-display); font-size:16px; font-weight:700; color:var(--ink); position:relative; z-index:1; }
-  .dash-hero .dh-sub{ font-size:11.5px; color:var(--ink-soft); margin-top:4px; position:relative; z-index:1; }
+  {{PART:statcardcss}}
 
   /* همان دو چیپِ کارتابلِ فنی، مو‌به‌مو: تاریخ روی کاغذ، ساعت روی رنگِ
      برند، هر دو هم‌عرض تا با عوض شدنِ ثانیه چیزی جابه‌جا نشود. */
@@ -385,25 +353,7 @@ window.KARTABL_IDB      = "{{IDB}}";
 
   /* ---------- Panels / grids ---------- */
   .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
-  @media (max-width:900px){ .grid2{ grid-template-columns:1fr; } }
-  .dt-row{ display:flex; gap:8px; }
-  .dt-row select, .dt-row input[type="date"]{
-    flex:1; box-sizing:border-box; border:1px solid var(--card-border); border-radius:8px;
-    padding:9px 10px; font-family:var(--font-body); font-size:12.5px; color:var(--ink); background:var(--white);
-  }
-  .dt-row select:focus, .dt-row input:focus{ outline:none; border-color:var(--brass); }
-  .dt-result{
-    margin-top:14px; padding:12px 14px; background:var(--paper); border:1px solid var(--card-border); border-radius:10px;
-    font-family:var(--font-display); font-size:15px; font-weight:700; color:var(--ink); text-align:center; min-height:20px;
-  }
-  .dt-diff-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-  @media (max-width:700px){ .dt-diff-grid{ grid-template-columns:1fr; } }
-  .dt-diff-grid label{ font-size:11.5px; color:var(--ink-soft); display:block; margin-bottom:6px; }
-  .dt-diff-result{ font-size:13px; line-height:2; }
-  .dt-diff-result b{ color:var(--brass-ink); font-family:var(--font-display); font-size:16px; }
-  .grid3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:16px; }
-  @media (max-width:1100px){ .grid3{ grid-template-columns:1fr 1fr; } }
-  @media (max-width:700px){ .grid3{ grid-template-columns:1fr; } }
+  @media (max-width:900px){ {{PART:gridtoolscss}} }
   .panel{
     background:var(--white); border:1px solid var(--card-border); border-radius:12px;
     box-shadow:0 1px 3px rgba(11,37,69,.05); padding:18px 20px; transition:box-shadow .18s;
@@ -505,50 +455,9 @@ window.KARTABL_IDB      = "{{IDB}}";
   .daily-plan-table td, .daily-plan-table th{ padding-left:10px; padding-right:10px; }
   .daily-plan-table td:nth-child(5), .daily-plan-table th:nth-child(5){ border-right:1px solid var(--line); padding-right:14px; }
   .daily-plan-table td:nth-child(6), .daily-plan-table th:nth-child(6){ padding-right:14px; padding-left:14px; }
-  .daily-plan-table td.editable-text input, .daily-plan-table td select{ width:100%; box-sizing:border-box; }
-  /* «✅ تاریخ انجام» در دو خط می‌شکست و سرِ ستون را دو برابر
-     می‌کرد. ستون کمی پهن‌تر شد و عنوان دیگر نمی‌شکند. */
-  .daily-plan-table th.nowrap{ white-space:nowrap; }
-  .daily-date-cell{ color:var(--ink-faint); font-size:11.5px; white-space:nowrap; text-align:center; }
-  /* تاریخِ انجام: تا وقتی کار تمام نشده «—» است و کم‌رنگ می‌ماند؛
-     تمام که شد، سبز می‌شود تا با یک نگاه معلوم باشد. */
-  .daily-done-cell.on{ color:var(--green-ink); font-weight:600; }
-  /* خالی که باشد خودش خط تیره نشان می‌دهد. خطِ تیره را داخلِ خانه
-     نمی‌نویسیم: خانه contenteditable است و «—» جزوِ متنش می‌شد،
-     یعنی تقویم می‌خواست آن را تاریخ بخواند و ذخیره‌اش هم می‌کرد. */
-  .daily-done-cell:empty::before{ content:"—"; color:var(--ink-faint); }
-  .daily-done-cell{ cursor:pointer; }
-  .daily-done-cell:focus-visible{ outline:2px solid var(--brass); outline-offset:-2px; }
+  {{PART:dayeditcss}}
 
-  /* ---------- Chart drill-down modal ---------- */
-  .cm-overlay{
-    position:fixed; inset:0; background:rgba(11,37,69,.45); z-index:400; display:none;
-    align-items:center; justify-content:center; padding:20px; backdrop-filter:blur(1px);
-  }
-  .cm-overlay.open{ display:flex; animation:cmFade .15s ease; }
-  @keyframes cmFade{ from{opacity:0;} to{opacity:1;} }
-  .cm-box{
-    background:var(--white); border-radius:14px; width:100%; max-width:480px; max-height:80vh;
-    display:flex; flex-direction:column; box-shadow:0 20px 60px rgba(11,37,69,.35);
-    animation:cmPop .18s ease;
-  }
-  @keyframes cmPop{ from{opacity:0; transform:scale(.96) translateY(6px);} to{opacity:1; transform:none;} }
-  .cm-head{
-    display:flex; align-items:center; justify-content:space-between; gap:10px;
-    padding:16px 18px; border-bottom:1px solid var(--line);
-  }
-  .cm-title{ font-family:var(--font-display); font-size:15px; font-weight:700; color:var(--ink); display:flex; align-items:center; gap:8px; }
-  .cm-count{ background:var(--brass-bg); color:var(--brass-ink); border-radius:999px; padding:2px 10px; font-size:11.5px; font-weight:700; }
-  .cm-close{ background:none; border:none; font-size:18px; color:var(--ink-faint); cursor:pointer; line-height:1; padding:4px; }
-  .cm-close:hover{ color:var(--red-ink); }
-  .cm-body{ padding:8px 10px; overflow-y:auto; }
-  .cm-empty{ padding:30px 10px; text-align:center; color:var(--ink-faint); font-size:12.5px; }
-  .cm-item{ padding:10px 10px; border-radius:8px; }
-  .cm-item:hover{ background:var(--brass-bg); }
-  .cm-item + .cm-item{ border-top:1px solid var(--line); }
-  .cm-item-title{ font-weight:700; font-size:13px; color:var(--ink); margin-bottom:3px; }
-  .cm-item-meta{ display:flex; flex-wrap:wrap; gap:8px; font-size:11px; color:var(--ink-faint); }
-  .cm-item-meta span{ display:inline-flex; align-items:center; gap:3px; }
+  {{PART:drillcss}}
 
   .guide-item{ display:flex; gap:14px; padding:14px 0; border-bottom:1px solid var(--paper-deep); }
   .guide-item:last-child{ border-bottom:none; }

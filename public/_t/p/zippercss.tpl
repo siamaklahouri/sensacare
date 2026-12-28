@@ -40,7 +40,7 @@
     font-size:10.5px; font-weight:700; white-space:nowrap;
     border-radius:999px; padding:3px 9px; border:1px solid currentColor;
   }
-  .zp-img{ color:#1f7a4d; }
+  .zp-img{ color:var(--green-ink); }
   .zp-zip{ color:var(--brass-ink); }
   .zp-asis{ color:var(--ink-faint); }
   .zp-empty{
@@ -97,7 +97,7 @@
     color:var(--ink-faint); background:var(--paper-soft, var(--brass-bg));
     border-radius:999px; padding:3px 12px;
   }
-  .zp-res-pct.is-good{ color:#1f7a4d; background:rgba(31,122,77,.10); }
+  .zp-res-pct.is-good{ color:var(--green-ink); background:rgba(31,122,77,.10); }
   .zp-res-n{ font-size:11.5px; color:var(--ink-faint); margin-top:7px; }
   .zp-dls{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px; }
   .zp-why{
