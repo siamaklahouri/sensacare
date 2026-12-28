@@ -1253,10 +1253,10 @@ window.KARTABL_IDB      = "{{IDB}}";
       <!-- یک نام، هرچه از او در کارتابل هست: بازدیدها، خطِ MVPN،
            و هر سروری که به نامِ همان شرکت ثبت شده. -->
       <div class="panel" id="partyBox">
-        <h3><svg class="h-ic ic-users" aria-hidden="true"><use href="#i-users"></use></svg> پروندهٔ طرف‌حساب</h3>
+        <h3><svg class="h-ic ic-users" aria-hidden="true"><use href="#i-users"></use></svg> پروندهٔ شرکت</h3>
         <p class="hint">هرچه از یک نام در این کارتابل هست — بازدید، خط، سرور — یک‌جا.</p>
         <div class="pty-head">
-          <select id="partyPick" aria-label="نامِ طرف‌حساب"><option value="">— انتخاب کنید —</option></select>
+          <select id="partyPick" aria-label="نامِ شرکت"><option value="">— انتخاب کنید —</option></select>
           <button type="button" class="btn btn-ghost btn-sm" id="partyRefresh">تازه‌سازیِ فهرست</button>
           <span class="pty-count" id="partyCount"></span>
         </div>
@@ -5026,7 +5026,7 @@ function dbSnapshot(){
   };
 }
 
-/* ---------- منبع‌های «پروندهٔ طرف‌حساب» ----------
+/* ---------- منبع‌های «پروندهٔ شرکت» ----------
    شرکت‌ها این‌جا آرایه نیستند، یک شیء‌اند: نامِ شرکت کلید است و
    مقدارش فهرستِ بازدیدها. پس اول صافش می‌کنیم تا شکلِ همان ردیف‌هایی
    را بگیرد که پاره می‌فهمد. */

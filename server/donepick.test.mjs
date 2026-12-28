@@ -16,7 +16,25 @@
      (کارهای تیمی) همان قاعدهٔ سرور برقرار است: دستِ هیچ‌کس نیست.
      donedate.test.mjs همان را می‌سنجد. */
 import { launch, calm } from './pw.mjs';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+
+/* قاعده‌های مشترک بینِ دو کارتابل به قطعه رفته‌اند، پس خواندنِ فایلِ
+   خامِ صفحه دیگر همه‌چیز را نشان نمی‌دهد. چیزی که باید سنجیده شود
+   همان است که به مرورگر می‌رسد — پس اول صفحه را سرِهم می‌کنیم. */
+function assembled(name) {
+  const dir = new URL('../public/_t/p/', import.meta.url);
+  const parts = {};
+  for (const f of readdirSync(dir)) {
+    if (f.endsWith('.tpl')) parts[f.slice(0, -4)] = readFileSync(new URL(f, dir), 'utf8');
+  }
+  let s = readFileSync(new URL('../public/_t/' + name, import.meta.url), 'utf8');
+  for (let i = 0; i < 8; i++) {
+    const next = s.replace(/\{\{PART:([a-z0-9_-]+)\}\}/gi, (m, k) => (k in parts ? parts[k] : m));
+    if (next === s) break;
+    s = next;
+  }
+  return s;
+}
 
 const BASE = process.env.VS_BASE || 'http://127.0.0.1:8911';
 const HOST = 'sltech.ir', PORT = new URL(BASE).port || '80';
@@ -26,7 +44,7 @@ const t = (c, m, d) => { console.log((c ? '   ok  ' : '   BAD ') + ' ' + m + (d 
 
 console.log('===== سیم‌کشی =====');
 for (const f of ['it.tpl', 'fin.tpl']) {
-  const s = readFileSync(new URL('../public/_t/' + f, import.meta.url), 'utf8');
+  const s = assembled(f);
   t(/daily-done-cell[^]{0,160}data-field="doneDate" data-date/.test(s),
     f + ': خانهٔ تاریخِ انجام تقویم‌دار است');
   t(/\.daily-done-cell:empty::before\{ content:"—"/.test(s),
