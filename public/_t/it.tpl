@@ -2355,8 +2355,6 @@ function updateLiveClocks(){
         { weekday:"short", day:"numeric", month:"long" }).format(now);
     }catch(e){ dEl.textContent = ""; }
   }
-  const heroEl = document.getElementById("dashHeroClock");
-  if(heroEl) heroEl.textContent = txt;
 }
 setInterval(updateLiveClocks, 1000);
 

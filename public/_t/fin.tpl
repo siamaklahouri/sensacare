@@ -1565,8 +1565,6 @@ function updateLiveClock(){
     const timeStr = `${fa(h)}:${fa(mi)}:${fa(se)}`;
     const timeEl = document.getElementById("topbarClock");
     if(timeEl) timeEl.textContent = timeStr;
-    const dhTimeEl = document.getElementById("dashHeroClock");
-    if(dhTimeEl) dhTimeEl.textContent = timeStr;
 
     const dateFmt = new Intl.DateTimeFormat("fa-IR-u-ca-persian-nu-latn", {year:"numeric", month:"2-digit", day:"2-digit"});
     const dp = dateFmt.formatToParts(now);

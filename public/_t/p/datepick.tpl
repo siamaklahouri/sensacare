@@ -256,8 +256,40 @@
      زدنش هم از روی جای کلیک فهمیده می‌شود: نوارِ باریکِ لبهٔ خانه. */
   var ZONE = 24;   /* پهنای نوارِ تقویم، در پیکسل */
 
+  /* میزبان، عنصری است که نشانهٔ تقویم رویش می‌نشیند و کلیک رویش
+     تقویم را باز می‌کند. برای خانهٔ جدول خودِ td است. برای input
+     اما نمی‌شود خودِ input باشد، چون input::after وجود ندارد.
+
+     اینجا یک بار اشتباه شد و به سایت رسید: میزبان «td یا هر چه
+     والدش باشد» بود. در فرمِ «افزودن چک»، والدِ خانهٔ تاریخ یک div
+     است که عنوان و مبلغ هم تویش هستند — پس کلیک روی عنوان و مبلغ
+     هم تقویم باز می‌کرد. کاربر گفت «با هر کلیک روی هر بخش برای
+     وارد کردن، تاریخ باز میشه» و حق داشت.
+
+     حالا والد فقط وقتی میزبان می‌شود که جز همین input چیزِ
+     کلیک‌شدنیِ دیگری نداشته باشد. وگرنه خودمان یک span دورش
+     می‌پیچیم: آن span هم ::after می‌پذیرد و هم مرزش دقیقاً مرزِ
+     همان خانه است. */
+  function soleChild(host, el){
+    var c = host.querySelectorAll("input, select, textarea, button, [contenteditable]");
+    return c.length === 1 && c[0] === el;
+  }
+  function wrapIt(el){
+    if(el.parentNode && el.parentNode.classList &&
+       el.parentNode.classList.contains("dp-wrap")) return el.parentNode;
+    var w = document.createElement("span");
+    w.className = "dp-wrap";
+    el.parentNode.insertBefore(w, el);
+    w.appendChild(el);
+    return w;
+  }
   function hostOf(el){
-    return el.tagName === "INPUT" ? (el.closest("td") || el.parentNode) : el;
+    if(el.tagName !== "INPUT") return el;
+    var td = el.closest("td");
+    if(td && soleChild(td, el)) return td;
+    var par = el.parentNode;
+    if(par && par.nodeType === 1 && soleChild(par, el)) return par;
+    return wrapIt(el);
   }
   function attach(el){
     var host = hostOf(el);

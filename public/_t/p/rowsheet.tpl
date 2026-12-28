@@ -69,7 +69,13 @@
       '<div class="rs-card" role="dialog" aria-label="ویرایشِ ردیف">' +
       '<button type="button" class="rs-grip" data-close="1" aria-label="بستن"></button>' +
       '<div class="rs-ttl" id="rsTitle">ردیف</div>' +
-      '<div class="rs-body" id="rsBody"></div>' +
+      /* بی‌شناسه: «rsBody» از قبل مالِ tbody جدولِ تستِ ری‌استور بود
+         و restore.tpl با getElementById سراغش می‌رود — سراسری. دو
+         عنصر با یک شناسه در یک صفحه یعنی هر کدام زودتر در سند
+         بیاید برنده است؛ این‌جا تصادفاً آن یکی زودتر بود. تصادف
+         نگهبان نیست. این‌جا فقط querySelector در جعبهٔ خودمان لازم
+         است، پس کلاس کافی است. */
+      '<div class="rs-body"></div>' +
       '<button type="button" class="rs-done" data-close="1">تمام</button></div>';
     document.body.appendChild(box);
     box.addEventListener("click", function (e) {
@@ -125,7 +131,7 @@
     build();
     var body = tr.closest("tbody");
     cur = { body: body.id, idx: tr.getAttribute("data-idx") };
-    var list = box.querySelector("#rsBody");
+    var list = box.querySelector(".rs-body");
     list.innerHTML = controls(tr).map(function (c) { return field(c, tr); }).join("");
 
     var num = tr.cells[0] ? tr.cells[0].textContent.trim() : "";

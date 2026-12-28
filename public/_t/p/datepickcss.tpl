@@ -14,6 +14,12 @@
   /* جا برای نشانه، وگرنه روی رقم‌های تاریخ می‌افتد */
   td.dp-host{ padding-inline-end:24px; }
   td.dp-host > input{ padding-inline-end:4px; }
+  /* وقتی خانهٔ تاریخ در یک فرم است نه در جدول، خودمان یک span
+     دورش می‌پیچیم تا نشانه جایی برای نشستن داشته باشد بی‌آنکه
+     میزبانی به خانه‌های همسایه سرایت کند. span باید دقیقاً جای
+     همان input را بگیرد، وگرنه چیدمانِ فرم به هم می‌ریزد. */
+  .dp-wrap{ position:relative; display:block; min-width:0; }
+  .dp-wrap > input{ width:100%; padding-inline-end:24px; }
 
   .dp-pop{
     position:fixed; z-index:320; background:var(--white);
