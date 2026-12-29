@@ -2086,7 +2086,10 @@ document.addEventListener("click", async e=>{
            fa(Math.round(r.data.size / 1024)) + " کیلوبایت، به " + (r.data.to || []).join(" و ") +
            ((r.data.failed || []).length ? " (نرسید: " + r.data.failed.join(" — ") + ")" : "") +
            ((r.data.missing || []).length
-             ? " — " + r.data.missing.join(" و ") + " تنظیم نشده، پس اصلاً تلاشی نشد" : ""),
+             ? " — " + r.data.missing.join(" و ") + " تنظیم نشده، پس اصلاً تلاشی نشد" : "") +
+           ((r.data.split || []).length
+             ? " — " + r.data.split.map(x => x.to + " فایلِ یک‌جا را نگرفت، " +
+                 fa(x.sent) + " از " + fa(x.of) + " کارتابل تکه‌تکه رفت").join("، ") : ""),
            (r.data.failed || []).length || (r.data.missing || []).length ? "warn" : "good");
   });
   const bkDl = document.getElementById("bkAllDl");
@@ -2170,6 +2173,15 @@ function bellItems(){
          تا امروز دومی هیچ‌جا گفته نمی‌شد: پشتیبان فقط به یکی می‌رفت،
          سبز ثبت می‌شد، و کسی که در آن یکی منتظر بود نمی‌فهمید چرا
          چیزی نمی‌آید. */
+      /* تکه‌تکه رفتن یعنی رسید، ولی خطِ بیرونی فایلِ یک‌جا را نمی‌برد.
+         خطا نیست، ولی دانستنش به کار می‌آید: اگر هر شب تکرار شود،
+         یعنی زیپ از ظرفیتِ خط بزرگ‌تر شده. */
+      if((b.split || []).length)
+        add("news", "zip", "پشتیبان تکه‌تکه رفت",
+          (b.split || []).map(x => x.to + ": " + fa(x.sent) + " از " +
+            fa(x.of) + " کارتابل").join(" · ") +
+          " — فایلِ یک‌جا از خط رد نشد، پس هر کارتابل جدا فرستاده شد.",
+          "bk-split|" + b.at, ()=> goBellTab("list", "bkAll"));
       if((b.missing || []).length)
         add("warn", "warn",
           "پشتیبان به " + (b.missing || []).join(" و ") + " نمی‌رود",

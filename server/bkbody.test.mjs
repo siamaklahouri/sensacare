@@ -183,6 +183,8 @@ console.log('===== تلاشِ دوباره =====');
      از یک کار، یعنی روزی یکی‌شان اصلاح می‌شود و آن یکی نه. */
   const src = readFileSync(new URL('../src/kartabl.js', import.meta.url), 'utf8');
   t(/AbortSignal\.timeout\(SEND_WAIT\)/.test(src), 'ارسالِ فایل مهلت دارد');
+  /* «export» جلویش آمد تا آزمونِ تکه‌تکه‌شدن بتواند همین عدد را
+     بخواند، نه عددِ دستیِ خودش. الگو نباید به بودنش گیر کند. */
   t(/const SEND_TRY = 3, SEND_WAIT = 90000;/.test(src), 'سه تلاش، هر کدام نود ثانیه');
   const uses = (src.match(/await sendDocToBots\(/g) || []).length;
   t(uses >= 2, 'و هر دو مسیرِ پشتیبان از همان یک تابع می‌روند', uses + ' جا');

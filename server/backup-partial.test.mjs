@@ -3,7 +3,7 @@
    مسیرِ کانتینرِ خودم — و این آزمون فقط همان‌جا اجرا می‌شد. روی CI
    هر بار کرش می‌کرد و من نگاه نمی‌کردم. همان اشتباهی که pw.mjs
    سرصفحه‌اش از آن حرف می‌زند. */
-import { sendAllBackup, sendKartablBackup, PANELS, BK_LAST } from '../src/kartabl.js';
+import { sendAllBackup, sendKartablBackup, PANELS, BK_LAST, SEND_TRY } from '../src/kartabl.js';
 
 let ok = 0, bad = 0;
 const t = (c, m, d) => { console.log((c ? '   ok  ' : '   BAD ') + ' ' + m + (d !== undefined ? '  — ' + d : '')); c ? ok++ : bad++; };
@@ -146,6 +146,73 @@ console.log('— هر دو تنظیم‌اند —');
   const r = await sendAllBackup(env, req, 'آزمون');
   t((r.missing || []).length === 0, 'وقتی هر دو تنظیم‌اند، چیزی «تنظیم‌نشده» نیست',
     (r.missing || []).join('، ') || 'خالی');
+}
+
+/* ---------- ۳.۶) فایلِ یک‌جا از خط رد نشد ----------
+
+   این همان گزارشِ واقعی است: «بک آپ به تلگرام ارسال نمیشه». پیامِ
+   خطا «fetch failed ← ECONNRESET — تلاشِ 3» بود روی ۶٫۷ مگابایت، و
+   بله همان فایل را بی‌ایراد گرفته بود.
+
+   این‌جا همان را می‌سازیم: سه تلاشِ اولِ تلگرام برای فایلِ یک‌جا
+   می‌افتد، و بعدش هر چه بیاید می‌گیرد. انتظار این است که پشتیبان
+   تسلیم نشود و کارتابل‌ها را جدا جدا بفرستد. */
+console.log('— فایلِ یک‌جا نرفت، تکه‌تکه رفت —');
+{
+  const { env, store } = makeEnv({ sltechSite: SITE });
+  const calls = [];
+  let tgDocs = 0;
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    const token = (u.match(/\/bot([^/]+)\//) || [])[1] || '';
+    const what = /sendDocument/.test(u) ? 'doc' : /sendMessage/.test(u) ? 'msg' : 'other';
+    calls.push({ token, what });
+    /* هر سه تلاشِ فایلِ یک‌جا می‌افتد — همان‌طور که واقعاً افتاد */
+    if (token === 'TG' && what === 'doc' && ++tgDocs <= SEND_TRY)
+      throw new TypeError('fetch failed');
+    return new Response(JSON.stringify({ ok: true, result: {} }),
+                        { headers: { 'Content-Type': 'application/json' } });
+  };
+  const r = await sendAllBackup(env, req, 'آزمون');
+  const n = r.count;
+
+  t(r.ok === true, 'پشتیبان در مجموع موفق است', String(r.ok));
+  t(n >= 2, 'بیش از یک کارتابل هست، پس تکه‌کردن معنا دارد', n + ' کارتابل');
+  t((r.split || []).length === 1, 'یک ربات تکه‌تکه گرفت',
+    JSON.stringify(r.split || []));
+  t((r.split || [])[0] && r.split[0].to === 'تلگرام' && r.split[0].sent === n,
+    'و هر ' + n + ' کارتابل به تلگرام رسید',
+    r.split && r.split[0] ? r.split[0].sent + ' از ' + r.split[0].of : 'هیچ');
+  t((r.to || []).some(x => /تکه‌تکه/.test(x)),
+    'و در فهرستِ رسیده‌ها با همین نشان می‌آید', (r.to || []).join('، '));
+  t((r.failed || []).length === 0, 'و دیگر «نرسید» نیست',
+    (r.failed || []).join(' | ') || 'خالی');
+
+  const tg = calls.filter(c => c.token === 'TG' && c.what === 'doc').length;
+  t(tg === SEND_TRY + n, 'سه تلاشِ یک‌جا و بعد یکی برای هر کارتابل',
+    tg + ' ارسال');
+  t(calls.filter(c => c.token === 'BL' && c.what === 'doc').length === 1,
+    'و بله که همان اول گرفته بود، دوباره چیزی نگرفت');
+
+  const rec = store.get(BK_LAST);
+  t(rec && (rec.split || []).length === 1, 'و در رکورد ثبت شد تا پنل نشانش بدهد',
+    rec ? JSON.stringify(rec.split) : 'رکوردی نیست');
+}
+
+/* ---------- ۳.۷) «گفتگو پیدا نشد» تکه‌تکه نمی‌شود ----------
+   تکه‌کردن فقط برای وقتی است که خط می‌برد. اگر شناسهٔ گفتگو غلط
+   باشد، شش تلاشِ کوچک هم همان جواب را می‌گیرند و فقط وقت می‌برند. */
+console.log('— خطایی که تکه‌کردن دردش نمی‌خورد —');
+{
+  const { env } = makeEnv({ sltechSite: SITE });
+  const calls = installFetch((token, what) => !(token === 'TG' && what === 'doc'));
+  const r = await sendAllBackup(env, req, 'آزمون');
+  t((r.split || []).length === 0, 'تکه‌تکه نشد', JSON.stringify(r.split || []));
+  t(calls.filter(c => c.token === 'TG' && c.what === 'doc').length === 1,
+    'و فقط همان یک تلاش شد، نه شش‌تای بی‌فایده',
+    calls.filter(c => c.token === 'TG' && c.what === 'doc').length + ' ارسال');
+  t(/تلگرام/.test((r.failed || [])[0] || ''), 'و مثل قبل «نرسید» ثبت شد',
+    (r.failed || [])[0]);
 }
 
 /* ---------- ۴) هیچ‌کدام نگرفتند — رفتارِ قبلی سرِ جایش ---------- */

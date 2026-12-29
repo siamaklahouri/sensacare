@@ -2015,7 +2015,7 @@ export async function tgMessage(token, chat, text) {
 
    ردِ صریح تکرار نمی‌شود: «chat not found» یا توکنِ ردشده با تلاشِ
    دوم درست نمی‌شود و فقط وقت تلف می‌کند. */
-const SEND_TRY = 3, SEND_WAIT = 90000;
+export const SEND_TRY = 3, SEND_WAIT = 90000;
 
 async function sendDocToBots(bots, { zip, name, caption }) {
   const sent = [], failed = [], okBots = [];
@@ -2046,6 +2046,48 @@ async function sendDocToBots(bots, { zip, name, caption }) {
     if (lastErr) failed.push((bot.label || bot.kind) + ' — ' + lastErr);
   }
   return { sent, failed, okBots };
+}
+
+/* ---------- وقتی فایلِ یک‌جا از خطِ بیرون رد نمی‌شود ----------
+
+   گزارشِ واقعی: «بک آپ به تلگرام ارسال نمیشه». بله همان فایل را
+   می‌گرفت و تلگرام نه — با «fetch failed ← ECONNRESET» بعد از سه
+   تلاش، روی ۶٫۷ مگابایت.
+
+   دلیلش توکن نبود و رله هم نبود: بله داخلِ ایران است و تلگرام از
+   پشتِ یک خطِ بیرونی می‌رود. آپلودِ چندمگابایتیِ بلند روی آن خط
+   وسطِ کار بریده می‌شود، و هر سه تلاش هم همان‌جا می‌افتند چون هر
+   سه همان حجم را دوباره می‌فرستند.
+
+   یک راه این بود که زیپ را کوچک کنیم — کتابخانه‌ها و قلم‌ها در هر
+   کارتابل تکرار شده‌اند و پوشهٔ مشترک حجم را نصف می‌کرد. امتحانش
+   کردم و آزمونِ bkhtml جلویش را گرفت، به‌حق: صفحه‌ها عمداً خودبسنده‌اند
+   تا بشود فایلِ داخلِ زیپ را مستقیم باز کرد، بی اکسترکت. کپشنِ
+   خودِ پشتیبان هم همین را وعده می‌دهد.
+
+   پس فایل کوچک نمی‌شود؛ تکه می‌شود. هر کارتابل پشتیبانِ خودش را
+   دارد — یک‌ششمِ حجم — و همان خطی که ۶٫۷ مگابایت را نمی‌برد، یک
+   مگابایت را می‌برد. اگر یکی‌شان هم نرسید، بقیه رسیده‌اند؛ که از
+   هیچ‌رسیدن خیلی بهتر است. */
+const BIG_FAIL = /fetch failed|ECONNRESET|ETIMEDOUT|EPIPE|ECONNABORTED|socket|جوابی نیامد|Entity Too Large|\b413\b/i;
+
+async function sendSplitToBot(env, req, bot, parts, note) {
+  const good = [], bad = [];
+  for (const x of parts) {
+    try {
+      const { zip, name } = await buildKartablBackup(env, req, x.panel);
+      const caption =
+        `🗂 <b>پشتیبان ${x.panel.title}</b>${note ? ' — ' + note : ''}\n` +
+        `${faDigits(Math.round(zip.length / 1024))} کیلوبایت\n\n` +
+        `فایلِ یک‌جا از خط رد نشد، پس هر کارتابل جدا می‌آید. ` +
+        `صفحهٔ HTMLِ داخلش را باز کن — پُر و آفلاین بالا می‌آید.`;
+      const r = await sendDocToBots([bot], { zip, name, caption });
+      (r.sent.length ? good : bad).push(x.panel.title);
+    } catch (e) {
+      bad.push(x.panel.title);
+    }
+  }
+  return { good, bad };
 }
 
 export async function sendKartablBackup(env, req, panel, note = '') {
@@ -2258,7 +2300,33 @@ export async function sendAllBackup(env, req, note = '') {
   /* همان تابعی که پشتیبانِ تکی استفاده می‌کند — با مهلت و تلاشِ
      دوباره. این‌جا مهم‌تر است، چون همین مسیر است که هر شب می‌رود. */
   const r0 = await sendDocToBots(bots, { zip, name, caption });
-  const sent = r0.sent, bad = r0.failed, okBots = r0.okBots;
+  const sent = r0.sent, okBots = r0.okBots;
+  let bad = r0.failed;
+
+  /* رباتی که فایل را نگرفت و دلیلش «خط برید» بود، نه «گفتگو پیدا
+     نشد»: همان را تکه‌تکه می‌فرستیم. برای «گفتگو پیدا نشد» تکه‌تکه
+     هم جواب نمی‌دهد و فقط شش برابر وقت می‌گیرد. */
+  const split = [];
+  for (const bot of bots) {
+    if (okBots.includes(bot)) continue;
+    const lbl = bot.label || bot.kind;
+    const line = bad.find(f => f.startsWith(lbl + ' —'));
+    if (!line || !BIG_FAIL.test(line) || parts.length < 2) continue;
+
+    const r2 = await sendSplitToBot(env, req, bot, parts, note);
+    split.push({ to: lbl, sent: r2.good.length, of: parts.length });
+    if (r2.good.length === parts.length) {
+      /* همه رسید — دیگر «نرسید» نیست. */
+      bad = bad.filter(f => f !== line);
+      sent.push(lbl + ' (تکه‌تکه)');
+      okBots.push(bot);
+    } else if (r2.good.length) {
+      bad = bad.map(f => f === line
+        ? lbl + ' — یک‌جا نرفت؛ تکه‌تکه ' + faDigits(r2.good.length) +
+          ' از ' + faDigits(parts.length) + ' کارتابل رسید (نرسید: ' + r2.bad.join('، ') + ')'
+        : f);
+    }
+  }
   /* هر کارتابل وضعیتِ خودش را نگه می‌دارد، تا پنل مثل قبل بتواند
      بگوید آخرین پشتیبانِ هرکدام کِی رفت. همان «at»ِ ابتدای تلاش، تا
      ثبتِ هر کارتابل و ثبتِ کلی یک زمان داشته باشند. */
@@ -2283,10 +2351,10 @@ export async function sendAllBackup(env, req, note = '') {
      failed حدسش بزنند. */
   const partial = bad.length > 0;
   await markBackup(env, { at, ok: true, partial, note, size: zip.length, name,
-                          count: parts.length, to: sent, failed: bad, missing, noHtml });
+                          count: parts.length, to: sent, failed: bad, missing, split, noHtml });
   if (partial) await tellBackupPartial(env, okBots, bad, note);
   return { ok: true, partial, size: zip.length, name, count: parts.length,
-           to: sent, failed: bad, missing, noHtml };
+           to: sent, failed: bad, missing, split, noHtml };
 }
 
 /* چهار نوبت در شبانه‌روز، هر شش ساعت. نامِ نوبت از ساعتِ تهران
