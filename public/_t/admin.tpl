@@ -2079,9 +2079,15 @@ document.addEventListener("click", async e=>{
     const r = await api("/backup/all", { method:"POST" });
     bkAll.disabled = false;
     if(!r.ok){ bkNote(r.data.error || "نشد.", "bad"); return; }
+    /* سه چیزِ جدا، و قاتی کردنشان همان چیزی است که وقت می‌برد:
+       کجا رفت، کجا تلاش شد و نگرفت، و کجا اصلاً تنظیم نشده که
+       تلاشی بشود. */
     bkNote("رفت — " + fa(r.data.count) + " کارتابل، " +
            fa(Math.round(r.data.size / 1024)) + " کیلوبایت، به " + (r.data.to || []).join(" و ") +
-           ((r.data.failed || []).length ? " (نرسید: " + r.data.failed.join(" — ") + ")" : ""), "good");
+           ((r.data.failed || []).length ? " (نرسید: " + r.data.failed.join(" — ") + ")" : "") +
+           ((r.data.missing || []).length
+             ? " — " + r.data.missing.join(" و ") + " تنظیم نشده، پس اصلاً تلاشی نشد" : ""),
+           (r.data.failed || []).length || (r.data.missing || []).length ? "warn" : "good");
   });
   const bkDl = document.getElementById("bkAllDl");
   if(bkDl) bkDl.addEventListener("click", ()=>{
