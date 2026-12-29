@@ -30,8 +30,10 @@ function sameSecret(a, b) {
   return d === 0;
 }
 
-/* هدرهایی که نباید رد شوند: یا مالِ اتصالِ قبلی‌اند یا مالِ کلادفلر. */
-const DROP = /^(host|connection|keep-alive|transfer-encoding|upgrade|expect|cf-|x-forwarded-|x-real-ip)/i;
+/* هدرهایی که نباید رد شوند: یا مالِ اتصالِ قبلی‌اند یا مالِ کلادفلر.
+
+   content-length هم این‌جاست، و دلیلش را پایین نوشته‌ام. */
+const DROP = /^(host|connection|keep-alive|content-length|transfer-encoding|upgrade|expect|cf-|x-forwarded-|x-real-ip)/i;
 
 function fwdHeaders(h) {
   const out = new Headers();
@@ -39,13 +41,47 @@ function fwdHeaders(h) {
   return out;
 }
 
-function pass(req, target) {
+/* بزرگ‌ترین چیزی که رد می‌کنیم. سقفِ خودِ تلگرام برای فایل ۵۰
+   مگابایت است؛ این کمی بالاتر، تا جوابِ «زیادی بزرگ» از خودِ تلگرام
+   بیاید نه از این‌جا. */
+const MAX_BODY = 56 * 1024 * 1024;
+
+/* بدنه را یک‌جا می‌خوانیم، نه جریانی.
+
+   این از یک خرابیِ واقعی درآمد و دو روز طول کشید تا پیدا شود:
+   پشتیبانِ کارتابل‌ها به تلگرام نمی‌رسید. هر چیزِ بی‌بدنه سالم رد
+   می‌شد — getMe جواب می‌داد، وب‌هوک درست بود، botcheck می‌گفت «هیچ
+   ایرادی پیدا نشد» — ولی هر POSTی که بدنه داشت، حتی ۶۴ کیلوبایت،
+   بعد از حدود ۱۵ ثانیه با ECONNRESET می‌افتاد.
+
+   آن ۱۵ ثانیه سرنخ بود: فیلترینگ سرِ یک حجم می‌برد، نه سرِ یک زمان.
+   چیزی منتظر مانده بود.
+
+   و منتظرماندن از این می‌آمد: بدنه به‌صورت جریان (req.body) جلو
+   فرستاده می‌شد، ولی Content-Lengthِ درخواستِ ورودی هم دست‌نخورده
+   با آن می‌رفت. این دو با هم نمی‌خوانند — جریان یعنی «طولش را از
+   پیش نمی‌دانم» و Content-Length یعنی «دقیقاً این‌قدر است». آن‌طرف
+   منتظرِ بدنه‌ای می‌ماند که هیچ‌وقت به شکلِ درست تمام نمی‌شود.
+
+   حالا بدنه کامل خوانده می‌شود و خودِ fetch طولِ درست را می‌گذارد —
+   همان کاری که curl می‌کرد و برای همین curl همیشه کار می‌کرد.
+
+   هزینه‌اش نگه‌داشتنِ فایل در حافظه است. برای چند مگابایت در یک
+   ورکر هیچ است، و سقفش پایین‌تر از حافظهٔ ورکر بسته شده. */
+async function pass(req, target) {
   const bodyless = req.method === 'GET' || req.method === 'HEAD';
-  return fetch(target, {
-    method: req.method,
-    headers: fwdHeaders(req.headers),
-    body: bodyless ? undefined : req.body,
-  });
+  const headers = fwdHeaders(req.headers);
+  let body;
+  if (!bodyless) {
+    /* سقف پیش از خواندن سنجیده می‌شود، نه بعدش: اگر بعد از
+       arrayBuffer() بسنجیم، فایلِ بیش از حد بزرگ را اول در حافظه
+       ریخته‌ایم و همان‌جا ورکر می‌ترکد. */
+    const said = Number(req.headers.get('content-length') || 0);
+    if (said > MAX_BODY) return no('body too large', 413);
+    body = await req.arrayBuffer();
+    if (body.byteLength > MAX_BODY) return no('body too large', 413);
+  }
+  return fetch(target, { method: req.method, headers, body });
 }
 
 const no = (msg, code = 404) =>

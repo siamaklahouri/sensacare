@@ -147,6 +147,58 @@ for (const b of BOTS) {
     else { problems++; bad(`getMe: ${JSON.stringify(j || {}).slice(0, 200)}`); }
   } catch (e) { problems++; bad(`getMe نرسید: ${e.message}`); }
 
+  /* ---------- و حالا با بدنه ----------
+
+     این بخش از یک شکستِ واقعی درآمد: پشتیبان به تلگرام نمی‌رسید،
+     و همین ابزار «هیچ ایرادی پیدا نشد» چاپ می‌کرد. چون getMe یک
+     درخواستِ بی‌بدنه است و هیچ‌چیز دربارهٔ فرستادنِ بدنه نمی‌گوید.
+
+     دو سنجهٔ تازه، هر دو روی خودِ getMe تا به کسی پیامی نرود:
+
+       • یک POST با بدنهٔ کوچکِ JSON — مثلِ sendMessage
+       • یک POST با بدنهٔ multipartِ شصت‌وچهار کیلوبایتی — مثلِ
+         sendDocument، بی‌آنکه فایلی جایی فرستاده شود
+
+     اگر اولی برود و دومی نه، مسئله حجمِ آپلود است. اگر هیچ‌کدام
+     نرود در حالی که getMe رفته، مسئله خودِ بدنه است. و اگر هر دو
+     بروند، ایراد جای دیگری است. */
+  for (const probe of [
+    { label: 'POST با بدنهٔ کوچک',
+      body: JSON.stringify({}), headers: { 'Content-Type': 'application/json' } },
+    { label: 'POST با بدنهٔ ۶۴ کیلوبایتی', big: true }
+  ]) {
+    let body = probe.body, headers = probe.headers;
+    if (probe.big) {
+      const bnd = '----sltechprobe' + Date.now().toString(36);
+      const filler = new Uint8Array(64 * 1024);
+      for (let i = 0; i < filler.length; i += 65536)
+        crypto.getRandomValues(filler.subarray(i, Math.min(i + 65536, filler.length)));
+      const pre = Buffer.from('--' + bnd + '\r\n' +
+        'Content-Disposition: form-data; name="probe"; filename="probe.bin"\r\n' +
+        'Content-Type: application/octet-stream\r\n\r\n', 'utf8');
+      const post = Buffer.from('\r\n--' + bnd + '--\r\n', 'utf8');
+      body = Buffer.concat([pre, Buffer.from(filler), post]);
+      headers = { 'Content-Type': 'multipart/form-data; boundary=' + bnd,
+                  'Content-Length': String(body.length) };
+    }
+    const t0 = Date.now();
+    try {
+      /* getMe هر چیزِ اضافه‌ای را نادیده می‌گیرد؛ ما فقط می‌خواهیم
+         بدانیم بدنه به آن‌طرف می‌رسد یا نه. */
+      const r = await fetch(`${api}/getMe`,
+        { method: 'POST', body, headers, signal: AbortSignal.timeout(60000) });
+      const j = await r.json().catch(() => null);
+      const secs = Math.round((Date.now() - t0) / 100) / 10;
+      if (j && j.ok) ok(`${probe.label}: رسید (${secs}s)`);
+      else { problems++; bad(`${probe.label}: ${JSON.stringify(j || {}).slice(0, 120)} (${secs}s)`); }
+    } catch (e) {
+      problems++;
+      const secs = Math.round((Date.now() - t0) / 100) / 10;
+      bad(`${probe.label}: ${e.message}` +
+          (e.cause && e.cause.code ? ` ← ${e.cause.code}` : '') + ` (${secs}s)`);
+    }
+  }
+
   try {
     const r = await fetch(`${api}/getWebhookInfo`, { signal: AbortSignal.timeout(15000) });
     const j = await r.json().catch(() => null);
