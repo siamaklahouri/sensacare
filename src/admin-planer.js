@@ -1367,9 +1367,41 @@ async function handleArticles(env, p, m, body) {
     if (!token) return bad('اول توکنِ این ربات را بگذارید.');
     if (!chat) return bad('شناسهٔ گفتگو را بنویسید.');
 
-    const STEPS = [64, 512, 2048, 6144];      /* کیلوبایت — سقفِ سخت */
+    /* پله‌های ریز از عمد. بارِ اول از ۶۴ کیلوبایت شروع کردم و همان
+       هم نرفت — که یعنی «مشکل حجم نیست»، ولی ثابت نمی‌کرد. پیامِ
+       متنی دویست بایت است و ۶۴ کیلوبایت سیصد برابرِ آن؛ بینِ این دو
+       جا برای یک آستانه هست.
+
+       حالا از یک کیلوبایت شروع می‌شود. اگر فایلِ یک کیلوبایتی هم
+       نرود در حالی که متن می‌رود، دیگر حجم در کار نیست: خودِ
+       sendDocument از این مسیر رد نمی‌شود. */
+    const STEPS = [1, 8, 64, 512, 2048, 6144];   /* کیلوبایت — سقفِ سخت */
     const base = BOT_API[which](token);
     const out = [];
+
+    /* شاهد: همان پیامِ متنی. بی این، نمی‌شود فهمید که اصلاً این ربات
+       و این مسیر زنده‌اند یا نه — و وقتی همه‌چیز ✗ باشد، همین یک
+       سطر تفاوتِ «ربات مرده» و «فایل رد نمی‌شود» را می‌گوید. */
+    {
+      const t0 = Date.now();
+      try {
+        const r = await fetch(base + '/sendMessage', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: chat, text: 'آزمایشِ حجم — سطرِ شاهد (متن).' }),
+          signal: AbortSignal.timeout(60000)
+        });
+        const d = await r.json().catch(() => ({}));
+        out.push({ kb: 0, text: true, ok: !!d.ok,
+                   secs: Math.round((Date.now() - t0) / 100) / 10,
+                   error: d.ok ? '' : (d.description || 'HTTP ' + r.status) });
+      } catch (e) {
+        out.push({ kb: 0, text: true, ok: false,
+                   secs: Math.round((Date.now() - t0) / 100) / 10,
+                   error: ((e && e.message) || 'نشد') +
+                          (e && e.cause && e.cause.code ? ' ← ' + e.cause.code : '') });
+      }
+    }
+
     for (const kb of STEPS) {
       /* دادهٔ تصادفی، تا زیپ واقعاً همین‌قدر دربیاید. دادهٔ تکراری
          فشرده می‌شود و آن‌وقت چیزی را که می‌خواستیم نمی‌سنجیم. */
@@ -1387,12 +1419,12 @@ async function handleArticles(env, p, m, body) {
           { method: 'POST', body: mp.body, headers: mp.headers,
             signal: AbortSignal.timeout(90000) });
         const d = await r.json().catch(() => ({}));
-        out.push({ kb: Math.round(zip.length / 1024), ok: !!d.ok,
+        out.push({ kb: kb, zipKb: Math.round(zip.length / 1024), ok: !!d.ok,
                    secs: Math.round((Date.now() - t0) / 100) / 10,
                    error: d.ok ? '' : (d.description || 'HTTP ' + r.status) });
       } catch (e) {
         const timedOut = e && (e.name === 'TimeoutError' || e.name === 'AbortError');
-        out.push({ kb: Math.round(zip.length / 1024), ok: false,
+        out.push({ kb: kb, zipKb: Math.round(zip.length / 1024), ok: false,
                    secs: Math.round((Date.now() - t0) / 100) / 10,
                    error: timedOut ? 'جوابی نیامد (۹۰ ثانیه)'
                                    : ((e && e.message) || 'نشد') +
@@ -1400,10 +1432,17 @@ async function handleArticles(env, p, m, body) {
       }
       if (!out[out.length - 1].ok) break;       /* روی اولین شکست بس */
     }
-    const last = out.filter(x => x.ok).pop();
+    const docs = out.filter(x => !x.text);
+    const last = docs.filter(x => x.ok).pop();
+    const ctrl = out.find(x => x.text);
     return json({ ok: true, steps: out,
                   upto: last ? last.kb : 0,
-                  stopped: out.length && !out[out.length - 1].ok ? out[out.length - 1] : null });
+                  textOk: !!(ctrl && ctrl.ok),
+                  /* متن می‌رود ولی حتی کوچک‌ترین فایل نه: دیگر حجم
+                     نیست، خودِ فرستادنِ فایل از این مسیر رد نمی‌شود. */
+                  docsDead: !!(ctrl && ctrl.ok) && docs.length > 0 && !docs[0].ok,
+                  stopped: docs.length && !docs[docs.length - 1].ok
+                             ? docs[docs.length - 1] : null });
   }
 
   /* ---- کدهای تخفیف ---- */
