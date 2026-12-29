@@ -2050,6 +2050,67 @@ async function sendDocToBots(bots, { zip, name, caption }, tries = SEND_TRY) {
   return { sent, failed, okBots };
 }
 
+/* ==================== وقتی آپلود اصلاً ممکن نیست ====================
+
+   اندازه گرفتیم: از این سرور، بدنهٔ تا ۸ کیلوبایت در ۰٫۲ ثانیه بیرون
+   می‌رود و ۶۴ کیلوبایت بعد از ۱۵ ثانیه با ECONNRESET می‌افتد. هشت
+   کیلوبایت تقریباً همان چیزی است که در اولین پنجرهٔ TCP یک‌جا بیرون
+   می‌رود بی‌آنکه منتظرِ جوابِ آن‌طرف بماند. از آن بالاتر باید منتظر
+   بماند، و جواب نمی‌آید.
+
+   یعنی مسیرِ آپلود به بیرون بسته است. نه توکن، نه رله، نه حجمِ زیپ:
+   هیچ‌کدام از این‌ها را نمی‌شود طوری تغییر داد که ۶٫۷ مگابایت —
+   یا حتی ۶۴ کیلوبایت — از این خط رد شود.
+
+   ولی تلگرام راهِ دیگری دارد: در sendDocument به‌جای خودِ فایل
+   می‌شود یک نشانی داد، و آن‌وقت سرورهای تلگرام خودشان فایل را
+   برمی‌دارند. سهمِ سرورِ ما می‌شود یک POSTِ دویست بایتی — خیلی
+   پایین‌تر از همان هشت کیلوبایت.
+
+   هزینه‌اش این است که فایل باید برای مدتی از بیرون قابلِ برداشتن
+   باشد. پس:
+
+     • نشانی با ۳۲ بایتِ تصادفی ساخته می‌شود (۲۵۶ بیت)
+     • ده دقیقه بیشتر زنده نیست
+     • با اولین برداشت پاک می‌شود
+     • هیچ فهرستی از پیوندها جایی نشان داده نمی‌شود
+
+   این یک معامله است و پنهانش نمی‌کنم: در آن پنجرهٔ کوتاه، هرکس
+   نشانیِ کامل را داشته باشد می‌تواند یک بار فایل را بردارد. حدسش
+   عملاً ممکن نیست، ولی «عملاً ممکن نیست» با «ممکن نیست» فرق دارد.
+   در مقابلش این است که پشتیبان اصلاً به تلگرام نرسد. */
+export const BK_ONCE = 'bkOnce:';
+const ONCE_LIFE = 10 * 60 * 1000;
+
+export async function putOnceLink(env, name, zip) {
+  const raw = new Uint8Array(32);
+  crypto.getRandomValues(raw);
+  const token = [...raw].map(b => b.toString(16).padStart(2, '0')).join('');
+  /* base64 چون تنظیمات متن نگه می‌دارد، نه بایت. */
+  let bin = '';
+  const u8 = new Uint8Array(zip);
+  for (let i = 0; i < u8.length; i += 8192)
+    bin += String.fromCharCode(...u8.subarray(i, Math.min(i + 8192, u8.length)));
+  await setSetting(env, BK_ONCE + token,
+    { name, exp: Date.now() + ONCE_LIFE, b64: btoa(bin) });
+  return token;
+}
+
+/* برداشتن: یک بار، و همان یک بار هم اگر منقضی نشده باشد. */
+export async function takeOnceLink(env, token) {
+  if (!/^[0-9a-f]{64}$/.test(String(token || ''))) return null;
+  const v = await getSetting(env, BK_ONCE + token, null);
+  if (!v) return null;
+  /* پیش از هر چیز پاکش می‌کنیم: اگر دو درخواست هم‌زمان بیایند، فقط
+     یکی‌شان فایل را می‌گیرد. */
+  await setSetting(env, BK_ONCE + token, null).catch(() => {});
+  if (!v.exp || v.exp < Date.now()) return null;
+  const bin = atob(v.b64 || '');
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return { name: v.name, zip: out };
+}
+
 /* ---------- وقتی فایلِ یک‌جا از خطِ بیرون رد نمی‌شود ----------
 
    گزارشِ واقعی: «بک آپ به تلگرام ارسال نمیشه». بله همان فایل را
@@ -2082,6 +2143,35 @@ const BIG_FAIL = /fetch failed|ECONNRESET|ETIMEDOUT|EPIPE|ECONNABORTED|socket|ج
    حالا هر کارتابل یک تلاش دارد و کلِ کار سقفِ زمانی. هرچه در این
    مهلت رسید، رسیده؛ بقیه در نوبتِ بعدیِ شبانه می‌روند. */
 const SPLIT_BUDGET = 150000;
+
+/* فرستادن با نشانی: سهمِ ما یک POSTِ کوچک است و فایل را خودِ
+   تلگرام برمی‌دارد. بله این را ندارد، پس فقط برای تلگرام. */
+async function sendByLink(env, bot, zip, name, caption) {
+  const base = env.PANEL_HOST ? 'https://' + String(env.PANEL_HOST).replace(/^https?:\/\//, '') : '';
+  if (!base) return { ok: false, error: 'نشانیِ سایت تنظیم نشده (PANEL_HOST)' };
+  /* سقفِ خودِ تلگرام برای فایلی که با نشانی می‌گیرد ۲۰ مگابایت است. */
+  if (zip.length > 20 * 1024 * 1024)
+    return { ok: false, error: 'برای پیوند هم بزرگ است (' +
+                               faDigits(Math.round(zip.length / 1024 / 1024)) + ' مگابایت)' };
+  let token;
+  try { token = await putOnceLink(env, name, zip); }
+  catch (e) { return { ok: false, error: 'پیوند ساخته نشد: ' + ((e && e.message) || 'نشد') }; }
+  const link = base + '/bk/' + token;
+  try {
+    const r = await fetch(`${BOT_API[bot.kind](bot.token)}/sendDocument`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: String(bot.chat), document: link,
+                             caption: caption.slice(0, 1024), parse_mode: 'HTML' }),
+      signal: AbortSignal.timeout(SEND_WAIT)
+    });
+    const d = await r.json().catch(() => ({}));
+    if (d && d.ok) return { ok: true };
+    return { ok: false, error: (d && d.description) || ('HTTP ' + r.status) };
+  } catch (e) {
+    return { ok: false, error: ((e && e.message) || 'نشد') +
+                               (e && e.cause && e.cause.code ? ' ← ' + e.cause.code : '') };
+  }
+}
 
 async function sendSplitToBot(env, req, bot, parts, note) {
   const good = [], bad = [], until = Date.now() + SPLIT_BUDGET;
@@ -2324,12 +2414,29 @@ export async function sendAllBackup(env, req, note = '') {
   /* رباتی که فایل را نگرفت و دلیلش «خط برید» بود، نه «گفتگو پیدا
      نشد»: همان را تکه‌تکه می‌فرستیم. برای «گفتگو پیدا نشد» تکه‌تکه
      هم جواب نمی‌دهد و فقط شش برابر وقت می‌گیرد. */
-  const split = [];
+  const split = [], byLinkErr = [];
   for (const bot of bots) {
     if (okBots.includes(bot)) continue;
     const lbl = bot.label || bot.kind;
     const line = bad.find(f => f.startsWith(lbl + ' —'));
     if (!line || !BIG_FAIL.test(line) || parts.length < 2) continue;
+
+    /* اول راهِ ارزان: نشانی بده، خودش بردارد. اگر این بگیرد، نه
+       تکه‌کردن لازم است نه آپلودی در کار است.
+
+       فقط تلگرام این را دارد؛ بله در sendDocument نشانی نمی‌پذیرد. */
+    if (bot.kind === 'telegram') {
+      const r1 = await sendByLink(env, bot, zip, name, caption);
+      if (r1.ok) {
+        bad = bad.filter(f => f !== line);
+        sent.push(lbl + ' (با پیوند)');
+        okBots.push(bot);
+        split.push({ to: lbl, byLink: true, sent: parts.length, of: parts.length });
+        continue;
+      }
+      /* نگرفت — دلیلش ثبت می‌شود و می‌رویم سراغِ تکه‌تکه. */
+      byLinkErr.push(lbl + ' — ' + r1.error);
+    }
 
     const r2 = await sendSplitToBot(env, req, bot, parts, note);
     split.push({ to: lbl, sent: r2.good.length, of: parts.length });
@@ -2369,10 +2476,11 @@ export async function sendAllBackup(env, req, note = '') {
      failed حدسش بزنند. */
   const partial = bad.length > 0;
   await markBackup(env, { at, ok: true, partial, note, size: zip.length, name,
-                          count: parts.length, to: sent, failed: bad, missing, split, noHtml });
+                          count: parts.length, to: sent, failed: bad, missing, split,
+                          byLinkErr, noHtml });
   if (partial) await tellBackupPartial(env, okBots, bad, note);
   return { ok: true, partial, size: zip.length, name, count: parts.length,
-           to: sent, failed: bad, missing, split, noHtml };
+           to: sent, failed: bad, missing, split, byLinkErr, noHtml };
 }
 
 /* چهار نوبت در شبانه‌روز، هر شش ساعت. نامِ نوبت از ساعتِ تهران

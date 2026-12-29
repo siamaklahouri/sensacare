@@ -148,6 +148,55 @@ console.log('— هر دو تنظیم‌اند —');
     (r.missing || []).join('، ') || 'خالی');
 }
 
+/* ---------- ۳.۵۵) آپلود اصلاً ممکن نیست، پس با پیوند ----------
+
+   اندازهٔ واقعی از سرورِ تولید: تا ۸ کیلوبایت در ۰٫۲ ثانیه می‌رود،
+   ۶۴ کیلوبایت بعد از ۱۵ ثانیه ECONNRESET. یعنی هیچ فایلی — نه
+   یک‌جا نه تکه‌تکه — از این خط بالا نمی‌رود.
+
+   این‌جا همان را می‌سازیم: هر sendDocumentِ چندبخشی می‌افتد، ولی
+   اگر به‌جای فایل یک نشانی بیاید (JSON، دویست بایت) می‌گیرد. */
+console.log('— آپلود ممکن نیست، پیوند می‌رود —');
+{
+  const { env, store } = makeEnv({ sltechSite: SITE, PANEL_HOST: 'sltech.ir' });
+  env.PANEL_HOST = 'sltech.ir';
+  const calls = [];
+  globalThis.fetch = async (url, opts) => {
+    const u = String(url);
+    const token = (u.match(/\/bot([^/]+)\//) || [])[1] || '';
+    const what = /sendDocument/.test(u) ? 'doc' : /sendMessage/.test(u) ? 'msg' : 'other';
+    const body = String(opts && opts.body || '');
+    const byLink = what === 'doc' && /"document":"https?:/.test(body);
+    calls.push({ token, what, byLink, body: byLink ? body : '' });
+    /* هر آپلودِ واقعی می‌افتد — مثلِ خطِ واقعی */
+    if (token === 'TG' && what === 'doc' && !byLink) throw new TypeError('fetch failed');
+    return new Response(JSON.stringify({ ok: true, result: {} }),
+                        { headers: { 'Content-Type': 'application/json' } });
+  };
+  const r = await sendAllBackup(env, req, 'آزمون');
+
+  t(r.ok === true, 'پشتیبان موفق است', String(r.ok));
+  t((r.to || []).some(x => /پیوند/.test(x)),
+    'و تلگرام با پیوند گرفت', (r.to || []).join('، '));
+  t((r.failed || []).length === 0, 'و «نرسید» نماند', (r.failed || []).join(' | ') || 'خالی');
+
+  const link = calls.find(c => c.byLink);
+  t(!!link, 'یک ارسالِ نشانی‌دار رفت');
+  t(!!link && /"document":"https:\/\/sltech\.ir\/bk\/[0-9a-f]{64}"/.test(link.body),
+    'و نشانی شکلِ درست دارد',
+    link ? (link.body.match(/"document":"[^"]*"/) || [''])[0].slice(0, 70) : 'هیچ');
+  t(!!link && link.body.length < 2000, 'و خودِ درخواست کوچک است — زیرِ سقفِ خط',
+    link ? link.body.length + ' بایت' : 'هیچ');
+
+  /* و تکه‌تکه لازم نشد: فقط یک آپلودِ افتاده و بعد پیوند */
+  const uploads = calls.filter(c => c.token === 'TG' && c.what === 'doc' && !c.byLink).length;
+  t(uploads === 1, 'و بعد از پیوند، آپلودِ دیگری امتحان نشد', uploads + ' آپلود');
+
+  /* فایل واقعاً برای برداشتن گذاشته شده */
+  const keys = [...store.keys()].filter(k => /^bkOnce:/.test(k));
+  t(keys.length === 1, 'و فایل برای برداشتن گذاشته شد', keys.length + ' پیوند');
+}
+
 /* ---------- ۳.۶) فایلِ یک‌جا از خط رد نشد ----------
 
    این همان گزارشِ واقعی است: «بک آپ به تلگرام ارسال نمیشه». پیامِ
@@ -169,10 +218,19 @@ console.log('— فایلِ یک‌جا نرفت، تکه‌تکه رفت —');
        نسخهٔ این ساختگی «سه تلاشِ اول» را می‌انداخت و وقتی تعدادِ
        تلاش‌ها کم شد، تکه‌ها را هم می‌انداخت — یعنی چیزی را می‌سنجید
        که نمی‌خواستیم. */
-    const big = what === 'doc' &&
-                /sltech-backup-/.test(String(opts && opts.body || ''));
-    calls.push({ token, what, big });
+    const body = String(opts && opts.body || '');
+    const byLink = what === 'doc' && /"document":"https?:/.test(body);
+    /* فایلِ یک‌جا از نامش شناخته می‌شود، نه از «هر چیزی که پیوند
+       نیست» — وگرنه تکه‌ها را هم می‌انداخت و چیزِ دیگری می‌سنجید. */
+    const big = what === 'doc' && !byLink && /sltech-backup-/.test(body);
+    calls.push({ token, what, big, byLink, split: what === 'doc' && !byLink && !big });
     if (token === 'TG' && big) throw new TypeError('fetch failed');
+    /* پیوند هم نمی‌گیرد — مثلاً تلگرام به نشانی نمی‌رسد. آن‌وقت
+       باید سراغِ تکه‌تکه برود، نه اینکه تسلیم شود. */
+    if (token === 'TG' && byLink)
+      return new Response(JSON.stringify({ ok: false,
+        description: 'failed to get HTTP URL content' }),
+        { headers: { 'Content-Type': 'application/json' } });
     return new Response(JSON.stringify({ ok: true, result: {} }),
                         { headers: { 'Content-Type': 'application/json' } });
   };
@@ -188,16 +246,20 @@ console.log('— فایلِ یک‌جا نرفت، تکه‌تکه رفت —');
     r.split && r.split[0] ? r.split[0].sent + ' از ' + r.split[0].of : 'هیچ');
   t((r.to || []).some(x => /تکه‌تکه/.test(x)),
     'و در فهرستِ رسیده‌ها با همین نشان می‌آید', (r.to || []).join('، '));
+  t((r.byLinkErr || []).length === 1,
+    'و دلیلِ نگرفتنِ پیوند هم ثبت شد', (r.byLinkErr || []).join(' | ') || 'هیچ');
   t((r.failed || []).length === 0, 'و دیگر «نرسید» نیست',
     (r.failed || []).join(' | ') || 'خالی');
 
   const tgBig = calls.filter(c => c.token === 'TG' && c.big).length;
-  const tgSmall = calls.filter(c => c.token === 'TG' && c.what === 'doc' && !c.big).length;
+  const tgSmall = calls.filter(c => c.token === 'TG' && c.split).length;
   /* وقتی تکه‌کردن در دسترس است، تکرارِ فایلِ بزرگ فقط وقت می‌برد —
      و همان وقت بود که مرورگر را قطع کرد. */
-  t(tgBig === 1, 'فایلِ بزرگ فقط یک بار امتحان می‌شود، نه ' + SEND_TRY + ' بار',
-    tgBig + ' تلاش');
+  t(tgBig === 1, 'فایلِ یک‌جا فقط یک بار امتحان می‌شود، نه ' +
+    SEND_TRY + ' بار', tgBig + ' تلاش');
   t(tgSmall === n, 'و بعد یکی برای هر کارتابل', tgSmall + ' ارسال');
+  t(calls.filter(c => c.token === 'TG' && c.byLink).length === 1,
+    'و پیوند هم یک بار امتحان شد، پیش از تکه‌کردن');
   t(calls.filter(c => c.token === 'BL' && c.what === 'doc').length === 1,
     'و بله که همان اول گرفته بود، دوباره چیزی نگرفت');
 

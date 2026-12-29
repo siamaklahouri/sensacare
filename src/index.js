@@ -110,7 +110,7 @@ function disabledPanelPage(panel) {
 import { siteManifest, CSS_BLOBS, JS_BLOBS, liftAssets, scriptCsp,
   handleKartabl, nightlyKartablBackup, allPanels, panelBySlug, panelByApi,
          renderPanelPage, withParts, assetReq, useBundledTemplates,
-         appManifest, isDemo, readSession, makeSession, cookieHeader } from './kartabl.js';
+         appManifest, isDemo, readSession, makeSession, cookieHeader, takeOnceLink } from './kartabl.js';
 import { kartablDigest } from './kartabl-digest.js';
 import { pairLinks, pairReady, pairedChats, unpair, takePairCode, prunePairCodes,
          digestOff, digestOn, ON_DATA } from './digest-link.js';
@@ -2507,6 +2507,35 @@ const worker = {
             return withSecurity(new Response(html, { headers: h }), await pageCsp(html));
           }
         }
+      }
+    }
+
+    /* ---------- برداشتنِ پشتیبان با پیوندِ یک‌بارمصرف ----------
+
+       این مسیر برای تلگرام است، نه برای آدم. از این سرور، آپلود به
+       بیرون سقفِ هشت کیلوبایتی دارد — اندازه گرفته شد: ۸ک در ۰٫۲
+       ثانیه می‌رود و ۶۴ک بعد از ۱۵ ثانیه با ECONNRESET می‌افتد. پس
+       فایل را خودمان نمی‌فرستیم: نشانی را می‌دهیم و تلگرام خودش
+       برمی‌دارد، و سهمِ ما یک POSTِ دویست بایتی می‌شود.
+
+       این‌جا بالاتر از سدِ «هر مسیرِ غیرِ api روی دامنهٔ پنل یعنی
+       وجود ندارد» می‌نشیند. بارِ اول پایین‌تر گذاشته بودمش و همان
+       سد زودتر ۴۰۴ می‌داد.
+
+       نشانی ۲۵۶ بیت تصادفی دارد، ده دقیقه زنده است و با اولین
+       برداشت پاک می‌شود. اگر توکن نباشد یا منقضی شده باشد، همان
+       ۴۰۴ — نه پیامی که بگوید کدام‌یک، چون همان هم خبر می‌دهد. */
+    {
+      const mt = p.match(/^\/bk\/([0-9a-f]{64})$/);
+      if (mt && m === 'GET') {
+        const got = await takeOnceLink(env, mt[1]);
+        if (!got) return new Response('not found', { status: 404,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+        return new Response(got.zip, { headers: {
+          'Content-Type': 'application/zip',
+          'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(got.name)}`,
+          'Cache-Control': 'no-store, no-cache, must-revalidate',
+          'X-Robots-Tag': 'noindex, nofollow' } });
       }
     }
 

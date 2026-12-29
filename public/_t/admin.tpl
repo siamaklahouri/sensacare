@@ -2095,8 +2095,10 @@ document.addEventListener("click", async e=>{
            ((r.data.missing || []).length
              ? " — " + r.data.missing.join(" و ") + " تنظیم نشده، پس اصلاً تلاشی نشد" : "") +
            ((r.data.split || []).length
-             ? " — " + r.data.split.map(x => x.to + " فایلِ یک‌جا را نگرفت، " +
-                 fa(x.sent) + " از " + fa(x.of) + " کارتابل تکه‌تکه رفت").join("، ") : ""),
+             ? " — " + r.data.split.map(x => x.byLink
+                 ? x.to + " با پیوند گرفت (آپلودِ مستقیم از این سرور نمی‌رود)"
+                 : x.to + " فایلِ یک‌جا را نگرفت، " +
+                   fa(x.sent) + " از " + fa(x.of) + " کارتابل تکه‌تکه رفت").join("، ") : ""),
            (r.data.failed || []).length || (r.data.missing || []).length ? "warn" : "good");
   });
   const bkDl = document.getElementById("bkAllDl");
@@ -2183,9 +2185,18 @@ function bellItems(){
       /* تکه‌تکه رفتن یعنی رسید، ولی خطِ بیرونی فایلِ یک‌جا را نمی‌برد.
          خطا نیست، ولی دانستنش به کار می‌آید: اگر هر شب تکرار شود،
          یعنی زیپ از ظرفیتِ خط بزرگ‌تر شده. */
-      if((b.split || []).length)
+      /* پیوند حالتِ سالمِ کار است روی خطی که آپلود را نمی‌برد، پس
+         «خبر» است نه «هشدار» — ولی گفته می‌شود، چون یعنی فایل برای
+         ده دقیقه از بیرون قابلِ برداشتن بوده. */
+      if((b.split || []).some(x => x.byLink))
+        add("news", "zip", "پشتیبان با پیوند رفت",
+          (b.split || []).filter(x => x.byLink).map(x => x.to).join(" و ") +
+          " — آپلودِ مستقیم از این سرور نمی‌رود، پس نشانیِ یک‌بارمصرف داده شد " +
+          "و خودِ پیام‌رسان فایل را برداشت.",
+          "bk-link|" + b.at, ()=> goBellTab("list", "bkAll"));
+      if((b.split || []).some(x => !x.byLink))
         add("news", "zip", "پشتیبان تکه‌تکه رفت",
-          (b.split || []).map(x => x.to + ": " + fa(x.sent) + " از " +
+          (b.split || []).filter(x => !x.byLink).map(x => x.to + ": " + fa(x.sent) + " از " +
             fa(x.of) + " کارتابل").join(" · ") +
           " — فایلِ یک‌جا از خط رد نشد، پس هر کارتابل جدا فرستاده شد.",
           "bk-split|" + b.at, ()=> goBellTab("list", "bkAll"));
