@@ -2214,6 +2214,19 @@ async function tellBackupPartial(env, okBots, bad, note) {
 export async function sendAllBackup(env, req, note = '') {
   const at = Date.now();
   const bots = await siteBots(env);
+  /* کدام پیام‌رسان اصلاً تنظیم نشده.
+
+     تا امروز پنل فقط می‌گفت کدام ربات «نگرفت» — یعنی ربات‌هایی که
+     در فهرست بودند و ارسال به آن‌ها شکست خورد. رباتی که اصلاً در
+     فهرست نبود، سکوت بود: اگر توکن یا شناسهٔ تلگرام پاک می‌شد،
+     پشتیبان هر شب فقط به بله می‌رفت، «موفق» ثبت می‌شد، و کسی که
+     در تلگرام منتظرِ فایل بود هیچ‌وقت نمی‌فهمید چرا نمی‌آید.
+
+     حالا نبودن هم ثبت می‌شود. */
+  const LABEL = { telegram: 'تلگرام', bale: 'بله' };
+  const missing = Object.keys(LABEL)
+    .filter(k => !bots.some(b => b.kind === k))
+    .map(k => LABEL[k]);
   if (!bots.length) {
     const error = 'هیچ رباتی تنظیم نشده. از پنل مدیر، سربرگ «تنظیمات سایت»، توکن و شناسهٔ گفتگو را بگذارید.';
     await markBackup(env, { at, ok: false, error, note });
@@ -2260,7 +2273,8 @@ export async function sendAllBackup(env, req, note = '') {
   const noHtml = parts.filter(x => !x.html).map(x => x.panel.title);
   if (!sent.length) {
     const error = bad.join(' — ') || 'هیچ رباتی نگرفت.';
-    await markBackup(env, { at, ok: false, error, note, size: zip.length, count: parts.length });
+    await markBackup(env, { at, ok: false, error, note, size: zip.length,
+                            count: parts.length, missing });
     await tellBackupFailed(env, error, note);
     return { ok: false, error, noHtml };
   }
@@ -2269,10 +2283,10 @@ export async function sendAllBackup(env, req, note = '') {
      failed حدسش بزنند. */
   const partial = bad.length > 0;
   await markBackup(env, { at, ok: true, partial, note, size: zip.length, name,
-                          count: parts.length, to: sent, failed: bad, noHtml });
+                          count: parts.length, to: sent, failed: bad, missing, noHtml });
   if (partial) await tellBackupPartial(env, okBots, bad, note);
   return { ok: true, partial, size: zip.length, name, count: parts.length,
-           to: sent, failed: bad, noHtml };
+           to: sent, failed: bad, missing, noHtml };
 }
 
 /* چهار نوبت در شبانه‌روز، هر شش ساعت. نامِ نوبت از ساعتِ تهران

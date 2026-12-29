@@ -185,10 +185,18 @@ async function withFetch(fn, reply = { ok: true }) {
   });
   const { out, seen } = await withFetch(() => kartablDigest(env, NOW));
   t(out.ok, 'کارِ روزانه بی‌خطا تمام می‌شود');
-  t(seen.length === 1, 'یک پیام رفت', seen.length);
-  t(seen.length === 1 && String(seen[0].body.chat_id) === '111',
-    'بی‌شناسهٔ جداگانه، به گفتگوی رباتِ سایت می‌رود');
-  t(seen.length === 1 && seen[0].body.text.includes('کارِ عقب'), 'متنِ پیام همان خلاصه است');
+  /* این سنجه وارونه شد، و عمدی است.
+
+     تا امروز این‌جا نوشته بود «بی‌شناسهٔ جداگانه، به گفتگوی رباتِ
+     سایت می‌رود» — یعنی خلاصهٔ کارتابلی که گفتگو وصل نکرده بود،
+     به گفتگوی ادمین می‌رفت. صاحبِ کارتابل دیدش و گفت نباید برود:
+     کارِ روزِ یک کاربر، نه ادمین خواسته بودش نه کاربر خبر داشت.
+
+     حالا بی‌مقصد یعنی بی‌ارسال. */
+  t(seen.length === 0, 'کارتابلی که گفتگو وصل نکرده، چیزی نمی‌فرستد', seen.length);
+  const row0 = (((settings.get(DIGEST_LOG) || {}).rows) || []).find(r => r.slug === 'nasrin');
+  t(!!row0 && row0.skipped === 'گفتگویی وصل نشده',
+    'و دلیلش ثبت می‌شود، نه به‌عنوان خطا', JSON.stringify(row0));
   /* سه کارتابلِ داخلِ کد همیشه در فهرست هستند، پس ردیف با نام پیدا
      می‌شود نه با شماره. اولین نسخهٔ این سنجه rows[0] را می‌خواند و
      siamakِ خالی را می‌دید. */
@@ -196,6 +204,21 @@ async function withFetch(fn, reply = { ok: true }) {
   const row = ((log || {}).rows || []).find(r => r.slug === 'nasrin');
   t(!!row && row.n === 1 && row.ok, 'اجرا در تنظیمات ثبت می‌شود', JSON.stringify(row));
   t(((log || {}).rows || []).length > 1, 'هر کارتابل ردیفِ خودش را در گزارش دارد');
+}
+
+{
+  /* همان کارتابل، این‌بار با شناسه‌ای که ادمین گذاشته: باید برود —
+     و به همان، نه به گفتگوی ربات. */
+  const { env } = makeEnv({
+    settings: { sltechSite: { tgToken: 'T', tgChat: '111' } },
+    planners: [plannerRow('nasrin', 'gen', { digest: { chat: '777' } })],
+    kartabl: { 'nasrin:state': { tasks: [task('کارِ عقب', back(2), 'انجام نشده')] } }
+  });
+  const { seen } = await withFetch(() => kartablDigest(env, NOW));
+  t(seen.length === 1 && String(seen[0].body.chat_id) === '777',
+    'با شناسهٔ ادمین می‌رود، و فقط به همان', JSON.stringify(seen.map(x => x.body.chat_id)));
+  t(seen.every(x => String(x.body.chat_id) !== '111'),
+    'و هیچ‌وقت به گفتگوی ادمینِ سایت نمی‌رود');
 }
 
 {
@@ -230,7 +253,8 @@ async function withFetch(fn, reply = { ok: true }) {
   /* ربات نگرفت: نوبت باید پس داده شود، یعنی ok=false */
   const { env } = makeEnv({
     settings: { sltechSite: { tgToken: 'T', tgChat: '111' } },
-    planners: [plannerRow('a', 'gen')],
+    /* مقصد لازم است، وگرنه اصلاً ارسالی در کار نیست که شکست بخورد. */
+    planners: [plannerRow('a', 'gen', { digest: { chat: '555' } })],
     kartabl: { 'a:state': { tasks: [task('عقب', back(2), 'انجام نشده')] } }
   });
   const { out } = await withFetch(() => kartablDigest(env, NOW),

@@ -374,13 +374,24 @@ async function sendTo(env, slug, chatOverride, text) {
   if (!bots.length) return { ok: false, sent: 0, error: 'هیچ رباتی تنظیم نشده' };
 
   const linked = await pairedChats(env, slug).catch(() => []);
+  /* مقصد فقط دو چیز است: گفتگویی که خودِ کاربر وصل کرده، یا گفتگویی
+     که ادمین برای همین کارتابل گذاشته.
+
+     تا امروز یک راهِ سوم بود: اگر هیچ‌کدام نبود، خلاصه به گفتگوی
+     خودِ ربات‌های سایت می‌رفت — که همان گفتگوی ادمین است. یعنی
+     کارِ روزِ هر کاربری که گفتگو وصل نکرده بود، هر صبح در تلگرامِ
+     ادمین می‌نشست. نه ادمین خواسته بودش، نه کاربر خبر داشت.
+
+     حالا اگر مقصدی نباشد، چیزی فرستاده نمی‌شود و دلیلش ثبت می‌شود
+     تا در پنل دیده شود. */
   const targets = linked.length
     ? linked.map(c => ({ kind: c.kind || 'telegram', chat: String(c.chat) }))
     : chatOverride
       ? [{ kind: 'telegram', chat: chatOverride }]
-      /* بی‌مقصدِ مشخص، هر رباتِ سایت گفتگوی خودش را دارد، پس تکراری
-         نیست و به همه‌شان می‌رود. */
-      : bots.map(b => ({ kind: b.kind, chat: b.chat }));
+      : [];
+  if (!targets.length)
+    return { ok: false, sent: 0, noTarget: true,
+             error: 'گفتگویی وصل نشده — کاربر از تنظیماتِ کارتابل وصل کند، یا ادمین در «خلاصهٔ صبحگاهی» شناسه بگذارد' };
 
   /* دکمهٔ «قطع» فقط زیرِ پیامی می‌آید که به گفتگوی وصل‌شدهٔ خودِ
      کاربر می‌رود. زیرِ گفتگویی که ادمین دستی گذاشته یا زیرِ گفتگوی
@@ -415,7 +426,12 @@ export async function digestFor(env, panel, now = Date.now()) {
   const built = buildDigest(panel, d.state, d.db, today, now);
   if (!built.n) { out.ok = true; out.quiet = true; return out; }
   const r = await sendTo(env, panel.slug, txt(cfg.chat), built.text);
-  out.n = built.n; out.ok = r.ok; out.sent = r.sent; out.error = r.error;
+  out.n = built.n; out.sent = r.sent;
+  /* «مقصدی ندارد» شکست نیست — چیزی خراب نشده، فقط کسی وصل نکرده.
+     اگر خطا حسابش کنیم، هر روز در پنل قرمز می‌شود و قرمزی که هر روز
+     هست، دیگر خوانده نمی‌شود. */
+  if (r.noTarget) { out.ok = true; out.skipped = 'گفتگویی وصل نشده'; out.error = ''; }
+  else { out.ok = r.ok; out.error = r.error; }
   return out;
 }
 
