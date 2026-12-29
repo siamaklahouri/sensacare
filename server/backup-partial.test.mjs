@@ -161,15 +161,18 @@ console.log('— فایلِ یک‌جا نرفت، تکه‌تکه رفت —');
 {
   const { env, store } = makeEnv({ sltechSite: SITE });
   const calls = [];
-  let tgDocs = 0;
-  globalThis.fetch = async (url) => {
+  globalThis.fetch = async (url, opts) => {
     const u = String(url);
     const token = (u.match(/\/bot([^/]+)\//) || [])[1] || '';
     const what = /sendDocument/.test(u) ? 'doc' : /sendMessage/.test(u) ? 'msg' : 'other';
-    calls.push({ token, what });
-    /* هر سه تلاشِ فایلِ یک‌جا می‌افتد — همان‌طور که واقعاً افتاد */
-    if (token === 'TG' && what === 'doc' && ++tgDocs <= SEND_TRY)
-      throw new TypeError('fetch failed');
+    /* فایلِ یک‌جا از نامش شناخته می‌شود، نه از شمارهٔ تلاش. اولین
+       نسخهٔ این ساختگی «سه تلاشِ اول» را می‌انداخت و وقتی تعدادِ
+       تلاش‌ها کم شد، تکه‌ها را هم می‌انداخت — یعنی چیزی را می‌سنجید
+       که نمی‌خواستیم. */
+    const big = what === 'doc' &&
+                /sltech-backup-/.test(String(opts && opts.body || ''));
+    calls.push({ token, what, big });
+    if (token === 'TG' && big) throw new TypeError('fetch failed');
     return new Response(JSON.stringify({ ok: true, result: {} }),
                         { headers: { 'Content-Type': 'application/json' } });
   };
@@ -188,9 +191,13 @@ console.log('— فایلِ یک‌جا نرفت، تکه‌تکه رفت —');
   t((r.failed || []).length === 0, 'و دیگر «نرسید» نیست',
     (r.failed || []).join(' | ') || 'خالی');
 
-  const tg = calls.filter(c => c.token === 'TG' && c.what === 'doc').length;
-  t(tg === SEND_TRY + n, 'سه تلاشِ یک‌جا و بعد یکی برای هر کارتابل',
-    tg + ' ارسال');
+  const tgBig = calls.filter(c => c.token === 'TG' && c.big).length;
+  const tgSmall = calls.filter(c => c.token === 'TG' && c.what === 'doc' && !c.big).length;
+  /* وقتی تکه‌کردن در دسترس است، تکرارِ فایلِ بزرگ فقط وقت می‌برد —
+     و همان وقت بود که مرورگر را قطع کرد. */
+  t(tgBig === 1, 'فایلِ بزرگ فقط یک بار امتحان می‌شود، نه ' + SEND_TRY + ' بار',
+    tgBig + ' تلاش');
+  t(tgSmall === n, 'و بعد یکی برای هر کارتابل', tgSmall + ' ارسال');
   t(calls.filter(c => c.token === 'BL' && c.what === 'doc').length === 1,
     'و بله که همان اول گرفته بود، دوباره چیزی نگرفت');
 

@@ -2017,7 +2017,9 @@ export async function tgMessage(token, chat, text) {
    دوم درست نمی‌شود و فقط وقت تلف می‌کند. */
 export const SEND_TRY = 3, SEND_WAIT = 90000;
 
-async function sendDocToBots(bots, { zip, name, caption }) {
+/* tries: چند بار تلاش. پیش‌فرض سه، ولی وقتی راهِ بهتری هست (تکه‌کردن)
+   تکرارِ همان فایلِ بزرگ فقط وقت می‌برد و همان‌جا می‌افتد. */
+async function sendDocToBots(bots, { zip, name, caption }, tries = SEND_TRY) {
   const sent = [], failed = [], okBots = [];
   for (const bot of bots) {
     const m = multipart({
@@ -2027,7 +2029,7 @@ async function sendDocToBots(bots, { zip, name, caption }) {
     }, { field: 'document', name, type: 'application/zip', data: zip });
 
     let lastErr = '';
-    for (let n = 1; n <= SEND_TRY; n++) {
+    for (let n = 1; n <= tries; n++) {
       try {
         const r = await fetch(`${BOT_API[bot.kind](bot.token)}/sendDocument`,
           { method: 'POST', body: m.body, headers: m.headers,
@@ -2040,7 +2042,7 @@ async function sendDocToBots(bots, { zip, name, caption }) {
         const timedOut = e && (e.name === 'TimeoutError' || e.name === 'AbortError');
         lastErr = (timedOut ? 'جوابی نیامد (' + (SEND_WAIT / 1000) + ' ثانیه)' : why(e)) +
                   (n > 1 ? ' — تلاشِ ' + n : '');
-        if (n < SEND_TRY) await new Promise(r2 => setTimeout(r2, 2000 * n));
+        if (n < tries) await new Promise(r2 => setTimeout(r2, 2000 * n));
       }
     }
     if (lastErr) failed.push((bot.label || bot.kind) + ' — ' + lastErr);
@@ -2071,9 +2073,20 @@ async function sendDocToBots(bots, { zip, name, caption }) {
    هیچ‌رسیدن خیلی بهتر است. */
 const BIG_FAIL = /fetch failed|ECONNRESET|ETIMEDOUT|EPIPE|ECONNABORTED|socket|جوابی نیامد|Entity Too Large|\b413\b/i;
 
+/* بودجهٔ زمانی. این تابع از دلِ یک درخواستِ HTTP صدا زده می‌شود و
+   آن‌طرفش یک مرورگر منتظر است. بارِ اول بی‌بودجه نوشتمش و همین شد:
+   شش آپلود که هرکدام سه بار تلاش می‌کرد، مرورگر وسطش قطع کرد و
+   سرور خطای «Cannot pipe to a closed or destroyed stream» داد —
+   یعنی کار شاید هم پیش می‌رفت، ولی کسی جوابش را نمی‌دید.
+
+   حالا هر کارتابل یک تلاش دارد و کلِ کار سقفِ زمانی. هرچه در این
+   مهلت رسید، رسیده؛ بقیه در نوبتِ بعدیِ شبانه می‌روند. */
+const SPLIT_BUDGET = 150000;
+
 async function sendSplitToBot(env, req, bot, parts, note) {
-  const good = [], bad = [];
+  const good = [], bad = [], until = Date.now() + SPLIT_BUDGET;
   for (const x of parts) {
+    if (Date.now() > until) { bad.push(x.panel.title); continue; }
     try {
       const { zip, name } = await buildKartablBackup(env, req, x.panel);
       const caption =
@@ -2081,7 +2094,7 @@ async function sendSplitToBot(env, req, bot, parts, note) {
         `${faDigits(Math.round(zip.length / 1024))} کیلوبایت\n\n` +
         `فایلِ یک‌جا از خط رد نشد، پس هر کارتابل جدا می‌آید. ` +
         `صفحهٔ HTMLِ داخلش را باز کن — پُر و آفلاین بالا می‌آید.`;
-      const r = await sendDocToBots([bot], { zip, name, caption });
+      const r = await sendDocToBots([bot], { zip, name, caption }, 1);
       (r.sent.length ? good : bad).push(x.panel.title);
     } catch (e) {
       bad.push(x.panel.title);
@@ -2299,7 +2312,12 @@ export async function sendAllBackup(env, req, note = '') {
 
   /* همان تابعی که پشتیبانِ تکی استفاده می‌کند — با مهلت و تلاشِ
      دوباره. این‌جا مهم‌تر است، چون همین مسیر است که هر شب می‌رود. */
-  const r0 = await sendDocToBots(bots, { zip, name, caption });
+  /* اگر بیش از یک کارتابل هست، تکه‌کردن در دسترس است — پس فایلِ
+     بزرگ یک بار امتحان می‌شود، نه سه بار. سه تلاشِ یک فایلِ هفت
+     مگابایتی روی خطی که همان را نمی‌برد، سه برابرِ همان شکست است. */
+  const canSplit = parts.length > 1;
+  const r0 = await sendDocToBots(bots, { zip, name, caption },
+                                 canSplit ? 1 : SEND_TRY);
   const sent = r0.sent, okBots = r0.okBots;
   let bad = r0.failed;
 

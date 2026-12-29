@@ -20,6 +20,8 @@ import {
   waitMsg,
   loadKartabl
 } from './kartabl.js';
+import { makeZip } from './kartabl-zip.js';
+import { multipart } from './multipart.js';
 import { JOBS } from './kartabl-jobs.js';
 import { digestFor, DIGEST_LOG } from './kartabl-digest.js';
 import { SL_SLUG } from './slnews.js';
@@ -1341,6 +1343,67 @@ async function handleArticles(env, p, m, body) {
       if (!d.ok) return bad('ربات نپذیرفت: ' + (d.description || 'پاسخِ نامفهوم'), 502);
       return json({ ok: true });
     } catch (e) { return bad('به ربات نرسیدیم: ' + e.message, 502); }
+  }
+
+  /* ---------- آزمایشِ فایل: خط تا چه حجمی را می‌برد؟ ----------
+
+     «پیام آزمایشی» شصت بایت متن می‌فرستد و اگر رسید می‌گوید «ربات
+     درست تنظیم است». این دربارهٔ آپلودِ چندمگابایتی هیچ نمی‌گوید —
+     و دقیقاً همان‌جا بود که پشتیبان می‌شکست: متن می‌رسید، فایل نه.
+
+     بله داخلِ ایران است و تلگرام از پشتِ خطِ بیرونی می‌رود. آپلودِ
+     بلند روی آن خط وسطِ کار بریده می‌شود، ولی نمی‌دانیم از چند
+     مگابایت به بعد. این دکمه همان را می‌سنجد: چند فایل با حجمِ
+     پلکانی، و روی اولین شکست می‌ایستد.
+
+     سقفِ سخت دارد و فقط با کلیکِ ادمین راه می‌افتد — نه زمان‌بندی،
+     نه تکرارِ خودکار. چهار آپلود، بیشترینش شش مگابایت. */
+  if (p === '/site/file-test' && m === 'POST') {
+    const st = await getSetting(env, SITE_KEY, {});
+    const which = body.bot === 'bale' ? 'bale' : 'telegram';
+    const token = which === 'bale' ? st.baleToken : st.tgToken;
+    const chat = String(body.chat || '').trim() ||
+                 (which === 'bale' ? st.baleChat : st.tgChat) || '';
+    if (!token) return bad('اول توکنِ این ربات را بگذارید.');
+    if (!chat) return bad('شناسهٔ گفتگو را بنویسید.');
+
+    const STEPS = [64, 512, 2048, 6144];      /* کیلوبایت — سقفِ سخت */
+    const base = BOT_API[which](token);
+    const out = [];
+    for (const kb of STEPS) {
+      /* دادهٔ تصادفی، تا زیپ واقعاً همین‌قدر دربیاید. دادهٔ تکراری
+         فشرده می‌شود و آن‌وقت چیزی را که می‌خواستیم نمی‌سنجیم. */
+      const raw = new Uint8Array(kb * 1024);
+      for (let i = 0; i < raw.length; i += 65536)
+        crypto.getRandomValues(raw.subarray(i, Math.min(i + 65536, raw.length)));
+      const zip = await makeZip([{ name: 'filler.bin', data: raw, store: true }]);
+      const mp = multipart({ chat_id: chat,
+        caption: 'آزمایشِ حجم — ' + kb + ' کیلوبایت. این فایل را می‌شود پاک کرد.' },
+        { field: 'document', name: 'sltech-size-test-' + kb + 'k.zip',
+          type: 'application/zip', data: zip });
+      const t0 = Date.now();
+      try {
+        const r = await fetch(base + '/sendDocument',
+          { method: 'POST', body: mp.body, headers: mp.headers,
+            signal: AbortSignal.timeout(90000) });
+        const d = await r.json().catch(() => ({}));
+        out.push({ kb: Math.round(zip.length / 1024), ok: !!d.ok,
+                   secs: Math.round((Date.now() - t0) / 100) / 10,
+                   error: d.ok ? '' : (d.description || 'HTTP ' + r.status) });
+      } catch (e) {
+        const timedOut = e && (e.name === 'TimeoutError' || e.name === 'AbortError');
+        out.push({ kb: Math.round(zip.length / 1024), ok: false,
+                   secs: Math.round((Date.now() - t0) / 100) / 10,
+                   error: timedOut ? 'جوابی نیامد (۹۰ ثانیه)'
+                                   : ((e && e.message) || 'نشد') +
+                                     (e && e.cause && e.cause.code ? ' ← ' + e.cause.code : '') });
+      }
+      if (!out[out.length - 1].ok) break;       /* روی اولین شکست بس */
+    }
+    const last = out.filter(x => x.ok).pop();
+    return json({ ok: true, steps: out,
+                  upto: last ? last.kb : 0,
+                  stopped: out.length && !out[out.length - 1].ok ? out[out.length - 1] : null });
   }
 
   /* ---- کدهای تخفیف ---- */

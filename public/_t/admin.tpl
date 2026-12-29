@@ -1433,6 +1433,7 @@ svg.st-ic{ width:15px; height:15px; flex:0 0 auto; vertical-align:-2px; }
         <div class="fld"><label>شناسهٔ گفتگوی تلگرام</label>
           <input type="text" id="stTgChat" dir="ltr" autocomplete="off" placeholder="مثلاً ۱۲۳۴۵۶۷۸" data-ascii></div>
         <div><button class="btn" id="stTgTest">پیام آزمایشی</button></div>
+        <div><button class="btn" id="stTgFile" title="فایل‌هایی با حجمِ پلکانی می‌فرستد تا معلوم شود خط تا کجا را می‌برد">آزمایشِ حجم</button></div>
       </div>
       <div class="row" style="margin-top:8px;">
         <div class="fld"><label>توکن بله <span id="stBaleHas" class="hint2"></span></label>
@@ -1440,6 +1441,7 @@ svg.st-ic{ width:15px; height:15px; flex:0 0 auto; vertical-align:-2px; }
         <div class="fld"><label>شناسهٔ گفتگوی بله</label>
           <input type="text" id="stBaleChat" dir="ltr" autocomplete="off" placeholder="مثلاً ۱۲۳۴۵۶۷۸" data-ascii></div>
         <div><button class="btn" id="stBaleTest">پیام آزمایشی</button></div>
+        <div><button class="btn" id="stBaleFile" title="فایل‌هایی با حجمِ پلکانی می‌فرستد تا معلوم شود خط تا کجا را می‌برد">آزمایشِ حجم</button></div>
       </div>
       <div class="row" style="margin-top:8px;">
         <div class="fld"><label>رباتِ قدیمیِ کارتابل <span id="stOldHas" class="hint2"></span></label>
@@ -1450,6 +1452,10 @@ svg.st-ic{ width:15px; height:15px; flex:0 0 auto; vertical-align:-2px; }
       </div>
       <div class="hint">شناسهٔ گفتگو را از خودِ ربات می‌گیرید: یک پیام به ربات بدهید و
         بعد «پیام آزمایشی» را بزنید تا مطمئن شوید به همان‌جا می‌رسد.
+        <br><b>«آزمایشِ حجم»</b> کارِ دیگری می‌کند: پیامِ آزمایشی شصت بایت متن است و
+        دربارهٔ فرستادنِ فایلِ چندمگابایتی چیزی نمی‌گوید. این یکی چهار فایل با حجمِ
+        ۶۴ کیلوبایت تا ۶ مگابایت می‌فرستد و روی اولین شکست می‌ایستد — پس می‌گوید
+        خط تا چه حجمی را می‌برد. فایل‌ها بی‌مصرف‌اند و می‌شود پاکشان کرد.
         <br>رباتِ قدیمیِ کارتابل از صفحهٔ تنظیماتِ خودِ کارتابل‌ها گذاشته شده و پشتیبان
         <b>به آن هم</b> می‌رود؛ پس اگر توکنش مرده باشد، عوض‌کردنِ توکنِ بالا جلوی
         خطا را نمی‌گیرد. برای برداشتنش یک خط تیره بنویسید.</div>
@@ -4951,6 +4957,34 @@ async function setupSite(){
 
   document.getElementById("stTgTest").onclick = e => test("telegram", e.currentTarget);
   document.getElementById("stBaleTest").onclick = e => test("bale", e.currentTarget);
+
+  /* آزمایشِ حجم: چند دقیقه طول می‌کشد (چهار آپلودِ پشتِ هم، آخری شش
+     مگابایت روی خطی که شاید همان را هم نبرد)، پس دکمه قفل می‌شود و
+     نوشته‌اش می‌گوید سرِ کدام پله است. */
+  const fileTest = async (bot, btn)=>{
+    const name = bot === "bale" ? "بله" : "تلگرام";
+    if(!confirm("چهار فایلِ آزمایشی (۶۴ کیلوبایت تا ۶ مگابایت) به " + name +
+                " فرستاده می‌شود تا معلوم شود خط تا چه حجمی را می‌برد.\n\n" +
+                "چند دقیقه طول می‌کشد و فایل‌ها بی‌مصرف‌اند.")) return;
+    btn.disabled = true; const t0 = btn.textContent; btn.textContent = "در حال آزمایش…";
+    const chat = document.getElementById(bot === "bale" ? "stBaleChat" : "stTgChat").value.trim();
+    const r = await api("/site/file-test", { method:"POST", body: JSON.stringify({ bot, chat }) });
+    btn.disabled = false; btn.textContent = t0;
+    if(!r.ok){ say(r.data.error || "نشد.", true); return; }
+    const steps = r.data.steps || [];
+    const line = steps.map(x =>
+      fa(x.kb) + "ک " + (x.ok ? "✓" : "✗") + " (" + fa(x.secs) + "s" +
+      (x.ok ? "" : " — " + x.error) + ")").join(" · ");
+    const stop = r.data.stopped;
+    say(name + ": " + line + "\n" +
+        (stop
+          ? (r.data.upto
+              ? "یعنی خط تا " + fa(r.data.upto) + " کیلوبایت را می‌برد و از آن بالاتر نه."
+              : "حتی کوچک‌ترین فایل هم نرفت — مشکل حجم نیست.")
+          : "هر چهار پله رسید؛ حجم مشکل نیست."), !!stop);
+  };
+  document.getElementById("stTgFile").onclick = e => fileTest("telegram", e.currentTarget);
+  document.getElementById("stBaleFile").onclick = e => fileTest("bale", e.currentTarget);
 
   document.getElementById("stSave").onclick = async ()=>{
     const btn = document.getElementById("stSave");
