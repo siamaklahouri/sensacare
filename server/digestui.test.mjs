@@ -385,7 +385,14 @@ console.log('\n— ردیف بی‌آنکه کسی صدایش بزند —');
     const out = await p.evaluate(() => {
       const el = document.getElementById('digestBar');
       if (!el) return { there: false };
+      /* عمداً هم خاصیت و هم آنچه واقعاً رسم شده: نسخهٔ اول فقط
+         el.hidden را می‌خواند و همان گولش زد. «.dl-bar» یک کلاس بود
+         و display:flex‌اش بر [hidden] غلبه می‌کرد، پس hidden درست
+         بود و نوار همچنان روی صفحه — خالی. ارتفاع دروغ نمی‌گوید. */
+      const r = el.getBoundingClientRect();
       return { there: true, hidden: el.hidden,
+               h: Math.round(r.height),
+               shown: getComputedStyle(el).display !== 'none' && r.height > 0,
                txt: (el.innerText || '').replace(/\s+/g, ' ').trim(),
                btns: [...el.querySelectorAll('button')].map(x => x.innerText.trim()),
                closer: el.querySelectorAll('.dl-bar-x, [title*="بستن"]').length };
@@ -403,6 +410,7 @@ console.log('\n— ردیف بی‌آنکه کسی صدایش بزند —');
     const r = await bar([], { dismiss: true });
     t(r.there, 'نوار در صفحه هست');
     t(r.hidden === false, 'و بعد از بستنِ پنجره دیده می‌شود', 'hidden=' + r.hidden);
+    t(r.shown, 'و واقعاً روی صفحه رسم شده', 'ارتفاع ' + r.h);
     t(/وصل نیست/.test(r.txt), 'و می‌گوید وصل نیست', r.txt.slice(0, 60));
     t(r.btns.some(x => /وصل‌کردن/.test(x)), 'و دکمهٔ وصل‌کردن دارد', r.btns.join(' | '));
     t(r.closer === 0, 'و دکمهٔ بستن ندارد — عمداً، چون نسخهٔ قبلی سرِ همین به هیچ‌جا نرسید');
@@ -417,12 +425,16 @@ console.log('\n— ردیف بی‌آنکه کسی صدایش بزند —');
     const r = await bar([], { dismiss: false });
     t(r.hidden === true, 'تا پنجرهٔ بارِ اول باز است، نوار پنهان می‌ماند',
       'hidden=' + r.hidden);
+    t(!r.shown, 'و واقعاً رسم نمی‌شود', 'ارتفاع ' + r.h);
   }
 
   /* از قبل وصل است: نوار حرفی ندارد. */
   {
     const r = await bar([{ kind: 'telegram', chat: '77' }], { dismiss: true });
     t(r.hidden === true, 'وقتی وصل است، نوار نمی‌آید', 'hidden=' + r.hidden);
+    /* همان چیزی که کاربر دید: وصل بود و یک نوارِ خالی بالای
+       کارتابلش نشسته بود. این سنجه دقیقاً برای آن است. */
+    t(!r.shown, 'و نوارِ خالی هم بالای صفحه نمی‌ماند', 'ارتفاع ' + r.h);
   }
 
   /* رباتی برای سایت تنظیم نشده: کاربر کاری نمی‌تواند بکند، پس
@@ -430,6 +442,7 @@ console.log('\n— ردیف بی‌آنکه کسی صدایش بزند —');
   {
     const r = await bar([], { dismiss: true, bots: {} });
     t(r.hidden === true, 'و بی‌ربات هم نمی‌آید', 'hidden=' + r.hidden);
+    t(!r.shown, 'و آن‌جا هم چیزی رسم نمی‌شود', 'ارتفاع ' + r.h);
   }
 }
 
