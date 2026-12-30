@@ -127,8 +127,52 @@ const backKey = tok => 'dback:' + tok;
 
 export const OFF_DATA = slug => 'dgoff:' + slug;
 export const ON_DATA = tok => 'dgon:' + tok;
+/* «نمایشِ کامل» و «انجام شد».
 
-/* دکمه‌ای که زیرِ پیامِ خلاصه می‌نشیند. */
+   تا امروز تنها دکمهٔ زیرِ خلاصه «قطع» بود — یعنی تنها کاری که کاربر
+   از داخلِ پیام می‌توانست بکند، خاموش‌کردنش بود. پیام می‌گفت «۳ کارِ
+   امروز» و برای تیک‌زدنِ همان سه‌تا باید پنل باز می‌شد.
+
+   دو دکمهٔ تازه این را برعکس می‌کنند:
+
+   • «نمایشِ کامل» همان خلاصه را بی‌خلاصه‌سازی می‌فرستد، برای وقتی
+     «و ۱۱ موردِ دیگر» نوشته شده و آدم می‌خواهد آن یازده‌تا را ببیند.
+   • «انجام شد» وظیفه را در خودِ کارتابل تیک می‌زند.
+
+   شناسهٔ وظیفه rid است — همان چیزی که خودِ صفحه موقعِ ساختنِ ردیف
+   می‌گذارد (t-xxxxxxxx). شمارهٔ ردیف به‌درد نمی‌خورد: با هر افزودن و
+   حذف جابه‌جا می‌شود و دکمه کارِ دیگری را تیک می‌زد.
+
+   callback_data در تلگرام ۶۴ بایت بیشتر نمی‌گیرد؛ «dgdone:<slug>:<rid>»
+   با نامِ کارتابل و rid خیلی زیرِ آن می‌ماند. */
+export const FULL_DATA = slug => 'dgfull:' + slug;
+export const DONE_DATA = (slug, rid) => 'dgdone:' + slug + ':' + rid;
+
+/* دکمه‌های زیرِ پیامِ خلاصه.
+
+   `todo` فهرستِ کارهای تیک‌نخوردهٔ امروز و عقب‌افتاده است، هر کدام
+   {rid, task}. هر کدام یک ردیفِ خودش می‌گیرد: نامِ وظیفه بلند است و
+   دو دکمه در یک ردیف هر دو را بریده نشان می‌دهد.
+
+   بیشتر از این تعداد دکمه، پیام را به فهرستی از دکمه تبدیل می‌کند.
+   چهارتا همان عددی است که خودِ خلاصه هم نشان می‌دهد (SHOW). */
+const MAX_DONE = 4;
+
+export function digestButtons(slug, opts) {
+  const o = opts || {};
+  const rows = [];
+  for (const it of (o.todo || []).slice(0, MAX_DONE)) {
+    if (!it || !it.rid) continue;
+    const name = String(it.task || '').trim() || 'بی‌عنوان';
+    rows.push([{ text: '✅ ' + (name.length > 28 ? name.slice(0, 27) + '…' : name),
+                 callback_data: DONE_DATA(slug, it.rid) }]);
+  }
+  if (o.more) rows.push([{ text: '📋 نمایشِ کامل', callback_data: FULL_DATA(slug) }]);
+  rows.push([{ text: '🔕 قطعِ خلاصهٔ روزانه', callback_data: OFF_DATA(slug) }]);
+  return { inline_keyboard: rows };
+}
+
+/* دکمهٔ قطع، تنها. برای پیامی که فهرستِ کار ندارد. */
 export const offButton = slug => ({
   inline_keyboard: [[{ text: '🔕 قطعِ خلاصهٔ روزانه', callback_data: OFF_DATA(slug) }]]
 });

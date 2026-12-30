@@ -25,9 +25,9 @@
    خودِ ساختنِ متن یک تابعِ خالص است (buildDigest): نه دیتابیس می‌خواهد
    نه شبکه، پس می‌شود مستقیم آزمودش. */
 
-import { getSetting, setSetting, allPanels, loadKartabl, siteBots,
-         BOT_API } from './kartabl.js';
-import { pairedChats, offButton } from './digest-link.js';
+import { getSetting, setSetting, allPanels, loadKartabl, saveKartabl,
+         panelBySlug, siteBots, BOT_API } from './kartabl.js';
+import { pairedChats, offButton, digestButtons } from './digest-link.js';
 
 /* ---------- تاریخ ----------
    همان شکلی که getTodayJalaliStr در صفحه می‌سازد: رقمِ انگلیسی،
@@ -89,7 +89,14 @@ const SHOW = 4;
    دسته نوشته می‌شود. گذاشتنش روی تکِ ردیف‌ها هم، خطی را که اسم و مبلغ
    و تاریخ دارد سه‌برابر شلوغ می‌کرد. خودِ کارتابل هم «تومان» می‌نویسد
    (public/_t/fin.tpl)، پس واحدی اختراع نشده. */
-const some = list => {
+/* full یعنی «همه را بنویس، نه نمونه را».
+
+   پیامِ صبح عمداً خلاصه است: چهار مورد از هر دسته و بقیه شمرده
+   می‌شوند. ولی «و ۱۱ موردِ دیگر» راهی برای دیدنِ آن یازده‌تا نداشت —
+   باید پنل را باز می‌کردی. حالا دکمهٔ «نمایشِ کامل» زیرِ پیام همین
+   تابع را با full می‌خواند و هیچ‌چیز حذف نمی‌شود. */
+const some = (list, full) => {
+  if (full) return list.map(s => ' • ' + s).join('\n');
   const head = list.slice(0, SHOW).map(s => ' • ' + s);
   if (list.length > SHOW) head.push(' • و ' + faN(list.length - SHOW) + ' موردِ دیگر');
   return head.join('\n');
@@ -102,6 +109,67 @@ export const SOON_DAYS = 7;
    «تست ری‌استور» و «سرورها» معمول است، نه از روی سلیقه. */
 export const RESTORE_DAYS = 90;
 export const FULLBACKUP_DAYS = 7;
+
+/* ---------- مهلتِ چک‌لیست: عددِ روز است، نه تاریخ ----------
+
+   این یک ایرادِ خاموش بود و مدتی کار کرد بی‌آنکه کسی بفهمد.
+
+   مهلتِ وظیفه‌های چک‌لیست عددِ روزِ ماه است — صفحه هم همین را نشان
+   می‌دهد: «۵ ام»، «بی‌مهلت» — و با parseInt ذخیره می‌شود. ولی این‌جا
+   با asDate خوانده می‌شد، که تاریخِ کاملِ «۱۴۰۵/۱۰/۰۵» می‌خواهد. عددِ
+   ۵ از آن الگو رد نمی‌شد، پس رشتهٔ خالی برمی‌گشت و وظیفه در هیچ
+   شمارشی نمی‌آمد.
+
+   یعنی دو سرخطِ اصلیِ خلاصه — «کارِ عقب‌افتاده» و «کارِ امروز» —
+   هیچ‌وقت نیامده بودند. پیام می‌رفت، ولی بی آن دو چیزی که بیشتر از
+   همه برایش ساخته شده بود.
+
+   منطقِ درست از قبل در خودِ صفحه هست (odDays و odTodayDay در
+   public/_t/p/overdue.tpl) و این‌جا همان تکرار می‌شود، با همان
+   احتیاطِ مهمش: اگر ماهِ بازِ کارتابل همان ماهِ واقعیِ امروز نباشد،
+   هیچ وظیفه‌ای عقب‌افتاده حساب نمی‌شود. کسی که دارد مهرِ پارسال را
+   نگاه می‌کند، نباید خبرِ «عقب‌افتاده» بگیرد؛ آن ماه تمام شده. */
+const JMONTHS = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
+                 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+
+/* روزِ امروز در ماهِ کارتابل، یا صفر اگر ماهِ بازش ماهِ دیگری است. */
+export function todayDayIn(state, today) {
+  const p = String(today || '').split('/');
+  const jy = +p[0] || 0, jm = +p[1] || 0, jd = +p[2] || 0;
+  if (!jy || !jm || !jd) return 0;
+  const have = txt(state && state.currentMonthKey);
+  /* کارتابلی که هنوز هیچ ماهی نساخته، ماهِ باز هم ندارد. آن‌وقت
+     همان ماهِ واقعی حساب می‌شود، وگرنه خلاصه‌اش برای همیشه ساکت
+     می‌ماند. */
+  if (!have) return jd;
+  return have === jy + '|' + JMONTHS[jm - 1] ? jd : 0;
+}
+
+/* عددِ روزِ مهلت، یا صفر. رقمِ فارسی هم قبول است چون دادهٔ قدیمی
+   هر دو شکل را دارد. */
+export const dayOf = v => {
+  const n = parseInt(latin(v), 10);
+  return Number.isFinite(n) && n > 0 && n <= 31 ? n : 0;
+};
+
+/* مهلت دو شکل دارد و هر دو را می‌پذیریم.
+
+   شکلِ امروزیِ چک‌لیست عددِ روزِ ماه است. ولی در دادهٔ قدیمی تاریخِ
+   کاملِ «۱۴۰۵/۱۰/۰۱» هم دیده می‌شود، و کدِ پیشین فقط همان را
+   می‌فهمید. اگر حالا فقط عدد را بفهمیم، همان دادهٔ قدیمی از قلم
+   می‌افتد — یعنی یک ایراد را با ایرادِ وارونه‌اش عوض کرده‌ایم.
+
+   پس: اگر تاریخِ کامل بود، تاریخی مقایسه می‌شود؛ اگر عددِ ۱ تا ۳۱
+   بود، با روزِ امروزِ همان ماه. هر چیزِ دیگری بی‌مهلت است. */
+function dueState(t, today, td) {
+  const d = asDate(t && t.deadline);
+  if (d) return { has: true, late: d < today, now: d === today,
+                  label: 'مهلت ' + faN(d), gone: 0 };
+  const n = dayOf(t && t.deadline);
+  if (!n || !td) return { has: false, late: false, now: false, label: '', gone: 0 };
+  return { has: true, late: n < td, now: n === td,
+           label: 'مهلت روزِ ' + faN(n), gone: n < td ? td - n : 0 };
+}
 
 /* ---------- چک‌لیست و برنامهٔ روزانه: مشترکِ هر سه نوع کارتابل ---------- */
 /* ---------- کاربر خودش می‌گوید چه چیزی بیاید ----------
@@ -137,7 +205,7 @@ const JLEAP = jy => {
 const jDays = (jy, jm) => jm <= 6 ? 31 : jm <= 11 ? 30 : (JLEAP(jy) ? 30 : 29);
 const clampDay = (jy, jm, jd) => Math.min(jd, jDays(jy, jm));
 
-function calParts(state, today, L) {
+function calParts(state, today, L, full) {
   const evts = Array.isArray(state.calEvt) ? state.calEvt : [];
   if (!evts.length) return { cal: 0 };
   const p = String(today).split('/');
@@ -161,7 +229,7 @@ function calParts(state, today, L) {
   if (hits.length) {
     L.push('🎉 ' + (hits.length === 1 ? 'مناسبتِ امروز' : faN(hits.length) + ' مناسبتِ امروز'));
     L.push(some(hits.map(e => (txt(e.n) || 'بی‌نام') +
-      (txt(e.h) ? ' — ساعت ' + faN(txt(e.h)) : ''))));
+      (txt(e.h) ? ' — ساعت ' + faN(txt(e.h)) : '')), full));
   }
   return { cal: hits.length };
 }
@@ -171,7 +239,7 @@ function calParts(state, today, L) {
    می‌کرد. حالا کنارش یک گزینهٔ دوم هست: «در پیام‌رسان هم بفرست». این
    بخش همان‌هایی را می‌آورد که یادآوری‌شان برای *امروز* است — نه همهٔ
    ستاره‌دارها، وگرنه هر روز صبح یک فهرستِ تکراری می‌آمد. */
-function starParts(state, today, L) {
+function starParts(state, today, L, full) {
   const days = Array.isArray(state.days) ? state.days : [];
   const hits = days.filter(d => {
     if (!d || !d.digestSend || !d.reminderAt) return false;
@@ -187,29 +255,48 @@ function starParts(state, today, L) {
       const hh = String(hm.getHours()).padStart(2, '0');
       const mm = String(hm.getMinutes()).padStart(2, '0');
       return what + ' — ساعت ' + faN(hh + ':' + mm);
-    })));
+    }), full));
   }
   return { star: hits.length };
 }
 
-function commonParts(state, today, L, pick) {
+function commonParts(state, today, L, pick, full) {
   const tasks = Array.isArray(state.tasks) ? state.tasks : [];
+  const list = n => some(n, full);
+  const td = todayDayIn(state, today);
 
-  const late = tasks.filter(t => {
-    const d = asDate(t && t.deadline);
-    return d && d < today && !isDone(t && t.status);
-  });
+  /* بی‌روزِ امروز هیچ مقایسه‌ای معنی ندارد: یا تاریخ ساخته نشده، یا
+     ماهِ بازِ کارتابل ماهِ دیگری است. */
+  const late = tasks.filter(t =>
+    dueState(t, today, td).late && !isDone(t && t.status));
   if (late.length && pick.late) {
     L.push('⚠️ ' + faN(late.length) + ' کارِ عقب‌افتاده');
-    L.push(some(late.map(t => (txt(t.task) || 'بی‌عنوان') +
-      ' — مهلت ' + faN(asDate(t.deadline)))));
+    L.push(list(late.map(t => {
+      const q = dueState(t, today, td);
+      return (txt(t.task) || 'بی‌عنوان') + ' — ' + q.label +
+        (q.gone ? ' (' + faN(q.gone) + ' روز گذشته)' : '');
+    })));
   }
 
-  const now = tasks.filter(t => asDate(t && t.deadline) === today && !isDone(t && t.status));
+  const now = tasks.filter(t =>
+    dueState(t, today, td).now && !isDone(t && t.status));
   if (now.length && pick.today) {
     L.push('📌 ' + faN(now.length) + ' کارِ امروز');
-    L.push(some(now.map(t => txt(t.task) || 'بی‌عنوان')));
+    L.push(list(now.map(t => txt(t.task) || 'بی‌عنوان')));
   }
+
+  /* کارهایی که دکمهٔ «انجام شد» می‌گیرند: اولْ امروز، بعد عقب‌افتاده.
+
+     ترتیب عمدی است. کارِ امروز هنوز شدنی است و کارِ عقب‌افتاده شاید
+     اصلاً دیگر معنی نداشته باشد؛ اگر جا برای چهار دکمه هست، باید
+     اولش مالِ چیزی باشد که همین امروز بسته می‌شود.
+
+     فقط آن‌هایی که rid دارند: بی‌شناسه نمی‌شود گفت کدام ردیف. دادهٔ
+     خیلی قدیمی ممکن است rid نداشته باشد و همان‌ها بی‌دکمه می‌مانند،
+     که از تیک‌زدنِ ردیفِ اشتباه بهتر است. */
+  const todo = (pick.today ? now : []).concat(pick.late ? late : [])
+    .filter(t => txt(t && t.rid))
+    .map(t => ({ rid: txt(t.rid), task: txt(t.task) || 'بی‌عنوان' }));
 
   /* ردیفِ امروزِ برنامهٔ روزانه، اگر نوشته شده باشد. این خبر نیست،
      یادآوری است: آدم صبح یادش می‌رود دیشب برای امروز چه نوشته. */
@@ -222,11 +309,12 @@ function commonParts(state, today, L, pick) {
     L.push('🗓 برنامهٔ امروز: ' + bits.join(' — '));
   }
   return { late: pick.late ? late.length : 0,
-           now: pick.today ? now.length : 0 };
+           now: pick.today ? now.length : 0,
+           _todo: todo };
 }
 
 /* ---------- کارتابل IT ---------- */
-function itParts(db, today, now, L) {
+function itParts(db, today, now, L, full) {
   const vm = Array.isArray(db.vm) ? db.vm : [];
   const restoreCut = jalaliPlus(now, -RESTORE_DAYS);
   const backupCut = jalaliPlus(now, -FULLBACKUP_DAYS);
@@ -243,7 +331,7 @@ function itParts(db, today, now, L) {
     L.push('🧪 ' + faN(noRestore.length) + ' سرور که ' + faN(RESTORE_DAYS) +
            ' روز است ری‌استورش تست نشده');
     L.push(some(noRestore.map(m => txt(m.server) +
-      (asDate(m.lastRestore) ? ' — آخرین تست ' + faN(asDate(m.lastRestore)) : ' — هیچ‌وقت'))));
+      (asDate(m.lastRestore) ? ' — آخرین تست ' + faN(asDate(m.lastRestore)) : ' — هیچ‌وقت')), full));
   }
 
   const oldBackup = named.filter(m => {
@@ -253,13 +341,13 @@ function itParts(db, today, now, L) {
   if (oldBackup.length) {
     L.push('💾 ' + faN(oldBackup.length) + ' سرور که بکاپِ کاملش از ' +
            faN(FULLBACKUP_DAYS) + ' روز گذشته عقب‌تر است');
-    L.push(some(oldBackup.map(m => txt(m.server) + ' — ' + faN(asDate(m.lastFullBackup)))));
+    L.push(some(oldBackup.map(m => txt(m.server) + ' — ' + faN(asDate(m.lastFullBackup))), full));
   }
   return { restore: noRestore.length, backup: oldBackup.length };
 }
 
 /* ---------- کارتابل مالی ---------- */
-function finParts(db, today, now, L) {
+function finParts(db, today, now, L, full) {
   const soon = jalaliPlus(now, SOON_DAYS);
   const sum = rows => rows.reduce((a, x) => a + n0(x.amount), 0);
 
@@ -271,7 +359,7 @@ function finParts(db, today, now, L) {
     L.push('🧾 ' + faN(inv.length) + ' فاکتورِ سررسیدگذشته و وصول‌نشده — ' +
            money(inv.reduce((a, x) => a + (n0(x.amount) - n0(x.paid)), 0)) + ' تومان');
     L.push(some(inv.map(x => (txt(x.customer) || 'بی‌نام') + ' — ' +
-      money(n0(x.amount) - n0(x.paid)) + ' — سررسید ' + faN(asDate(x.dueDate)))));
+      money(n0(x.amount) - n0(x.paid)) + ' — سررسید ' + faN(asDate(x.dueDate))), full));
   }
 
   const pay = (Array.isArray(db.payables) ? db.payables : [])
@@ -279,7 +367,7 @@ function finParts(db, today, now, L) {
   if (pay.length) {
     L.push('💸 ' + faN(pay.length) + ' بدهیِ سررسیدگذشته — ' + money(sum(pay)) + ' تومان');
     L.push(some(pay.map(x => (txt(x.beneficiary) || 'بی‌نام') + ' — ' + money(x.amount) +
-      ' — سررسید ' + faN(asDate(x.dueDate)))));
+      ' — سررسید ' + faN(asDate(x.dueDate))), full));
   }
 
   /* چک‌ها: پرداختنی و دریافتنی جدا می‌مانند. یکی پول می‌خواهد و آن یکی
@@ -292,13 +380,13 @@ function finParts(db, today, now, L) {
       L.push(icon + ' ' + faN(late.length) + ' ' + label + 'ِ سررسیدگذشته — ' +
              money(sum(late)) + ' تومان');
       L.push(some(late.map(x => (txt(x[who]) || 'بی‌نام') + ' — ' + money(x.amount) +
-        ' — سررسید ' + faN(asDate(x.dueDate)))));
+        ' — سررسید ' + faN(asDate(x.dueDate))), full));
     }
     if (near.length) {
       L.push(icon + ' ' + faN(near.length) + ' ' + label + ' تا ' + faN(SOON_DAYS) +
              ' روزِ آینده — ' + money(sum(near)) + ' تومان');
       L.push(some(near.map(x => (txt(x[who]) || 'بی‌نام') + ' — ' + money(x.amount) +
-        ' — ' + faN(asDate(x.dueDate)))));
+        ' — ' + faN(asDate(x.dueDate))), full));
     }
     return late.length + near.length;
   };
@@ -315,27 +403,35 @@ function finParts(db, today, now, L) {
    بود: «تا هفت روزِ آینده» نسبت به ساعتِ واقعی حساب می‌شد و نسبت به
    today که به تابع داده شده بود نه — یعنی آزمون با تاریخِ ساختگی
    جوابِ دیگری می‌گرفت تا اجرای واقعی. */
-export function buildDigest(panel, state, db, today, now = Date.now()) {
+export function buildDigest(panel, state, db, today, now = Date.now(), full = false) {
   const st = state || {};
   const base = db || {};
   const L = [];
   const pick = pickOf(st);
-  const c = commonParts(st, today, L, pick);
+  const c = commonParts(st, today, L, pick, full);
   /* ترتیب عمدی است و همان ترتیبی است که آدم صبح می‌خواهد بخواند:
      اول آن‌چه عقب مانده، بعد کارِ امروز و برنامه، بعد مناسبت و
      یادآوریِ ستاره‌دار، و آخر عددهای کارتابلِ تخصصی. */
-  const cal = pick.cal ? calParts(st, today, L) : {};
-  const star = pick.star ? starParts(st, today, L) : {};
-  const extra = (panel && panel.kind === 'it' && pick.it) ? itParts(base, today, now, L)
-              : (panel && panel.kind === 'fin' && pick.fin) ? finParts(base, today, now, L)
+  const cal = pick.cal ? calParts(st, today, L, full) : {};
+  const star = pick.star ? starParts(st, today, L, full) : {};
+  const extra = (panel && panel.kind === 'it' && pick.it) ? itParts(base, today, now, L, full)
+              : (panel && panel.kind === 'fin' && pick.fin) ? finParts(base, today, now, L, full)
               : {};
-  const n = Object.values(c).concat(Object.values(cal), Object.values(star),
-                                    Object.values(extra))
+  /* _todo فهرست است نه شمارش، پس از جمع بیرون می‌ماند. بی این،
+     Number(آرایه) برای آرایهٔ تک‌عضوی عدد می‌داد و شمارش را به‌هم
+     می‌ریخت. */
+  const counts = o => Object.keys(o).filter(k => k[0] !== '_').map(k => o[k]);
+  const n = counts(c).concat(counts(cal), counts(star), counts(extra))
     .reduce((a, x) => a + (Number(x) || 0), 0);
-  if (!n) return { text: '', n: 0 };
+  if (!n) return { text: '', n: 0, todo: [], more: false };
   const name = txt(panel && (panel.name || panel.slug)) || 'کارتابل';
-  const head = '🌅 خلاصهٔ امروزِ کارتابل ' + name + ' — ' + faN(today);
-  return { text: head + '\n\n' + L.join('\n'), n };
+  const head = (full ? '📋 خلاصهٔ کاملِ کارتابل ' : '🌅 خلاصهٔ امروزِ کارتابل ') +
+               name + ' — ' + faN(today);
+  /* `more` یعنی چیزی از پیام حذف شده و دکمهٔ «نمایشِ کامل» حرفی برای
+     گفتن دارد. از خودِ متن خوانده می‌شود، نه از حساب‌وکتابِ دوباره:
+     هر دسته‌ای که بریده شده همین را نوشته. */
+  const text = head + '\n\n' + L.join('\n');
+  return { text, n, todo: c._todo || [], more: !full && /موردِ دیگر/.test(text) };
 }
 
 /* ---------- فرستادن ----------
@@ -369,7 +465,7 @@ async function sendOne(env, kind, chat, text, markup = null) {
   } catch (e) { return { ok: false, error: e && e.message ? e.message : 'خطای ناشناخته' }; }
 }
 
-async function sendTo(env, slug, chatOverride, text) {
+async function sendTo(env, slug, chatOverride, text, keys = null) {
   const bots = await siteBots(env);
   if (!bots.length) return { ok: false, sent: 0, error: 'هیچ رباتی تنظیم نشده' };
 
@@ -398,7 +494,13 @@ async function sendTo(env, slug, chatOverride, text) {
      خودِ رباتِ سایت، این دکمه هیچ کاری نمی‌کرد — و دکمه‌ای که کار
      نمی‌کند بدتر از نبودنش است. */
   const withButton = linked.length > 0;
-  const markup = withButton ? offButton(slug) : null;
+  /* دکمه‌های «انجام شد» و «نمایشِ کامل» فقط وقتی می‌آیند که فهرستشان
+     داده شده باشد. پیامِ بی‌فهرست — مثلِ خودِ «نمایشِ کامل» — همان
+     دکمهٔ قطع را تنها می‌گیرد، وگرنه زیرِ پیامِ کامل باز هم دکمهٔ
+     «نمایشِ کامل» می‌آمد و دوباره همان را می‌فرستاد. */
+  const markup = !withButton ? null
+    : keys ? digestButtons(slug, keys)
+    : offButton(slug);
 
   let sent = 0, last = '';
   for (const t of targets) {
@@ -406,6 +508,70 @@ async function sendTo(env, slug, chatOverride, text) {
     if (r.ok) sent++; else last = r.error;
   }
   return { ok: sent > 0, sent, error: sent ? '' : (last || 'نرفت') };
+}
+
+/* ---------- کاری که دکمه‌های زیرِ پیام می‌کنند ----------
+
+   هر دو این‌جا نشسته‌اند و نه در digest-link.js، چون هر دو به خودِ
+   کارتابل دست می‌زنند و digest-link فقط دربارهٔ «کدام گفتگو به کدام
+   کارتابل وصل است» می‌داند. */
+
+/* «انجام شد» — وظیفه را در خودِ کارتابل تیک می‌زند.
+
+   نکتهٔ امنیتی، و مهم‌ترین خطِ این تابع: پیش از هر چیز سنجیده می‌شود
+   که همین گفتگو واقعاً به همین کارتابل وصل است. بی این، هرکس که
+   «dgdone:<نامِ کارتابل>:<rid>» را بسازد می‌توانست کارِ کارتابلِ
+   دیگری را تیک بزند. همان احتیاطی که digestOff هم دارد.
+
+   rid از خودِ پیام می‌آید، ولی چیزی که با آن می‌شود کرد فقط یک
+   کار است: وضعیتِ یک ردیف را «انجام شد» کند. نه حذف، نه ویرایشِ
+   متن، نه چیزِ دیگری. */
+export async function digestDone(env, slug, rid, kind, chat) {
+  const linked = await pairedChats(env, slug).catch(() => []);
+  const mine = linked.some(c => String(c.chat) === String(chat) &&
+                                (c.kind || 'telegram') === kind);
+  if (!mine) return { ok: false, error: 'این گفتگو به این کارتابل وصل نیست.' };
+
+  const panel = await panelBySlug(env, slug).catch(() => null);
+  if (!panel) return { ok: false, error: 'کارتابل پیدا نشد.' };
+
+  const d = await loadKartabl(env, panel);
+  const st = d.state;
+  if (!st || !Array.isArray(st.tasks)) return { ok: false, error: 'چک‌لیستی نیست.' };
+
+  const row = st.tasks.find(t => t && txt(t.rid) === txt(rid));
+  if (!row) return { ok: false, error: 'این کار دیگر در چک‌لیست نیست.' };
+  if (isDone(row.status))
+    return { ok: true, already: true, task: txt(row.task) || 'بی‌عنوان' };
+
+  row.status = 'انجام شد';
+  /* baseRev همان چیزی است که همین حالا خوانده شد، پس اگر کاربر
+     هم‌زمان در صفحه چیزی ذخیره کرده باشد، این نوشتن رد می‌شود و
+     رویش نمی‌نویسد. کارِ نیم‌کارهٔ کاربر از تیکِ یک دکمه مهم‌تر است. */
+  const r = await saveKartabl(env, panel, { state: st, baseRev: d.rev });
+  if (r && r.loss) return { ok: false, error: 'کارتابل همین حالا جای دیگری ذخیره شد؛ دوباره بزنید.' };
+  return { ok: true, task: txt(row.task) || 'بی‌عنوان' };
+}
+
+/* «نمایشِ کامل» — همان خلاصه، بی‌خلاصه‌سازی.
+
+   دوباره ساخته می‌شود و از پیامِ قبلی کپی نمی‌شود: بینِ صبح و حالا
+   ممکن است کاری تیک خورده باشد، و فهرستی که دیگر درست نیست بدتر از
+   نبودنش است. */
+export async function digestFull(env, slug, kind, chat, now = Date.now()) {
+  const linked = await pairedChats(env, slug).catch(() => []);
+  const mine = linked.some(c => String(c.chat) === String(chat) &&
+                                (c.kind || 'telegram') === kind);
+  if (!mine) return { ok: false, error: 'این گفتگو به این کارتابل وصل نیست.' };
+
+  const panel = await panelBySlug(env, slug).catch(() => null);
+  if (!panel) return { ok: false, error: 'کارتابل پیدا نشد.' };
+
+  const today = jalali(now);
+  const d = await loadKartabl(env, panel);
+  const built = buildDigest(panel, d.state, d.db, today, now, true);
+  if (!built.n) return { ok: true, text: 'الان چیزی برای گفتن نیست — همه‌چیز سرِ جایش است.' };
+  return { ok: true, text: built.text };
 }
 
 export const DIGEST_LOG = 'kartablDigestLog';
@@ -425,13 +591,44 @@ export async function digestFor(env, panel, now = Date.now()) {
   const d = await loadKartabl(env, panel);
   const built = buildDigest(panel, d.state, d.db, today, now);
   if (!built.n) { out.ok = true; out.quiet = true; return out; }
-  const r = await sendTo(env, panel.slug, txt(cfg.chat), built.text);
+  const r = await sendTo(env, panel.slug, txt(cfg.chat), built.text,
+                         { todo: built.todo, more: built.more });
   out.n = built.n; out.sent = r.sent;
   /* «مقصدی ندارد» شکست نیست — چیزی خراب نشده، فقط کسی وصل نکرده.
      اگر خطا حسابش کنیم، هر روز در پنل قرمز می‌شود و قرمزی که هر روز
      هست، دیگر خوانده نمی‌شود. */
   if (r.noTarget) { out.ok = true; out.skipped = 'گفتگویی وصل نشده'; out.error = ''; }
   else { out.ok = r.ok; out.error = r.error; }
+  return out;
+}
+
+/* ==================== پیش‌نمایش، بی ارسال ====================
+
+   digestFor می‌سازد و می‌فرستد. برای ادمین این کافی نیست: تا امروز
+   تنها راهِ دیدنِ متن این بود که واقعاً به تلگرامِ کاربر برود. یعنی
+   هر بار کنترلِ متن، یک پیامِ ناخواسته برای کاربر.
+
+   این‌جا همان متن ساخته می‌شود و همان‌جا می‌ماند. هیچ چیزی به هیچ
+   پیام‌رسانی نمی‌رود — نه به کاربر، نه به ادمین.
+
+   full را هم می‌گیرد تا ادمین هر دو حالت را ببیند: آن‌چه صبح می‌رود،
+   و آن‌چه کاربر با زدنِ «نمایشِ کامل» می‌بیند. */
+export async function digestPreview(env, panel, now = Date.now(), full = false) {
+  const out = { slug: panel.slug, ok: false, n: 0, text: '', todo: [],
+                more: false, off: false, error: '' };
+  const today = jalali(now);
+  if (!today) { out.error = 'تاریخِ امروز ساخته نشد'; return out; }
+  const cfg = (panel.digest && typeof panel.digest === 'object') ? panel.digest : {};
+  /* خاموش‌بودن جلوی پیش‌نمایش را نمی‌گیرد — ادمین باید بتواند ببیند
+     اگر روشنش کند چه می‌رود. فقط گفته می‌شود که الان خاموش است. */
+  out.off = !!cfg.off;
+  const d = await loadKartabl(env, panel);
+  const built = buildDigest(panel, d.state, d.db, today, now, !!full);
+  out.ok = true;
+  out.n = built.n;
+  out.text = built.text;
+  out.todo = built.todo || [];
+  out.more = !!built.more;
   return out;
 }
 

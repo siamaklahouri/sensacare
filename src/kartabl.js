@@ -1351,7 +1351,7 @@ function lossReason(before, after, kind) {
   return null;
 }
 
-async function saveKartabl(env, panel, { state, db, baseRev, force }) {
+export async function saveKartabl(env, panel, { state, db, baseRev, force }) {
   const current = await loadKartabl(env, panel);
 
   /* ردیفی که خوانده نمی‌شود یعنی یک جای کار خراب است. تا وقتی آدم خبردار

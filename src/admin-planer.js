@@ -23,7 +23,7 @@ import {
 import { makeZip } from './kartabl-zip.js';
 import { multipart } from './multipart.js';
 import { JOBS } from './kartabl-jobs.js';
-import { digestFor, DIGEST_LOG } from './kartabl-digest.js';
+import { digestFor, digestPreview, DIGEST_LOG } from './kartabl-digest.js';
 import { SL_SLUG } from './slnews.js';
 import { setSlWebhook, recentMessages, toUser, SL_PF, slContact } from './sltech-bot.js';
 import { listOrders, setOrder, listCoupons, saveCoupon, dropCoupon,
@@ -1054,6 +1054,28 @@ async function handleArticles(env, p, m, body) {
        بی این دکمه، چیزی که فقط ساعتِ هفتِ صبح اجرا می‌شود عملاً
        امتحان نمی‌شود: ادمین باید بتواند همین‌جا ببیند پیام می‌رود یا
        نه، و اگر نرفت چرا. */
+    /* --- همان خلاصه، ولی فقط برای دیدن ---
+       «ارسالِ همین حالا» بالاتر هست و کار می‌کند، ولی هر بار که ادمین
+       بخواهد متن را ببیند، یک پیامِ واقعی به کاربر می‌رود. این‌جا هیچ
+       چیزی ارسال نمی‌شود: متن ساخته می‌شود و همین‌جا برمی‌گردد.
+       full در بدنه همان چیزی را می‌دهد که کاربر با «نمایشِ کامل»
+       می‌بیند.
+
+       نامش یک‌سطحی است («digest-see» نه «digest/preview») چون رگِکسِ
+       مشترکِ بالا فقط یک بخش بعد از slug می‌گیرد. دست‌بردن در آن
+       رگِکس برای یک مسیر، بقیه را هم به خطر می‌انداخت. */
+    if (sub === '/digest-see' && m === 'POST') {
+      /* از بدنه می‌آید، نه از نشانی: مسیرِ GET هم هست ولی دکمهٔ پنل
+         POST می‌زند و بدنه همین‌جا آماده است. */
+      const full = !!(body && body.full);
+      const r = await digestPreview(env, panel, Date.now(), full).catch(e => ({
+        ok: false, error: e && e.message ? e.message : 'خطای ناشناخته' }));
+      if (!r || !r.ok) return bad('پیش‌نمایش ساخته نشد: ' + ((r && r.error) || 'نامعلوم'), 500);
+      return json({ ok: true, text: r.text, n: r.n, off: r.off,
+                    more: r.more, todo: (r.todo || []).map(x => x.task || ''),
+                    note: r.n ? '' : 'امروز چیزی برای گفتن نیست، پس پیامی هم نمی‌رفت.' });
+    }
+
     if (sub === '/digest' && m === 'POST') {
       const r = await digestFor(env, panel).catch(e => ({
         slug, ok: false, n: 0, sent: 0, quiet: false, skipped: '',

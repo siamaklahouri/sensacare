@@ -12,7 +12,11 @@
    دو) «چیزی نبود» باید با «نرفت» فرق کند. اولی سکوتِ درست است و دومی
    خرابی؛ اگر یکی شوند، خلاصه می‌تواند ماه‌ها نرود و کسی نفهمد. */
 import { buildDigest, jalali, jalaliPlus, asDate, latin, digestFor, kartablDigest,
-         SOON_DAYS, RESTORE_DAYS, FULLBACKUP_DAYS, DIGEST_LOG , pickOf, DIGEST_KEYS } from '../src/kartabl-digest.js';
+         SOON_DAYS, RESTORE_DAYS, FULLBACKUP_DAYS, DIGEST_LOG , pickOf, DIGEST_KEYS,
+         digestDone, digestFull, digestPreview } from '../src/kartabl-digest.js';
+/* پیش‌نمایش شیءِ پنل می‌خواهد (با keys)، نه ردیفِ خامِ جدول — همان
+   چیزی که مسیرِ پنل هم از panelBySlug می‌گیرد. */
+import { panelBySlug } from '../src/kartabl.js';
 
 let ok = 0, bad = 0;
 const t = (c, m, d) => { console.log((c ? '   ok  ' : '   BAD ') + ' ' + m + (d !== undefined ? '  — ' + d : '')); c ? ok++ : bad++; };
@@ -57,6 +61,88 @@ const task = (task, deadline, status) => ({ task, deadline, status });
 {
   const r = buildDigest(IT, { tasks: [task("x", fwd(2), "انجام نشده")] }, {}, TODAY, NOW);
   t(r.n === 0 && r.text === '', 'وقتی چیزی برای گفتن نیست، متنی ساخته نمی‌شود');
+}
+
+/* ---------- مهلت به شکلِ عددِ روزِ ماه ----------
+
+   این بخش از یک ایرادِ واقعی درآمد. مهلتِ چک‌لیست در خودِ صفحه عددِ
+   روزِ ماه است — «۵ ام»، «بی‌مهلت»، و با parseInt ذخیره می‌شود
+   (public/_t/fin.tpl و odDays در public/_t/p/overdue.tpl). ولی
+   خلاصه آن را با asDate می‌خواند که تاریخِ کامل می‌خواهد، پس عدد رد
+   می‌شد و خالی برمی‌گشت.
+
+   یعنی دو سرخطِ اصلیِ خلاصه — «کارِ عقب‌افتاده» و «کارِ امروز» — برای
+   دادهٔ واقعیِ کارتابل هیچ‌وقت نیامده بودند. سنجه‌های بالا این را
+   نگرفتند، چون خودشان تاریخِ کامل می‌ساختند. */
+{
+  const st = {
+    currentMonthKey: '1404|دی',
+    tasks: [task('دیرکرد', 20, 'انجام نشده'),
+            task('همین امروز', 25, 'انجام نشده'),
+            task('بعداً', 29, 'انجام نشده'),
+            task('تمام شده', 1, 'انجام شد'),
+            task('بی‌مهلت', '', 'انجام نشده')]
+  };
+  const r = buildDigest(IT, st, {}, TODAY, NOW);
+  t(r.n === 2, 'عددِ روز هم شمرده می‌شود — عقب‌افتاده و امروز', 'n=' + r.n);
+  t(/۱ کارِ عقب‌افتاده/.test(r.text), 'یکی عقب‌افتاده است',
+    (r.text.match(/.*عقب‌افتاده.*/) || [''])[0]);
+  t(/دیرکرد — مهلت روزِ ۲۰ \(۵ روز گذشته\)/.test(r.text),
+    'و می‌گوید چند روز گذشته', (r.text.match(/.*دیرکرد.*/) || [''])[0]);
+  t(/۱ کارِ امروز/.test(r.text) && /همین امروز/.test(r.text), 'و یکی برای امروز');
+  t(!/بعداً/.test(r.text), 'روزِ ۲۹ هنوز نرسیده، پس نمی‌آید');
+  t(!/تمام شده/.test(r.text), 'و کارِ انجام‌شده هم نه');
+}
+
+/* همان داده وقتی کارتابل ماهِ دیگری را باز کرده: هیچ‌کدام عقب‌افتاده
+   نیستند. کسی که مهرِ پارسال را نگاه می‌کند نباید خبرِ «عقب‌افتاده»
+   بگیرد — همان احتیاطی که odTodayDay دارد. */
+{
+  const st = { currentMonthKey: '1404|مهر',
+               tasks: [task('دیرکرد', 20, 'انجام نشده')] };
+  const r = buildDigest(IT, st, {}, TODAY, NOW);
+  t(r.n === 0 && r.text === '', 'ماهِ دیگری باز است، پس نه شمارشی نه پیامی', 'n=' + r.n);
+}
+
+/* کارتابلی که هنوز هیچ ماهی نساخته، ماهِ باز هم ندارد. اگر آن را
+   «ماهِ دیگری» حساب کنیم، خلاصه‌اش برای همیشه ساکت می‌ماند. */
+{
+  const st = { tasks: [task('دیرکرد', 20, 'انجام نشده')] };
+  t(buildDigest(IT, st, {}, TODAY, NOW).n === 1, 'کارتابلِ بی‌ماه ساکت نمی‌ماند');
+}
+
+/* و شکلِ قدیمی — تاریخِ کامل — هنوز کار می‌کند. اگر یک ایراد را با
+   ایرادِ وارونه‌اش عوض کرده باشیم، همین‌جا پیدا می‌شود. */
+{
+  const st = { currentMonthKey: '1404|دی',
+               tasks: [task('قدیمی', back(3), 'انجام نشده')] };
+  const r = buildDigest(IT, st, {}, TODAY, NOW);
+  t(r.n === 1 && /قدیمی — مهلت/.test(r.text),
+    'تاریخِ کاملِ دادهٔ قدیمی هم هنوز شمرده می‌شود', 'n=' + r.n);
+}
+
+/* ---------- نمایشِ کامل ----------
+   پیامِ صبح چهار مورد از هر دسته می‌دهد و بقیه را می‌شمارد. دکمهٔ
+   «نمایشِ کامل» همین را بی‌خلاصه‌سازی می‌فرستد. */
+{
+  const many = [];
+  for (let i = 1; i <= 9; i++) many.push(task('کارِ ' + i, 10, 'انجام نشده'));
+  const st = { currentMonthKey: '1404|دی', tasks: many };
+  const brief = buildDigest(IT, st, {}, TODAY, NOW);
+  const full = buildDigest(IT, st, {}, TODAY, NOW, true);
+  t(/و ۵ موردِ دیگر/.test(brief.text), 'خلاصه بقیه را می‌شمارد',
+    (brief.text.match(/.*موردِ دیگر.*/) || [''])[0]);
+  t(!/موردِ دیگر/.test(full.text), 'ولی نمایشِ کامل چیزی را نمی‌شمارد');
+  const rows = n => (n.match(/ • /g) || []).length;
+  t(rows(brief.text) === 5, 'خلاصه پنج سطر دارد — چهار مورد و یک شمارش',
+    rows(brief.text) + ' سطر');
+  t(rows(full.text) === 9, 'و نمایشِ کامل هر نه مورد را', rows(full.text) + ' سطر');
+  t(/کارِ 9/.test(full.text), 'آخرینش هم هست');
+  t(!/کارِ 9/.test(brief.text), 'و در خلاصه نیست');
+  t(/📋 خلاصهٔ کامل/.test(full.text), 'و سرخطش فرق دارد تا با صبحانه اشتباه نشود',
+    full.text.split('\n')[0]);
+  t(/🌅 خلاصهٔ امروز/.test(brief.text), 'و خلاصه همان سرخطِ قبلی را دارد');
+  t(full.n === brief.n, 'ولی شمارشِ هر دو یکی است', full.n + ' و ' + brief.n);
 }
 
 /* ---------- برنامهٔ روزانه ---------- */
@@ -130,7 +216,7 @@ function makeEnv(opts = {}) {
   const planners = opts.planners || [];
   const sent = [];
   const env = { DB: { prepare(sql) {
-    const st = { _b: [], bind(...b) { st._b = b; return st; },
+    const st = { _sql: sql, _b: [], bind(...b) { st._b = b; return st; },
       async first() {
         if (/FROM settings WHERE k=\?/.test(sql)) {
           const v = settings.get(st._b[0]);
@@ -153,7 +239,17 @@ function makeEnv(opts = {}) {
       } };
     return st;
   } } };
-  return { env, sent, settings };
+  /* saveKartabl با batch می‌نویسد، نه با run. بی این، آزمونِ دکمهٔ
+     «انجام شد» روی نبودنِ batch می‌افتاد نه روی خودِ منطق. */
+  env.DB.batch = async stmts => {
+    for (const st of (stmts || [])) {
+      if (/INSERT INTO kartabl\(/.test(st._sql || '')) {
+        try { kartabl.set(st._b[0], JSON.parse(st._b[1])); } catch { /* بی‌خیال */ }
+      }
+    }
+    return [];
+  };
+  return { env, sent, settings, kartabl };
 }
 
 const KEYS = { state: 'state', db: 'db', pass: 'kartablPassHash', gen: 'kartablPassGen',
@@ -284,6 +380,107 @@ async function withFetch(fn, reply = { ok: true }) {
 
 const GEN = { kind: 'gen', slug: 'x', name: 'نسرین' };
 
+/* ---------- دکمه‌های زیرِ پیام ----------
+
+   تا امروز تنها دکمه «قطعِ خلاصه» بود: یعنی از داخلِ پیام فقط
+   می‌شد خاموشش کرد. حالا کارِ امروز همان‌جا تیک می‌خورد و فهرستِ
+   بریده همان‌جا کامل می‌شود. */
+{
+  const pack = () => {
+    const h = makeEnv({
+      planners: [plannerRow('sina', 'it')],
+      settings: { sltechSite: { tgToken: 'TG', tgChat: '1' },
+                  'dchat:sina': [{ kind: 'telegram', chat: '77', at: NOW }] },
+      kartabl: { 'sina:state': { currentMonthKey: '1404|دی', tasks: [
+        { task: 'کارِ یک', deadline: 25, status: 'انجام نشده', rid: 't-aaa' },
+        { task: 'کارِ دو', deadline: 20, status: 'انجام نشده', rid: 't-bbb' },
+        { task: 'بی‌شناسه', deadline: 25, status: 'انجام نشده' }] } }
+    });
+    return h;
+  };
+
+  /* --- دکمه‌ها در خودِ پیام --- */
+  {
+    const h = pack();
+    const { seen } = await withFetch(() => kartablDigest(h.env, NOW));
+    const msg = seen.filter(x => /sendMessage/.test(x.url))[0];
+    t(!!msg, 'پیام رفت');
+    const kb = msg && msg.body.reply_markup && msg.body.reply_markup.inline_keyboard;
+    t(!!kb, 'و دکمه دارد');
+    const labels = (kb || []).map(r => r[0].text);
+    t(labels.some(x => /کارِ یک/.test(x)), 'دکمهٔ کارِ امروز هست', labels.join(' | '));
+    t(labels.some(x => /کارِ دو/.test(x)), 'و دکمهٔ کارِ عقب‌افتاده');
+    t(!labels.some(x => /بی‌شناسه/.test(x)),
+      'ولی کارِ بی‌rid دکمه نمی‌گیرد — نمی‌شود گفت کدام ردیف است');
+    t(/قطعِ خلاصه/.test(labels[labels.length - 1]), 'و قطع آخرین دکمه می‌ماند');
+    const dat = (kb || []).map(r => r[0].callback_data);
+    t(dat.some(x => x === 'dgdone:sina:t-aaa'), 'داده‌اش نامِ کارتابل و rid است',
+      dat.join(' | '));
+    /* ۶۴ بایت سقفِ تلگرام است */
+    t(dat.every(x => new TextEncoder().encode(x).length <= 64),
+      'و هیچ‌کدام از ۶۴ بایت رد نمی‌شود',
+      Math.max(...dat.map(x => new TextEncoder().encode(x).length)) + ' بایت');
+  }
+
+  /* --- «انجام شد» واقعاً تیک می‌زند --- */
+  {
+    const h = pack();
+    const r = await digestDone(h.env, 'sina', 't-aaa', 'telegram', '77');
+    t(r.ok, 'تیک خورد', r.error || '');
+    t(r.task === 'کارِ یک', 'و نامش برمی‌گردد', r.task);
+    const after = h.kartabl.get('sina:state').tasks.find(x => x.rid === 't-aaa');
+    t(after && after.status === 'انجام شد', 'و در خودِ کارتابل نشست',
+      after && after.status);
+    const other = h.kartabl.get('sina:state').tasks.find(x => x.rid === 't-bbb');
+    t(other && other.status === 'انجام نشده', 'و بقیه دست‌نخورده ماندند');
+    const again = await digestDone(h.env, 'sina', 't-aaa', 'telegram', '77');
+    t(again.ok && again.already, 'بارِ دوم می‌گوید از قبل انجام شده');
+  }
+
+  /* --- و مهم‌ترین سنجهٔ این بخش ---
+     گفتگویی که وصل نیست نباید بتواند کارِ کسی را تیک بزند. بی این،
+     هرکس «dgdone:<نامِ کارتابل>:<rid>» را می‌ساخت. */
+  {
+    const h = pack();
+    const r = await digestDone(h.env, 'sina', 't-aaa', 'telegram', '999');
+    t(!r.ok, 'گفتگوی غریبه نمی‌تواند تیک بزند', r.error);
+    const after = h.kartabl.get('sina:state').tasks.find(x => x.rid === 't-aaa');
+    t(after.status === 'انجام نشده', 'و کارتابل دست‌نخورده ماند', after.status);
+    const r2 = await digestDone(h.env, 'sina', 't-zzz', 'telegram', '77');
+    t(!r2.ok, 'و rid ناموجود هم نه', r2.error);
+  }
+
+  /* --- «نمایشِ کامل» --- */
+  {
+    const h = makeEnv({
+      planners: [plannerRow('sina', 'it')],
+      settings: { sltechSite: { tgToken: 'TG', tgChat: '1' },
+                  'dchat:sina': [{ kind: 'telegram', chat: '77', at: NOW }] },
+      kartabl: { 'sina:state': { currentMonthKey: '1404|دی',
+        tasks: Array.from({ length: 9 }, (_, i) =>
+          ({ task: 'کارِ ' + (i + 1), deadline: 25, status: 'انجام نشده',
+             rid: 't-' + i })) } }
+    });
+    const r = await digestFull(h.env, 'sina', 'telegram', '77', NOW);
+    t(r.ok, 'جواب می‌دهد', r.error || '');
+    t((r.text.match(/ • /g) || []).length === 9, 'و هر نه مورد را می‌آورد',
+      (r.text.match(/ • /g) || []).length + ' سطر');
+    t(!/موردِ دیگر/.test(r.text), 'و چیزی نمی‌شمارد');
+    const bad = await digestFull(h.env, 'sina', 'telegram', '999', NOW);
+    t(!bad.ok, 'و گفتگوی غریبه آن را هم نمی‌گیرد', bad.error);
+  }
+
+  /* --- دکمهٔ «نمایشِ کامل» فقط وقتی می‌آید که چیزی بریده شده --- */
+  {
+    const h = pack();
+    const { seen } = await withFetch(() => kartablDigest(h.env, NOW));
+    const kb = seen.filter(x => /sendMessage/.test(x.url))[0]
+      .body.reply_markup.inline_keyboard;
+    t(!kb.some(r => /نمایشِ کامل/.test(r[0].text)),
+      'با سه کار چیزی بریده نشده، پس دکمهٔ نمایشِ کامل نمی‌آید');
+  }
+}
+
 /* ---------- مناسبتِ تقویم ----------
    تقویم مناسبت دارد — تولد، سالگرد، سررسید — و تا امروز هیچ‌کدام در
    خلاصه نمی‌آمد. قاعده‌اش همان قاعدهٔ خودِ صفحه است و باید هم باشد،
@@ -389,6 +586,90 @@ console.log('\n— تیک‌های کاربر —');
   t(pickOf({}).late === true && pickOf({ digestPick: { late: false } }).late === false,
     'pickOf: کلیدِ نبوده یعنی روشن، فقط «false»ِ صریح یعنی خاموش');
   t(DIGEST_KEYS.length === 7, 'هفت گزینه', DIGEST_KEYS.length);
+}
+
+/* ==================== پیش‌نمایشِ ادمین ====================
+
+   سنجهٔ اصلیِ این بخش یک «نبود» است: هیچ چیزی نباید ارسال شود.
+   پیش از این، تنها راهِ دیدنِ متن، زدنِ «ارسالِ آزمایشی» بود — یعنی
+   هر بار که ادمین می‌خواست متن را کنترل کند، یک پیامِ واقعی در
+   تلگرامِ کاربر می‌نشست. کاربر هم نمی‌دانست چرا.
+
+   هارنس هر fetch را می‌شمارد، پس اگر روزی کسی ارسال را به این مسیر
+   برگرداند، همین‌جا می‌افتد. */
+console.log('===== پیش‌نمایشِ ادمین =====');
+{
+  const panel = plannerRow('sina', 'it');
+  const mk = () => makeEnv({
+    planners: [panel],
+    settings: { sltechSite: { tgToken: 'TG', tgChat: '1' },
+                'dchat:sina': [{ kind: 'telegram', chat: '77', at: NOW }] },
+    kartabl: { 'sina:state': { currentMonthKey: '1404|دی',
+      tasks: Array.from({ length: 9 }, (_, i) =>
+        ({ task: 'کارِ ' + (i + 1), deadline: 25, status: 'انجام نشده',
+           rid: 't-' + i })) } }
+  });
+
+  {
+    const h = mk();
+    const pn = await panelBySlug(h.env, 'sina');
+    const before = h.sent ? h.sent.length : 0;
+    const r = await digestPreview(h.env, pn, NOW, false);
+    t(r.ok, 'پیش‌نمایش جواب می‌دهد', r.error || '');
+    t(r.n > 0, 'و چیزی برای گفتن دارد', r.n);
+    t(/خلاصهٔ امروزِ/.test(r.text), 'و متنش همان خلاصه است',
+      r.text.slice(0, 40));
+    /* هستهٔ ماجرا. */
+    t((h.sent ? h.sent.length : 0) === before,
+      'و هیچ پیامی نمی‌رود — نه به کاربر، نه به ادمین',
+      'ارسال‌ها: ' + (h.sent ? h.sent.length : 0));
+  }
+
+  /* کوتاه و کامل باید فرق کنند، وگرنه دکمهٔ تعویض بی‌معناست. */
+  {
+    const h = mk();
+    const pn = await panelBySlug(h.env, 'sina');
+    const short = await digestPreview(h.env, pn, NOW, false);
+    const full = await digestPreview(h.env, pn, NOW, true);
+    t(short.more, 'نسخهٔ کوتاه می‌گوید چیزی جا مانده', short.more);
+    t((full.text.match(/ • /g) || []).length === 9,
+      'و نسخهٔ کامل هر نه مورد را دارد',
+      (full.text.match(/ • /g) || []).length + ' سطر');
+    t(full.text.length > short.text.length, 'و بلندتر است');
+    t(!/موردِ دیگر/.test(full.text), 'و دیگر چیزی نمی‌شمارد');
+    t((h.sent ? h.sent.length : 0) === 0, 'و باز هم هیچ ارسالی نبود');
+  }
+
+  /* خاموش‌بودن جلوی دیدن را نمی‌گیرد: ادمین باید بتواند پیش از
+     روشن‌کردن ببیند چه می‌رود. ولی باید بداند که خاموش است. */
+  {
+    const off = Object.assign({}, panel, { digest: { chat: '', off: true } });
+    const h = makeEnv({
+      planners: [off],
+      settings: { sltechSite: { tgToken: 'TG', tgChat: '1' } },
+      kartabl: { 'sina:state': { currentMonthKey: '1404|دی',
+        tasks: [{ task: 'یک کار', deadline: 25, status: 'انجام نشده', rid: 't-1' }] } }
+    });
+    const pn = await panelBySlug(h.env, 'sina');
+    const r = await digestPreview(h.env,
+      Object.assign({}, pn, { digest: { chat: '', off: true } }), NOW, false);
+    t(r.ok, 'کارتابلِ خاموش هم پیش‌نمایش می‌دهد', r.error || '');
+    t(r.off === true, 'و صریح می‌گوید که خاموش است', r.off);
+    t((h.sent ? h.sent.length : 0) === 0, 'و چیزی هم نفرستاد');
+  }
+
+  /* روزِ خلوت: متن خالی و n صفر، نه خطا. */
+  {
+    const h = makeEnv({
+      planners: [panel],
+      settings: { sltechSite: { tgToken: 'TG', tgChat: '1' } },
+      kartabl: { 'sina:state': { currentMonthKey: '1404|دی', tasks: [] } }
+    });
+    const pn = await panelBySlug(h.env, 'sina');
+    const r = await digestPreview(h.env, pn, NOW, false);
+    t(r.ok, 'روزِ خلوت خطا نیست', r.error || '');
+    t(r.n === 0, 'و می‌گوید چیزی برای گفتن نیست', r.n);
+  }
 }
 
 console.log('\n' + (bad ? 'BAD ' + bad : 'همه خوب') + '  —  ' + ok + ' ok, ' + bad + ' bad');

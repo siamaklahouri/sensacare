@@ -66,3 +66,22 @@
 .dl-picks{ display:flex; flex-direction:column; gap:5px; margin-bottom:7px; }
 .dl-pk{ display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--ink); cursor:pointer; }
 .dl-pk input{ accent-color:var(--brass); width:15px; height:15px; flex:none; cursor:pointer; }
+
+/* ---------- نوارِ «وصل نیست» ----------
+
+   زیرِ نوارِ بالا می‌نشیند و تا وصل‌نشدن می‌ماند. رنگش کهربایی است نه
+   قرمز: چیزی خراب نیست، چیزی هنوز روشن نشده. و جای بستن ندارد —
+   عمداً، چون نسخهٔ قبلی دقیقاً به‌خاطرِ بسته‌شدن به هیچ‌جا نرسید. */
+.dl-bar{
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  margin:0 0 12px; padding:9px 13px;
+  background:var(--amber-bg); color:var(--ink);
+  border:1px solid var(--amber); border-radius:10px;
+  font-size:13px;
+}
+.dl-bar b{ color:var(--amber); font-weight:700; }
+.dl-bar .dl-bar-t{ flex:1 1 220px; min-width:0; line-height:1.7; }
+.dl-bar .btn{ flex:none; }
+@media (max-width:600px){
+  .dl-bar{ font-size:12.5px; padding:8px 11px; }
+}

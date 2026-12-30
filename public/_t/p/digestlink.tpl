@@ -51,6 +51,9 @@
   function close() {
     if (poll) { clearInterval(poll); poll = 0; }
     if (box) { box.hidden = true; }
+    /* پنجره که رفت، نوار جایش را می‌گیرد — و اگر همان‌جا وصل شده
+       باشد، نوار خودش ناپدید می‌شود. */
+    renderBar();
   }
 
   function build() {
@@ -119,6 +122,7 @@
         clearInterval(poll); poll = 0;
         say("وصل شد ✅ از فردا صبح خلاصه برایتان می‌آید.", "good");
         render();
+        renderBar();        /* نوار دیگر حرفی ندارد، پس می‌رود */
         setTimeout(close, 2200);
       }
     }, 3000);
@@ -203,6 +207,7 @@
           x.disabled = true;
           await api("/digest/link?chat=" + encodeURIComponent(x.dataset.c), { method: "DELETE" });
           render();
+          renderBar();      /* آخرین گفتگو که رفت، نوار باید برگردد */
         };
       });
       /* همان راهِ پنجرهٔ بارِ اول، بی‌آنکه پنجره باز شود: کسی که
@@ -213,9 +218,66 @@
     });
   }
 
+/* ---------- نوارِ ماندگارِ «وصل نیست» ----------
+
+   این از یک شکستِ واقعی درآمد. خلاصهٔ صبحگاهی ماه‌ها پیش ساخته شد و
+   درست کار می‌کرد، ولی botcheck نشان داد «گفتگوهای ثبت‌شده: هیچ» —
+   یعنی در تمامِ آن مدت به هیچ‌کس نرسیده بود.
+
+   علت در کد پیدا بود: کاربر فقط دو جا می‌توانست این را ببیند. یکی
+   پنجرهٔ maybeAsk که با digestAsked بسته می‌شود و دیگر هیچ‌وقت
+   برنمی‌گردد، و یکی #digestRow که داخلِ تنظیمات است و کسی سراغش
+   نمی‌رود. پس هرکس آن پنجره را یک بار بست، تمام.
+
+   این نوار آن را برعکس می‌کند: تا وصل‌نشدن سرِ جایش می‌ماند و دکمهٔ
+   بستن ندارد. همین که وصل شد، خودش ناپدید می‌شود — نه با تیکِ
+   «دیدم»، بلکه چون دیگر چیزی برای گفتن نیست.
+
+   سه چیزی که نوار را پنهان نگه می‌دارد، و هر سه لازم‌اند:
+     • نسخهٔ آفلاین (file:) — آن‌جا سروری نیست که وصل شود
+     • رباتی برای سایت تنظیم نشده — کاربر کاری نمی‌تواند بکند
+     • از قبل وصل است */
+  function renderBar() {
+    var bar = document.getElementById("digestBar");
+    if (!bar) return;
+    if (location.protocol === "file:") { bar.hidden = true; return; }
+    /* تا پنجرهٔ بارِ اول باز است، نوار نمی‌آید: دو بار یک حرف، و
+       پشتِ سرِ هم، فقط شلوغی است. close() دوباره صدایش می‌زند. */
+    if (box && !box.hidden) { bar.hidden = true; return; }
+    api("/digest/link").then(function (r) {
+      var d = (r && r.d) || {};
+      var chats = d.chats || [], bots = d.bots || {};
+      if (!r || !r.ok || !Object.keys(bots).length || chats.length) {
+        bar.hidden = true;
+        return;
+      }
+      /* بینِ درخواست و جوابش ممکن است پنجره باز شده باشد. */
+      if (box && !box.hidden) { bar.hidden = true; return; }
+      var names = KINDS.filter(function (k) { return bots[k[0]]; });
+      bar.innerHTML =
+        '<span class="dl-bar-t"><b>خلاصهٔ صبحگاهی وصل نیست.</b> ' +
+        'کارهای امروز، جلسه‌ها و کارهای عقب‌افتاده می‌توانند هر صبح ' +
+        'در ' + names.map(function (k) { return esc(k[1]); }).join(' یا ') +
+        ' برایتان بیاید.</span>' +
+        names.map(function (k) {
+          return '<button type="button" class="btn btn-brass btn-sm dl-bar-go" data-k="' +
+            k[0] + '" data-l="' + esc(k[1]) + '">وصل‌کردن به ' + esc(k[1]) + '</button>';
+        }).join("");
+      bar.hidden = false;
+      bar.querySelectorAll(".dl-bar-go").forEach(function (g) {
+        g.onclick = function () { connect(g.dataset.k, g.dataset.l); };
+      });
+    });
+  }
+
   function open_() {
     if (!box) build();
     box.hidden = false;
+    /* نوار ۱۲۰۰ میلی‌ثانیه‌ای زودتر از این پنجره می‌آید، پس شرطِ
+       داخلِ renderBar به‌تنهایی کافی نیست: آن موقع هنوز box ساخته
+       نشده بود. این‌جا صریح پنهانش می‌کنیم. */
+    var bar = document.getElementById("digestBar");
+    if (bar) bar.hidden = true;
     say("", "");
     fillButtons();
   }
@@ -430,6 +492,7 @@
   window.DIGEST_PICKS_RENDER = renderPicks;
   window.DIGEST_LINK_OPEN = open_;
   window.DIGEST_LINK_RENDER = function () { render(); renderPicks(); renderTfa(); };
+  window.DIGEST_BAR_RENDER = renderBar;
 
   if (document.readyState === "loading")
     document.addEventListener("DOMContentLoaded", function () {
@@ -447,4 +510,9 @@
      پیامی، فقط یک شکافِ سفید. تیک‌ها می‌آمدند (تایمرِ خودشان را
      داشتند) و همین گمراه‌کننده بود. */
   setTimeout(function () { render(); renderPicks(); renderTfa(); }, 2600);
+  /* نوار زودتر از بقیه می‌آید: تنها چیزی است که خارج از تنظیمات دیده
+     می‌شود، و اگر دیر بیاید صفحه یک بار بی‌آن کشیده می‌شود و بعد
+     می‌پرد. ۱۲۰۰ میلی‌ثانیه کافی است تا نشستِ کاربر برقرار شده
+     باشد. */
+  setTimeout(renderBar, 1200);
 })();

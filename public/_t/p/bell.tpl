@@ -102,13 +102,30 @@
         add("warn", '<svg class="st-ic ic-clock" aria-hidden="true"><use href="#i-clock"></use></svg>', "مهلتِ کارتابل نزدیک است", faN(left) + " روز مانده.", "exp-soon");
     }
 
-    /* کارهای عقب‌افتادهٔ چک‌لیست */
+    /* کارهای عقب‌افتادهٔ چک‌لیست.
+
+       این‌جا یک ایرادِ خاموش بود: مهلتِ چک‌لیست عددِ روزِ ماه است
+       («۵ ام» در خودِ جدول)، ولی با today() مقایسه می‌شد که تاریخِ
+       کاملِ «۱۴۰۵/۱۰/۰۵» می‌دهد. مقایسهٔ رشته‌ایِ "۵" با آن تاریخ
+       نتیجهٔ بی‌ربط می‌داد: روزهای ۱ و ۱۰ تا ۳۱ همیشه عقب‌افتاده
+       به‌نظر می‌رسیدند و ۲ تا ۹ هیچ‌وقت.
+
+       odDays از public/_t/p/overdue.tpl همین را درست حساب می‌کند و
+       پیش از این فایل بارگذاری می‌شود، پس همان استفاده می‌شود —
+       نه نسخهٔ دومی از همان منطق، که باز از هم دور بیفتند.
+
+       تاریخِ کاملِ دادهٔ قدیمی هم از قلم نمی‌افتد. */
     if (s && Array.isArray(s.tasks)) {
       var td = today();
-      var late = s.tasks.filter(function (t) {
+      var isLate = function (t) {
+        if (isDone(t && t.status)) return false;
         var d = latin(t && t.deadline);
-        return d && td && d < td && !isDone(t.status);
-      }).map(function (t) { return String(t.task || "").trim() || "بی‌عنوان"; });
+        if (/^\d{4}\/\d{2}\/\d{2}$/.test(d)) return !!td && d < td;
+        try { return typeof odDays === "function" && odDays(t) > 0; }
+        catch (e) { return false; }
+      };
+      var late = s.tasks.filter(isLate)
+        .map(function (t) { return String(t.task || "").trim() || "بی‌عنوان"; });
       if (late.length)
         add("bad", '<svg class="st-ic ic-warn" aria-hidden="true"><use href="#i-warn"></use></svg>', PLU.pick(late.length, "کارِ عقب‌افتاده", "کارهای عقب‌افتاده"),
           late.length === 1 ? late[0] : PLU.n(late.length, "کار") + " — " + late[0],

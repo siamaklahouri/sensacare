@@ -639,6 +639,23 @@ select, option, optgroup, input, textarea, button{ font-family:var(--font); }
 .facts .f.f-dim b{ color:var(--ink-faint); font-weight:500; }
 .facts .f.f-yes b{ color:var(--green-ink); }
 .facts .f.f-warn b{ color:var(--amber-ink); }
+/* کارتابلی که ماه‌هاست باز نشده. قرمز نه چون خراب است، چون باید
+   دیده شود. */
+.facts .f.f-bad b{ color:var(--red-ink); }
+
+/* ---------- پیش‌نمایشِ خلاصهٔ صبحگاهی ----------
+   عمداً شبیهِ پیام‌رسان است نه شبیهِ پنل: ادمین باید همان چیزی را
+   ببیند که در تلگرام می‌آید، نه ترجمه‌اش به زبانِ این صفحه. */
+.dg-prev{ margin-top:8px; border:1px solid var(--line);
+  border-radius:10px; padding:10px 12px; background:var(--line-soft); }
+.dg-head{ font-size:12px; color:var(--ink-faint); margin-bottom:6px; }
+.dg-body{ margin:0; white-space:pre-wrap; word-break:break-word;
+  font-family:var(--font-body); font-size:13px; line-height:1.9;
+  color:var(--ink); background:var(--white); border:1px solid var(--line);
+  border-radius:8px; padding:10px 12px; max-height:340px; overflow:auto; }
+.dg-foot{ margin-top:7px; font-size:12px; color:var(--ink-soft);
+  line-height:1.8; }
+.dg-sw{ margin-top:8px; }
 @media (max-width:420px){ .facts{ grid-template-columns:1fr; } }
 
 /* چیزهای بلند — فهرستِ بخش‌ها، دسترسی‌ها — تمامِ عرض. برچسب بالا،
@@ -1601,6 +1618,16 @@ function faDateTime(ms){
 /* «آخرین استفاده» را نزدیک‌تر از «تاریخ» می‌خوانند: «۲ ساعت پیش»
    یک نگاه می‌خواهد، «۲۲ مهر — ۰۷:۴۳» دو تا. پس هر دو را می‌دهیم:
    عدد نزدیک در متن، تاریخِ دقیق روی tooltip. */
+/* «آخرین استفاده»، به زبانِ آدم.
+
+   تا هفت روز «n روز پیش» می‌گفت و بعدش به تاریخِ مطلق برمی‌گشت. و
+   همین‌جا راکدبودن ناپیدا می‌شد: کارتابلی که هجده روز دست‌نخورده
+   مانده، یک تاریخ نشان می‌داد — «۱۴۰۵/۰۹/۱۲» — و آدم باید خودش
+   حساب می‌کرد چند روز گذشته. کسی حساب نمی‌کند.
+
+   حالا تا یک سال همان «n روز پیش» می‌ماند، چون همین عدد است که
+   می‌گوید اوضاع از چه قرار است. تاریخِ دقیق هم از دست نمی‌رود:
+   در title ردیف می‌نشیند. */
 function seenText(ms){
   if(!ms) return "—";
   const s = Math.round((Date.now() - Number(ms)) / 1000);
@@ -1608,8 +1635,32 @@ function seenText(ms){
   if(s < 120)    return "همین حالا";
   if(s < 3600)   return fa(Math.round(s/60)) + " دقیقه پیش";
   if(s < 86400)  return fa(Math.round(s/3600)) + " ساعت پیش";
-  if(s < 7*86400)return fa(Math.round(s/86400)) + " روز پیش";
+  const d = Math.round(s/86400);
+  if(d < 365)    return fa(d) + " روز پیش";
   return faDateTime(ms);
+}
+
+/* چند روز است دست نخورده. صفر یعنی هیچ‌وقت یا همین امروز. */
+function idleDays(ms){
+  if(!ms) return 0;
+  const d = Math.floor((Date.now() - Number(ms)) / 86400000);
+  return d > 0 ? d : 0;
+}
+
+/* از کِی به بعد «راکد» حساب می‌شود.
+
+   دو هفته: کمتر از آن، تعطیلات و یک سفر هم راکد به‌نظر می‌رسند؛
+   بیشتر از آن، تا بفهمی ماهی گذشته. */
+const IDLE_WARN = 14;
+const IDLE_BAD = 45;
+
+/* نشانِ راکدبودن، برای کنارِ «آخرین استفاده». */
+function idleMark(ms){
+  if(!ms) return { cls: "f-dim", note: "هیچ‌وقت باز نشده" };
+  const d = idleDays(ms);
+  if(d >= IDLE_BAD)  return { cls: "f-bad",  note: fa(d) + " روز است باز نشده" };
+  if(d >= IDLE_WARN) return { cls: "f-warn", note: fa(d) + " روز است باز نشده" };
+  return { cls: "", note: "" };
 }
 
 /* هر پیام شمارهٔ خودش را دارد: وگرنه تایمرِ پیامِ قبلی پیامِ بعدی را
@@ -2619,8 +2670,13 @@ function renderPlannersNow(){
             `title="رونوشتِ نام کاربری">${ICON.copy}</button>`, 'f-user'],
           ['مقصد بله', `<span dir="ltr">${esc(p.bale || p.phone || "—")}</span>`,
             (p.bale || p.phone) ? '' : 'f-dim'],
+          /* کلاس و توضیحش از idleMark می‌آید: تا امروز فقط «نیست» کم‌رنگ
+             می‌شد و «۸ ماه پیش» همان‌قدر عادی به‌نظر می‌رسید که
+             «۲ ساعت پیش». */
           ['آخرین استفاده', esc(seenText(p.lastSeen)),
-            p.lastSeen ? '' : 'f-dim', p.lastSeen ? faDateTime(p.lastSeen) : ''],
+            idleMark(p.lastSeen).cls,
+            idleMark(p.lastSeen).note ||
+              (p.lastSeen ? faDateTime(p.lastSeen) : '')],
           ['ورود با رمز', esc(faDateTime(p.lastLogin)), p.lastLogin ? '' : 'f-dim'],
           ['رمز شخصی نزد شما', p.hasEscrow ? 'بله' : '—', p.hasEscrow ? 'f-yes' : 'f-dim'],
           ['مهلت', untilText(p),
@@ -2801,7 +2857,12 @@ function openEdit(slug){
       عملاً امتحان نمی‌شود. با این دکمه همین حالا یک خلاصه می‌رود — با همان
       تنظیماتِ <b>ذخیره‌شده</b>، نه آنچه در کادرِ بالا تایپ شده.
       <button type="button" class="btn" id="eDigestNow"
-        style="margin-inline-start:8px;">ارسالِ آزمایشی</button></p>
+        style="margin-inline-start:8px;">ارسالِ آزمایشی</button>
+      <button type="button" class="btn" id="eDigestSee"
+        style="margin-inline-start:6px;">دیدنِ متن</button></p>
+    <p class="hint" style="margin-top:2px;">«دیدنِ متن» چیزی ارسال نمی‌کند —
+      نه به کاربر، نه به شما. فقط همان متنی را که صبح می‌رفت نشان می‌دهد.</p>
+    <div id="eDigestPrev" class="dg-prev" hidden></div>
     <p class="hint">${p.until
       ? "این کارتابل " + (daysLeft(p.until) > 0
           ? "تا " + esc(faDateTime(p.until)) + " باز است و بعدش خودش بسته می‌شود."
@@ -2852,6 +2913,56 @@ function openEdit(slug){
     document.getElementById("eErr").textContent = "";
     say(r.data.note || "فرستاده شد.");
   };
+
+  /* ==================== دیدنِ متن، بی ارسال ====================
+     تا امروز تنها راهِ دیدنِ خلاصه، فرستادنش بود — یعنی هر کنترلِ
+     متن، یک پیامِ ناخواسته در تلگرامِ کاربر. این دکمه همان متن را
+     می‌گیرد و همین‌جا نشان می‌دهد؛ سرور هیچ‌جا چیزی نمی‌فرستد. */
+  {
+    const btn = document.getElementById("eDigestSee");
+    const box = document.getElementById("eDigestPrev");
+    let full = false;
+    const draw = async ()=>{
+      btn.disabled = true; btn.textContent = "می‌گیرد…";
+      const r = await api("/planners/" + slug + "/digest-see",
+        { method:"POST", body: JSON.stringify({ full }) });
+      btn.disabled = false; btn.textContent = "دیدنِ متن";
+      if(!r.ok){ document.getElementById("eErr").textContent = r.data.error || "نشد."; return; }
+      document.getElementById("eErr").textContent = "";
+      const d = r.data || {};
+      box.hidden = false;
+      /* متن از دادهٔ خودِ کاربر می‌آید؛ با textContent می‌نشیند نه
+         innerHTML — عنوانِ یک کار می‌تواند هر چیزی باشد. */
+      box.textContent = "";
+      const head = document.createElement("div");
+      head.className = "dg-head";
+      head.textContent = d.off ? "این کارتابل الان خاموش است — اگر روشنش کنید، این می‌رفت:"
+                               : (d.n ? "همین متن صبح می‌رود:" : (d.note || "چیزی برای گفتن نیست."));
+      box.appendChild(head);
+      if (d.text) {
+        const pre = document.createElement("pre");
+        pre.className = "dg-body";
+        pre.textContent = d.text;
+        box.appendChild(pre);
+      }
+      if ((d.todo || []).length) {
+        const f = document.createElement("div");
+        f.className = "dg-foot";
+        f.textContent = "دکمه‌های زیرِ پیام: " +
+          d.todo.map(x => "«✅ " + x + "»").join("، ") +
+          (d.more ? "، «📋 نمایشِ کامل»" : "") + "، «🔕 قطعِ خلاصهٔ روزانه»";
+        box.appendChild(f);
+      }
+      if (d.more || full) {
+        const sw = document.createElement("button");
+        sw.type = "button"; sw.className = "btn dg-sw";
+        sw.textContent = full ? "نمایشِ همان متنِ کوتاهِ صبح" : "نمایشِ کامل (آنچه کاربر با دکمه می‌بیند)";
+        sw.onclick = ()=> { full = !full; draw(); };
+        box.appendChild(sw);
+      }
+    };
+    btn.onclick = draw;
+  }
 
   const wire = ()=>{
     document.querySelectorAll("#eSecs .x").forEach(x=>

@@ -349,6 +349,90 @@ console.log('\n— ردیف بی‌آنکه کسی صدایش بزند —');
   await page.close();
 }
 
+/* ==================== نوارِ «وصل نیست» ====================
+
+   این بخش از یک شکستِ واقعی درآمد، نه از یک ایده. خلاصهٔ صبحگاهی
+   ماه‌ها ساخته و مستقر بود و درست کار می‌کرد، ولی botcheck نشان داد
+   «گفتگوهای ثبت‌شده: هیچ» — صفر. در تمامِ آن مدت به هیچ‌کس نرسیده
+   بود.
+
+   علتش در همین فایل پیداست: پنجرهٔ بالا فقط یک بار می‌آید (و آزمونِ
+   بالا دقیقاً همان را تضمین می‌کند). تنها جای دیگرش #digestRow است،
+   داخلِ تنظیمات، که کسی سراغش نمی‌رود. پس هرکس آن پنجره را یک بار
+   بست، تمام.
+
+   نوار این را برعکس می‌کند: تا وصل‌نشدن می‌ماند و دکمهٔ بستن ندارد.
+   سنجه‌های زیر همان را نگه می‌دارند. */
+{
+  const bar = async (chats, opts) => {
+    const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
+    const errs = [];
+    p.on('pageerror', e => errs.push(String(e).slice(0, 160)));
+    await p.route('**/digest/link*', r => r.fulfill({
+      status: 200, contentType: 'application/json',
+      body: JSON.stringify({ ok: true, chats: chats || [],
+                             bots: (opts && opts.bots) || BOTS, links: LINKS, error: '' })
+    }));
+    await signIn(p, IT, IT_API, IT_PASS);
+    await calm(p);
+    await p.waitForTimeout(3200);
+    if (opts && opts.dismiss)
+      await p.evaluate(() => {
+        const x = document.querySelector('.dlbox .dl-skip');
+        if (x) x.click();
+      });
+    await p.waitForTimeout(1500);
+    const out = await p.evaluate(() => {
+      const el = document.getElementById('digestBar');
+      if (!el) return { there: false };
+      return { there: true, hidden: el.hidden,
+               txt: (el.innerText || '').replace(/\s+/g, ' ').trim(),
+               btns: [...el.querySelectorAll('button')].map(x => x.innerText.trim()),
+               closer: el.querySelectorAll('.dl-bar-x, [title*="بستن"]').length };
+    });
+    out.errs = errs;
+    await p.close();
+    return out;
+  };
+
+  console.log('— نوارِ «وصل نیست» —');
+
+  /* وصل نیست و پنجره بسته شده: نوار باید باشد. همان حالتی که تا
+     امروز هیچ‌چیز در آن نشان داده نمی‌شد. */
+  {
+    const r = await bar([], { dismiss: true });
+    t(r.there, 'نوار در صفحه هست');
+    t(r.hidden === false, 'و بعد از بستنِ پنجره دیده می‌شود', 'hidden=' + r.hidden);
+    t(/وصل نیست/.test(r.txt), 'و می‌گوید وصل نیست', r.txt.slice(0, 60));
+    t(r.btns.some(x => /وصل‌کردن/.test(x)), 'و دکمهٔ وصل‌کردن دارد', r.btns.join(' | '));
+    t(r.closer === 0, 'و دکمهٔ بستن ندارد — عمداً، چون نسخهٔ قبلی سرِ همین به هیچ‌جا نرسید');
+    t(!r.errs.length, 'و خطای جاوااسکریپتی نبود', r.errs.join(' | ') || '—');
+  }
+
+  /* پنجره که باز است، نوار نمی‌آید: دو بار یک حرف.
+     reset لازم است: سنجهٔ قبلی «بعداً» را زد و digestAsked روی سرور
+     نشست، پس بی این، پنجره اصلاً باز نمی‌شد و سنجه بی‌معنا بود. */
+  {
+    await reset();
+    const r = await bar([], { dismiss: false });
+    t(r.hidden === true, 'تا پنجرهٔ بارِ اول باز است، نوار پنهان می‌ماند',
+      'hidden=' + r.hidden);
+  }
+
+  /* از قبل وصل است: نوار حرفی ندارد. */
+  {
+    const r = await bar([{ kind: 'telegram', chat: '77' }], { dismiss: true });
+    t(r.hidden === true, 'وقتی وصل است، نوار نمی‌آید', 'hidden=' + r.hidden);
+  }
+
+  /* رباتی برای سایت تنظیم نشده: کاربر کاری نمی‌تواند بکند، پس
+     نوار هم حرفی ندارد. نوارِ بی‌راه‌حل فقط آزار است. */
+  {
+    const r = await bar([], { dismiss: true, bots: {} });
+    t(r.hidden === true, 'و بی‌ربات هم نمی‌آید', 'hidden=' + r.hidden);
+  }
+}
+
 await b.close();
 
 console.log('\n' + (bad ? 'BAD ' + bad : 'همه خوب') + '  —  ' + ok + ' ok, ' + bad + ' bad');

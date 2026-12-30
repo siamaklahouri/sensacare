@@ -111,7 +111,7 @@ import { siteManifest, CSS_BLOBS, JS_BLOBS, liftAssets, scriptCsp,
   handleKartabl, nightlyKartablBackup, allPanels, panelBySlug, panelByApi,
          renderPanelPage, withParts, assetReq, useBundledTemplates,
          appManifest, isDemo, readSession, makeSession, cookieHeader, takeOnceLink } from './kartabl.js';
-import { kartablDigest } from './kartabl-digest.js';
+import { kartablDigest, digestDone, digestFull } from './kartabl-digest.js';
 import { pairLinks, pairReady, pairedChats, unpair, takePairCode, prunePairCodes,
          digestOff, digestOn, ON_DATA } from './digest-link.js';
 /* دستهٔ توابعِ وصل‌کردنِ خبرها، همان‌جا که rateLimit هم رد می‌شود. */
@@ -138,6 +138,25 @@ async function digestButton(env, data, kind, chat) {
     const r = await digestOn(env, data.slice(5), kind, chat);
     if (!r.ok) return { toast: 'این دکمه دیگر کار نمی‌کند؛ از تنظیماتِ کارتابل وصل کن.' };
     return { toast: 'وصل شد', text: 'برگشت ✅ از فردا صبح دوباره خلاصه می‌آید.' };
+  }
+  /* «انجام شد» — کار را در خودِ کارتابل تیک می‌زند.
+
+     جوابش فقط یک toast است، نه پیامِ تازه. کسی که چهار کار را
+     پشتِ‌هم تیک می‌زند نباید چهار پیامِ تازه بگیرد؛ خودِ دکمه
+     کافی است. */
+  if (data.startsWith('dgdone:')) {
+    const rest = data.slice(7);
+    const cut = rest.lastIndexOf(':');
+    if (cut <= 0) return { toast: 'این دکمه درست نیست.' };
+    const r = await digestDone(env, rest.slice(0, cut), rest.slice(cut + 1), kind, chat);
+    if (!r.ok) return { toast: r.error || 'نشد' };
+    return { toast: r.already ? 'از قبل انجام شده بود' : '✅ ' + r.task };
+  }
+  /* «نمایشِ کامل» — همان خلاصه، بی‌بریدن. */
+  if (data.startsWith('dgfull:')) {
+    const r = await digestFull(env, data.slice(7), kind, chat);
+    if (!r.ok) return { toast: r.error || 'نشد' };
+    return { toast: '', text: r.text };
   }
   return null;
 }
